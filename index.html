@@ -1180,13 +1180,19 @@
         return getEmptyState();
       }
     }
-
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.error('Failed to save personal workspace state:', err);
-        showToast('Could not save changes to localStorage.', 'error');
+  window.state = state;
+  window.currentTheme = currentTheme;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    console.error('Failed to save personal workspace state:', err);
+    showToast('Could not save changes to localStorage.', 'error');
+  }
+  if (typeof window.syncWorkspaceToCloud === 'function') {
+    window.syncWorkspaceToCloud();
+  }
+}
       }
     }
 
@@ -2873,6 +2879,137 @@
     } else {
       authGateModal.classList.remove("hidden");
       authGateModal.classList.add("flex");
+    }
+  });
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    GoogleAuthProvider,
+    signInWithPopup
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDeoZCT-UjewiLh4KbLZBIFSXkWXS_XxCw",
+    authDomain: "nexus-personal-workspace-c9773.firebaseapp.com",
+    projectId: "nexus-personal-workspace-c9773",
+    storageBucket: "nexus-personal-workspace-c9773.firebasestorage.app",
+    messagingSenderId: "304290182341",
+    appId: "1:304290182341:web:bf4229ceb6afb2aa47ecac"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const authGateModal = document.getElementById("authGateModal");
+  const authForm = document.getElementById("authForm");
+  const authEmail = document.getElementById("authEmail");
+  const authPassword = document.getElementById("authPassword");
+  const authSubmitBtn = document.getElementById("authSubmitBtn");
+  const authModeSubtitle = document.getElementById("authModeSubtitle");
+  const toggleAuthModeBtn = document.getElementById("toggleAuthModeBtn");
+  const googleAuthBtn = document.getElementById("googleAuthBtn");
+  const authErrorMsg = document.getElementById("authErrorMsg");
+
+  let isSignUpMode = false;
+
+  function setError(msg) {
+    authErrorMsg.textContent = msg;
+    authErrorMsg.classList.remove("hidden");
+  }
+
+  function clearError() {
+    authErrorMsg.textContent = "";
+    authErrorMsg.classList.add("hidden");
+  }
+
+  toggleAuthModeBtn?.addEventListener("click", () => {
+    isSignUpMode = !isSignUpMode;
+    clearError();
+    if (authSubmitBtn) authSubmitBtn.textContent = isSignUpMode ? "Create Account" : "Sign In";
+    toggleAuthModeBtn.textContent = isSignUpMode
+      ? "Already have an account? Sign In"
+      : "Need an account? Sign Up";
+    if (authModeSubtitle) {
+      authModeSubtitle.textContent = isSignUpMode
+        ? "Create a new account with email and password."
+        : "Sign in to your account or create a new one to continue.";
+    }
+  });
+
+  authForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearError();
+    try {
+      if (isSignUpMode) {
+        await createUserWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
+      } else {
+        await signInWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  });
+
+  googleAuthBtn?.addEventListener("click", async () => {
+    clearError();
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (err) {
+      setError(err.message);
+    }
+  });
+
+  window.syncWorkspaceToCloud = async function () {
+    const user = auth.currentUser;
+    if (!user || !window.state) return;
+    await setDoc(
+      doc(db, "workspaces", user.uid),
+      {
+        workspace: window.state,
+        theme: window.currentTheme || "light",
+        updatedAt: new Date().toISOString()
+      },
+      { merge: true }
+    );
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      authGateModal?.classList.remove("hidden");
+      authGateModal?.classList.add("flex");
+      return;
+    }
+
+    authGateModal?.classList.add("hidden");
+    authGateModal?.classList.remove("flex");
+
+    try {
+      const snap = await getDoc(doc(db, "workspaces", user.uid));
+      if (snap.exists() && snap.data()?.workspace) {
+        const cloud = snap.data().workspace;
+        if (Array.isArray(cloud.spaces)) window.state.spaces = cloud.spaces;
+        if (cloud.activeSpaceId !== undefined) window.state.activeSpaceId = cloud.activeSpaceId;
+        if (cloud.customLinks) window.state.customLinks = normalizeCustomLinks(cloud.customLinks);
+        if (cloud.filters) window.state.filters = { ...getEmptyState().filters, ...cloud.filters };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
+        if (typeof renderAll === "function") renderAll();
+      } else {
+        await window.syncWorkspaceToCloud();
+      }
+    } catch (err) {
+      console.error("Firestore sync error:", err);
     }
   });
 </script>
