@@ -509,8 +509,31 @@
 
     <!-- Active Space Workspace -->
     <div id="activeWorkspace" class="space-y-6">
-      <!-- Quick Tabs for Multiple Spaces -->
-      <div id="spaceTabsBar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+      <section id="spaceBrowser" class="hidden space-y-3" aria-label="Subjects and course projects">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Subjects &amp; Projects</h2>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Choose a subject to open its tasks, modules, and notes.</p>
+          </div>
+          <div class="inline-flex w-fit items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-1" role="group" aria-label="Subject layout">
+            <button
+              id="spaceGridViewBtn"
+              type="button"
+              data-space-view="grid"
+              aria-pressed="true"
+              class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+            >Grid</button>
+            <button
+              id="spaceCompactViewBtn"
+              type="button"
+              data-space-view="compact"
+              aria-pressed="false"
+              class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+            >Compact strip</button>
+          </div>
+        </div>
+        <div id="spaceTabsBar" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Select a subject or project"></div>
+      </section>
 
       <!-- 1. SPACE / PROJECT HEADER & COMPLETION SUMMARY -->
       <section class="surface-card bg-white dark:bg-[#121926] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-6 shadow-card dark:shadow-card-dark">
@@ -1186,8 +1209,19 @@
      */
     const STORAGE_KEY = 'personal_workspace_v2';
     const THEME_KEY = 'personal_workspace_theme_v1';
+    const SPACE_VIEW_KEY = 'personal_workspace_space_view_v1';
     const LEGACY_KEYS = ['personal_workspace_v1'];
     let pendingConfirmAction = null;
+
+    function resolveInitialSpaceView() {
+      try {
+        return localStorage.getItem(SPACE_VIEW_KEY) === 'compact' ? 'compact' : 'grid';
+      } catch (_) {
+        return 'grid';
+      }
+    }
+
+    let currentSpaceView = resolveInitialSpaceView();
 
     function resolveInitialTheme() {
       try {
@@ -1712,31 +1746,109 @@
     }
 
     function renderSpaceTabs(activeSpace) {
+      const browser = document.getElementById('spaceBrowser');
       const bar = document.getElementById('spaceTabsBar');
       if (state.spaces.length <= 1) {
-        bar.classList.add('hidden');
+        browser.classList.add('hidden');
         bar.innerHTML = '';
         return;
       }
-      bar.classList.remove('hidden');
+
+      browser.classList.remove('hidden');
+      bar.className = currentSpaceView === 'grid'
+        ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4'
+        : 'flex items-stretch gap-3 overflow-x-auto pb-2';
+      renderSpaceViewButtons();
       bar.innerHTML = state.spaces
-        .map((s) => {
-          const isCurrent = s.id === activeSpace.id;
+        .map((space, index) => {
+          const isCurrent = space.id === activeSpace.id;
+          const activeTasks = space.tasks.filter((task) => task.archived !== true);
+          const completedTasks = activeTasks.filter((task) => task.status === 'Done').length;
+          const totalTasks = activeTasks.length;
+          const progress = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+          const remainingDays = space.targetDate ? getDaysRemainingText(space.targetDate) : '';
+          const dayDiff = space.targetDate ? getDayDiffFromToday(space.targetDate) : null;
+          const targetDateStyle = dayDiff !== null && dayDiff < 0
+            ? 'text-rose-700 dark:text-rose-300'
+            : dayDiff === 0
+              ? 'text-amber-700 dark:text-amber-300'
+              : 'text-slate-700 dark:text-slate-200';
+          const cardSize = currentSpaceView === 'grid'
+            ? 'aspect-[1.25] min-h-[220px] w-full'
+            : 'min-h-[156px] w-[236px] min-w-[236px]';
+          const cardStyle = isCurrent
+            ? 'border-teal-500 bg-teal-50/80 dark:bg-teal-950/25 ring-2 ring-teal-500/20 shadow-sm'
+            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121926] hover:border-teal-400 dark:hover:border-teal-700 hover:bg-teal-50/40 dark:hover:bg-teal-950/10';
           return `
             <button
               type="button"
-              onclick="switchSpace('${escapeHtml(s.id)}')"
-              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
-                isCurrent
-                  ? 'bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 border-teal-600 dark:border-teal-500 shadow-2xs'
-                  : 'bg-white dark:bg-[#121926] text-slate-700 dark:text-slate-300 border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80'
-              }"
+              data-space-id="${escapeHtml(space.id)}"
+              aria-pressed="${isCurrent}"
+              aria-label="${isCurrent ? 'Active: ' : 'Open '}${escapeHtml(space.title || 'Untitled Space')}"
+              class="${cardSize} ${cardStyle} flex flex-col justify-between gap-4 rounded-lg border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
             >
-              ${escapeHtml(s.title)}
+              <span class="flex w-full items-start justify-between gap-3">
+                <span class="inline-flex max-w-[75%] truncate rounded-md border border-slate-200/80 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-800/80 px-2 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                  ${escapeHtml(space.areaType || 'Coursework')}
+                </span>
+                ${isCurrent
+                  ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-md bg-teal-600 px-2 py-1 text-[10px] font-bold text-white dark:bg-teal-400 dark:text-slate-950"><span class="h-1.5 w-1.5 rounded-full bg-white dark:bg-slate-950"></span>Active</span>'
+                  : `<span class="shrink-0 text-[10px] font-semibold text-slate-400 dark:text-slate-500">Subject ${index + 1}</span>`}
+              </span>
+
+              <span class="block w-full min-w-0">
+                <span class="block truncate text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                  ${escapeHtml(space.title || 'Untitled Space')}
+                </span>
+                <span class="mt-1 flex min-h-5 items-center gap-1.5 text-xs ${targetDateStyle}">
+                  <span class="font-medium">Target:</span>
+                  <span class="truncate">${space.targetDate ? escapeHtml(formatDateReadable(space.targetDate)) : 'No target date set'}</span>
+                </span>
+                ${remainingDays
+                  ? `<span class="mt-1 inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${dayDiff !== null && dayDiff < 0 ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300' : dayDiff === 0 ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'bg-teal-500/10 text-teal-700 dark:text-teal-300'}">${escapeHtml(remainingDays)}</span>`
+                  : ''}
+              </span>
+
+              <span class="block w-full">
+                <span class="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  <span>Tasks completed</span>
+                  <span>${completedTasks} / ${totalTasks}</span>
+                </span>
+                <span
+                  role="progressbar"
+                  aria-label="${completedTasks} of ${totalTasks} active tasks completed"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="${progress}"
+                  class="block h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+                >
+                  <span class="block h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-400 transition-all duration-300" style="width: ${progress}%"></span>
+                </span>
+              </span>
             </button>
           `;
         })
         .join('');
+    }
+
+    function renderSpaceViewButtons() {
+      const selectedClasses = ['bg-white', 'dark:bg-slate-700', 'text-teal-700', 'dark:text-teal-300', 'shadow-sm'];
+      const idleClasses = ['text-slate-500', 'dark:text-slate-400', 'hover:text-slate-700', 'dark:hover:text-slate-200'];
+      document.querySelectorAll('[data-space-view]').forEach((button) => {
+        const isSelected = button.getAttribute('data-space-view') === currentSpaceView;
+        button.setAttribute('aria-pressed', String(isSelected));
+        button.classList.remove(...selectedClasses, ...idleClasses);
+        button.classList.add(...(isSelected ? selectedClasses : idleClasses));
+      });
+    }
+
+    function setSpaceView(view) {
+      currentSpaceView = view === 'compact' ? 'compact' : 'grid';
+      try {
+        localStorage.setItem(SPACE_VIEW_KEY, currentSpaceView);
+      } catch (_) {}
+      const activeSpace = getActiveSpace();
+      if (activeSpace) renderSpaceTabs(activeSpace);
     }
 
     function renderSpaceHeader(space) {
@@ -2715,6 +2827,12 @@
 
       document.getElementById('spaceSwitcherSelect').addEventListener('change', (e) => {
         switchSpace(e.target.value);
+      });
+      document.getElementById('spaceGridViewBtn').addEventListener('click', () => setSpaceView('grid'));
+      document.getElementById('spaceCompactViewBtn').addEventListener('click', () => setSpaceView('compact'));
+      document.getElementById('spaceTabsBar').addEventListener('click', (event) => {
+        const card = event.target.closest('button[data-space-id]');
+        if (card) switchSpace(card.getAttribute('data-space-id'));
       });
 
       document.getElementById('openNewSpaceBtn').addEventListener('click', openNewSpaceModal);
