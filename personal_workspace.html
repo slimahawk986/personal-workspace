@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Workspace — Calm Work &amp; Project Organizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Hidden File Input for JSON Backup Import -->
+  <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+
+  <!-- Top Navigation & Multi-Space Switcher -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand + Space/Project Switcher -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-2xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-bold text-slate-900 text-sm sm:text-base tracking-tight">Personal Space</span>
+            <span class="block text-[11px] text-slate-500 leading-none mt-0.5">Local browser storage · Empty start</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-0">
+          <label for="spaceSwitcherSelect" class="sr-only">Switch active project or life area</label>
+          <select
+            id="spaceSwitcherSelect"
+            class="w-full sm:w-64 rounded-xl border border-slate-300 bg-slate-50 hover:bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 transition"
+          ></select>
+
+          <button
+            id="openNewSpaceBtn"
+            type="button"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 active:scale-[0.99] transition shadow-2xs shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>New Space</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Workspace Actions -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button
+          id="openAddCategoryBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition"
+        >
+          <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+          </svg>
+          <span>Add Category</span>
+        </button>
+
+        <button
+          id="openAddTaskBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>New Task</span>
+        </button>
+
+        <button
+          id="exportJsonBtn"
+          type="button"
+          title="Export all personal workspace data to JSON"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">Export</span>
+        </button>
+
+        <button
+          id="triggerImportJsonBtn"
+          type="button"
+          title="Import a JSON backup file"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden sm:inline">Import</span>
+        </button>
+
+        <button
+          id="clearAllDataBtn"
+          type="button"
+          title="Delete all personal workspace data and reset to empty"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span class="hidden md:inline">Clear All</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Empty Workspace State (0 spaces/projects) -->
+    <section id="noSpacesEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center shadow-2xs max-w-2xl mx-auto my-6 space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center mx-auto">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+      <div class="space-y-1.5">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Your Personal Workspace is Empty</h1>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">
+          Create a project or personal area (such as coursework, coding projects, errands, or personal goals) to organize categories, tasks, step-by-step instructions, deadlines, and notes.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button
+          id="emptyCreateSpaceBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition shadow-2xs"
+        >
+          <span>+ Create First Space</span>
+        </button>
+        <button
+          id="emptyImportJsonBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition"
+        >
+          <span>Import JSON Backup</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Space Workspace -->
+    <div id="activeWorkspace" class="space-y-6">
+      <!-- Quick Tabs for Multiple Spaces/Projects -->
+      <div id="spaceTabsBar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- 1. SPACE / PROJECT HEADER & PROGRESS SUMMARY -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="space-y-2 max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="spaceAreaBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-100"></span>
+              <button
+                id="editCurrentSpaceBtn"
+                type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-teal-800 hover:bg-teal-50 border border-slate-200/80 transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+                <span>Edit Space</span>
+              </button>
+              <button
+                id="deleteCurrentSpaceBtn"
+                type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200/80 transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span>Delete Space</span>
+              </button>
+            </div>
+
+            <h1 id="spaceTitleDisplay" class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900"></h1>
+            <p id="spaceNotesDisplay" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+          <!-- Target Date & Completion Summary -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-3 lg:min-w-[245px] bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Target Date</p>
+              <p id="spaceTargetDateDisplay" class="text-sm font-bold text-slate-900 mt-0.5"></p>
+              <p id="spaceDaysLeftDisplay" class="text-xs font-medium text-teal-700 mt-0.5"></p>
+            </div>
+            <div class="lg:pt-2.5 lg:border-t lg:border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tasks Done</p>
+                <p id="tasksRatioDisplay" class="text-sm font-bold text-slate-900 mt-0.5"></p>
+              </div>
+              <div class="text-right">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Completion</p>
+                <p id="overallPercentDisplay" class="text-lg font-extrabold text-teal-700 mt-0.5"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-2">
+            <span>Overall Progress</span>
+            <span id="progressBreakdownText" class="text-slate-500"></span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+            <div
+              id="overallProgressBar"
+              class="h-full bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-500 rounded-full transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CATEGORIES / MODULES & FOCUS NOTES -->
+      <section class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>Categories &amp; Modules</span>
+              <span id="categoryCountBadge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-200/80 text-slate-700">0</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">Group work by module, subject, or sub-area with reference notes and step checklists.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="clearCategoryFilterBtn"
+              type="button"
+              class="hidden text-xs font-semibold text-teal-700 hover:text-teal-900 px-2.5 py-1 rounded-lg bg-teal-50"
+            >
+              Clear Category Filter
+            </button>
+            <button
+              id="inlineAddCategoryBtn"
+              type="button"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition"
+            >
+              <span>+ Add Category</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- 3 & 4. TASKS / DELIVERABLES + PROGRESS & NOTE LOG -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Tasks / Deliverables -->
+        <section class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Tasks &amp; Deliverables</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Track deadlines, priority, step-by-step checklists, and status.</p>
+              </div>
+              <button
+                id="inlineAddTaskBtn"
+                type="button"
+                class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 transition"
+              >
+                <span>+ New Task</span>
+              </button>
+            </div>
+
+            <!-- Filters: Category, Status, Due Urgency -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+              <div>
+                <label for="filterCategorySelect" class="sr-only">Filter tasks by category</label>
+                <select
+                  id="filterCategorySelect"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                >
+                  <option value="ALL">All Categories</option>
+                </select>
+              </div>
+              <div>
+                <label for="filterStatusSelect" class="sr-only">Filter tasks by status</label>
+                <select
+                  id="filterStatusSelect"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </div>
+              <div>
+                <label for="filterUrgencySelect" class="sr-only">Filter tasks by due urgency</label>
+                <select
+                  id="filterUrgencySelect"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                >
+                  <option value="ALL">Any Due Date</option>
+                  <option value="OVERDUE">Overdue</option>
+                  <option value="TODAY">Due Today</option>
+                  <option value="NEXT_7_DAYS">Due in 7 Days</option>
+                  <option value="NO_DATE">No Due Date</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="tasksList" class="space-y-3.5"></div>
+        </section>
+
+        <!-- Right 5 Cols: Progress & Note Log -->
+        <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Progress &amp; Note Log</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Capture quick progress notes, reminders, or blockers with timestamps.</p>
+            </div>
+            <span id="logCountBadge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600">0</span>
+          </div>
+
+          <form id="noteLogForm" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="logCategorySelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+                <select
+                  id="logCategorySelect"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-teal-600 focus:outline-none"
+                ></select>
+              </div>
+              <div>
+                <label for="logTypeSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Entry Type</label>
+                <select
+                  id="logTypeSelect"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-teal-600 focus:outline-none"
+                >
+                  <option value="Progress">Progress</option>
+                  <option value="Note">Note</option>
+                  <option value="Blocker">Blocker</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="logMessageInput" class="sr-only">Note or progress update</label>
+              <input
+                id="logMessageInput"
+                type="text"
+                required
+                placeholder="Write a quick progress update, study note, or reminder..."
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              />
+            </div>
+
+            <div class="flex justify-end">
+              <button
+                type="submit"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition"
+              >
+                <span>Add Entry</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="logFilterCategory" class="sr-only">Filter log by category</label>
+              <select
+                id="logFilterCategory"
+                class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none"
+              >
+                <option value="ALL">All Categories</option>
+              </select>
+            </div>
+            <div>
+              <label for="logFilterType" class="sr-only">Filter log by entry type</label>
+              <select
+                id="logFilterType"
+                class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none"
+              >
+                <option value="ALL">All Types</option>
+                <option value="Progress">Progress</option>
+                <option value="Note">Note</option>
+                <option value="Blocker">Blocker</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="noteLogList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: Create / Edit Space (Project or Personal Area) -->
+  <div id="spaceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="spaceModalTitle" class="text-lg font-bold text-slate-900">New Personal Space</h3>
+        <button type="button" data-close-modal="spaceModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="spaceForm" class="space-y-3.5">
+        <input type="hidden" id="spaceEditIdInput" />
+
+        <div>
+          <label for="spaceTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Title *</label>
+          <input
+            id="spaceTitleInput"
+            type="text"
+            required
+            placeholder="e.g., Semester 4 Coursework or Personal Coding Projects"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="spaceAreaTypeInput" class="block text-xs font-semibold text-slate-700 mb-1">Area Type</label>
+            <select
+              id="spaceAreaTypeInput"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            >
+              <option value="Coursework">Coursework</option>
+              <option value="Coding / Projects">Coding / Projects</option>
+              <option value="Errands &amp; Life">Errands &amp; Life</option>
+              <option value="Personal Goals">Personal Goals</option>
+              <option value="Work &amp; Admin">Work &amp; Admin</option>
+            </select>
+          </div>
+          <div>
+            <label for="spaceTargetDateInput" class="block text-xs font-semibold text-slate-700 mb-1">Target Date</label>
+            <input
+              id="spaceTargetDateInput"
+              type="date"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="spaceNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">Overview / Guidelines</label>
+          <textarea
+            id="spaceNotesInput"
+            rows="3"
+            placeholder="Write context, key milestones, or guidelines for this space..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            data-close-modal="spaceModal"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition shadow-2xs"
+          >
+            Save Space
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Category / Module -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="categoryModalTitle" class="text-lg font-bold text-slate-900">Add Category / Module</h3>
+        <button type="button" data-close-modal="categoryModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="categoryForm" class="space-y-3.5">
+        <input type="hidden" id="categoryIdInput" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="categoryNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Category / Module Name *</label>
+            <input
+              id="categoryNameInput"
+              type="text"
+              required
+              placeholder="e.g., Algorithms, UI Polish, Errands"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+          <div>
+            <label for="categoryFocusInput" class="block text-xs font-semibold text-slate-700 mb-1">Focus / Tag</label>
+            <input
+              id="categoryFocusInput"
+              type="text"
+              placeholder="e.g., Weekly Lab, Feature, Routine"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="categoryNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">Reference Notes</label>
+          <textarea
+            id="categoryNotesInput"
+            rows="2"
+            placeholder="Key links, rules, or summary notes for this category..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="categoryStepsInput" class="block text-xs font-semibold text-slate-700 mb-1">Step-by-Step Checklist for Category (one per line)</label>
+          <textarea
+            id="categoryStepsInput"
+            rows="3"
+            placeholder="Write checklist steps for this category, one step per line..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            data-close-modal="categoryModal"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition shadow-2xs"
+          >
+            Save Category
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Task -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="taskModalTitle" class="text-lg font-bold text-slate-900">New Task</h3>
+        <button type="button" data-close-modal="taskModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="taskForm" class="space-y-3.5">
+        <input type="hidden" id="taskIdInput" />
+
+        <div>
+          <label for="taskTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Task / Deliverable Title *</label>
+          <input
+            id="taskTitleInput"
+            type="text"
+            required
+            placeholder="e.g., Finish Lab 3 Report or Refactor Auth Module"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="taskCategoryInput" class="block text-xs font-semibold text-slate-700 mb-1">Category / Module</label>
+            <select
+              id="taskCategoryInput"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            ></select>
+          </div>
+          <div>
+            <label for="taskStatusInput" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select
+              id="taskStatusInput"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            >
+              <option value="To Do">To Do</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="taskPriorityInput" class="block text-xs font-semibold text-slate-700 mb-1">Priority</label>
+            <select
+              id="taskPriorityInput"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            >
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+          <div>
+            <label for="taskDueDateInput" class="block text-xs font-semibold text-slate-700 mb-1">Due Date</label>
+            <input
+              id="taskDueDateInput"
+              type="date"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="taskInstructionsInput" class="block text-xs font-semibold text-slate-700 mb-1">Instructions / Notes</label>
+          <textarea
+            id="taskInstructionsInput"
+            rows="2"
+            placeholder="Add context, requirements, or notes for this task..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="taskStepsInput" class="block text-xs font-semibold text-slate-700 mb-1">Step-by-Step Checklist Items (one per line)</label>
+          <textarea
+            id="taskStepsInput"
+            rows="3"
+            placeholder="Step 1: Gather sources&#10;Step 2: Write draft&#10;Step 3: Proofread &amp; submit"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            data-close-modal="taskModal"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition shadow-2xs"
+          >
+            Save Task
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmation Dialog -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+        <p id="confirmModalMessage" class="text-sm text-slate-600"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button
+          id="confirmCancelBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirmProceedBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-2xs"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Personal Workspace Web App
+     * Starts completely empty with zero sample/placeholder data.
+     * Supports multiple spaces/projects, categories/modules, tasks with step-by-step checklists,
+     * due urgency filtering, timestamped progress/note logs, JSON backup export/import,
+     * clear-all-data control, and full localStorage persistence.
+     */
+    const STORAGE_KEY = 'personal_workspace_v1';
+    let pendingConfirmAction = null;
+
+    function getEmptyState() {
+      return {
+        spaces: [],
+        activeSpaceId: null,
+        filters: {
+          categoryId: 'ALL',
+          status: 'ALL',
+          urgency: 'ALL',
+          logCategoryId: 'ALL',
+          logType: 'ALL'
+        }
+      };
+    }
+
+    function createBlankSpace({ title, areaType = 'Coursework', targetDate = '', notes = '' }) {
+      return {
+        id: 'space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        title: title.trim(),
+        areaType: areaType || 'Coursework',
+        targetDate: targetDate || '',
+        notes: notes.trim(),
+        createdAt: new Date().toISOString(),
+        categories: [],
+        tasks: [],
+        logs: []
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getEmptyState();
+        const parsed = JSON.parse(raw);
+        const empty = getEmptyState();
+        const spaces = Array.isArray(parsed.spaces) ? parsed.spaces : [];
+        const activeValid = spaces.some((s) => s.id === parsed.activeSpaceId);
+        return {
+          spaces,
+          activeSpaceId: activeValid ? parsed.activeSpaceId : (spaces[0] ? spaces[0].id : null),
+          filters: { ...empty.filters, ...(parsed.filters || {}) }
+        };
+      } catch (err) {
+        console.error('Failed to load personal workspace state:', err);
+        return getEmptyState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Failed to save personal workspace state:', err);
+        showToast('Could not save changes to localStorage.', 'error');
+      }
+    }
+
+    function getActiveSpace() {
+      if (!state.spaces.length) return null;
+      return state.spaces.find((s) => s.id === state.activeSpaceId) || state.spaces[0];
+    }
+
+    function showToast(message, tone = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `${tone === 'error' ? 'bg-rose-600' : 'bg-slate-900'} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto transition-all`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 200);
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return null;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatDateReadable(dateStr) {
+      const d = parseLocalDate(dateStr);
+      if (!d) return 'No due date';
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function getDayDiffFromToday(dateStr) {
+      const target = parseLocalDate(dateStr);
+      if (!target) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getDaysRemainingText(dateStr) {
+      const diff = getDayDiffFromToday(dateStr);
+      if (diff === null) return '';
+      if (diff > 1) return `${diff} days left`;
+      if (diff === 1) return 'Due tomorrow';
+      if (diff === 0) return 'Due today';
+      return `${Math.abs(diff)} day${Math.abs(diff) === 1 ? '' : 's'} overdue`;
+    }
+
+    function getUrgencyBadge(dateStr, status) {
+      const diff = getDayDiffFromToday(dateStr);
+      if (diff === null) return null;
+      if (status === 'Done') {
+        return { label: 'Completed', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      }
+      if (diff < 0) {
+        return { label: 'Overdue', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+      }
+      if (diff === 0) {
+        return { label: 'Due Today', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+      }
+      if (diff <= 7) {
+        return { label: `Due in ${diff}d`, cls: 'bg-teal-50 text-teal-800 border-teal-200' };
+      }
+      return { label: formatDateReadable(dateStr), cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+    }
+
+    function matchesUrgencyFilter(task, filterKey) {
+      if (filterKey === 'ALL') return true;
+      const diff = getDayDiffFromToday(task.dueDate);
+      if (filterKey === 'NO_DATE') return diff === null;
+      if (diff === null) return false;
+      if (filterKey === 'OVERDUE') return diff < 0 && task.status !== 'Done';
+      if (filterKey === 'TODAY') return diff === 0;
+      if (filterKey === 'NEXT_7_DAYS') return diff >= 0 && diff <= 7;
+      return true;
+    }
+
+    function formatRelativeTime(isoStr) {
+      const then = new Date(isoStr).getTime();
+      if (Number.isNaN(then)) return 'Just now';
+      const diffSec = Math.max(0, Math.floor((Date.now() - then) / 1000));
+      if (diffSec < 45) return 'Just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      return `${diffDay}d ago`;
+    }
+
+    function getCategoryPillStyle(id) {
+      const styles = [
+        'bg-teal-50 text-teal-800 border-teal-200',
+        'bg-sky-50 text-sky-800 border-sky-200',
+        'bg-amber-50 text-amber-800 border-amber-200',
+        'bg-indigo-50 text-indigo-800 border-indigo-200',
+        'bg-emerald-50 text-emerald-800 border-emerald-200',
+        'bg-stone-100 text-stone-800 border-stone-200'
+      ];
+      let hash = 0;
+      for (let i = 0; i < id.length; i++) {
+        hash = (hash * 31 + id.charCodeAt(i)) % styles.length;
+      }
+      return styles[Math.abs(hash) % styles.length];
+    }
+
+    function getTaskStatusStyle(status) {
+      if (status === 'Done') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (status === 'In Progress') return 'bg-teal-50 text-teal-800 border-teal-200';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function getPriorityStyle(priority) {
+      if (priority === 'High') return 'bg-rose-50 text-rose-700 border-rose-200';
+      if (priority === 'Low') return 'bg-slate-100 text-slate-600 border-slate-200';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
+    }
+
+    function getLogTypeStyle(type) {
+      if (type === 'Blocker') return 'bg-rose-50 text-rose-700 border-rose-200';
+      if (type === 'Note') return 'bg-sky-50 text-sky-800 border-sky-200';
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    }
+
+    /**
+     * Rendering
+     */
+    function renderAll() {
+      renderSpaceSwitcher();
+      const space = getActiveSpace();
+      const emptyEl = document.getElementById('noSpacesEmptyState');
+      const activeEl = document.getElementById('activeWorkspace');
+
+      if (!space) {
+        emptyEl.classList.remove('hidden');
+        activeEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      activeEl.classList.remove('hidden');
+
+      if (state.filters.categoryId !== 'ALL' && state.filters.categoryId !== 'UNCATEGORIZED' && !space.categories.some((c) => c.id === state.filters.categoryId)) {
+        state.filters.categoryId = 'ALL';
+      }
+      if (state.filters.logCategoryId !== 'ALL' && !space.categories.some((c) => c.id === state.filters.logCategoryId)) {
+        state.filters.logCategoryId = 'ALL';
+      }
+
+      renderSpaceTabs(space);
+      renderSpaceHeader(space);
+      renderSelects(space);
+      renderCategories(space);
+      renderTasks(space);
+      renderNoteLog(space);
+    }
+
+    function renderSpaceSwitcher() {
+      const select = document.getElementById('spaceSwitcherSelect');
+      if (!state.spaces.length) {
+        select.innerHTML = `<option value="">No spaces yet</option>`;
+        select.disabled = true;
+        return;
+      }
+      select.disabled = false;
+      const active = getActiveSpace();
+      select.innerHTML = state.spaces
+        .map((s, i) => `<option value="${escapeHtml(s.id)}">${i + 1}. ${escapeHtml(s.title)}</option>`)
+        .join('');
+      select.value = active ? active.id : '';
+    }
+
+    function renderSpaceTabs(activeSpace) {
+      const bar = document.getElementById('spaceTabsBar');
+      if (state.spaces.length <= 1) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = state.spaces
+        .map((s) => {
+          const isCurrent = s.id === activeSpace.id;
+          return `
+            <button
+              type="button"
+              onclick="switchSpace('${escapeHtml(s.id)}')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
+                isCurrent
+                  ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }"
+            >
+              ${escapeHtml(s.title)}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderSpaceHeader(space) {
+      const idx = state.spaces.findIndex((s) => s.id === space.id) + 1;
+      document.getElementById('spaceAreaBadge').textContent = `${space.areaType} · Space ${idx}/${state.spaces.length}`;
+      document.getElementById('spaceTitleDisplay').textContent = space.title;
+      document.getElementById('spaceNotesDisplay').textContent =
+        space.notes || 'No overview notes yet. Click "Edit Space" to add guidelines, scope, or reminders.';
+      document.getElementById('spaceTargetDateDisplay').textContent = formatDateReadable(space.targetDate);
+      document.getElementById('spaceDaysLeftDisplay').textContent = getDaysRemainingText(space.targetDate);
+
+      const total = space.tasks.length;
+      const done = space.tasks.filter((t) => t.status === 'Done').length;
+      const inProgress = space.tasks.filter((t) => t.status === 'In Progress').length;
+      const todo = space.tasks.filter((t) => t.status === 'To Do').length;
+
+      const weighted = done + inProgress * 0.5;
+      const pct = total === 0 ? 0 : Math.round((weighted / total) * 100);
+
+      document.getElementById('tasksRatioDisplay').textContent = `${done} / ${total}`;
+      document.getElementById('overallPercentDisplay').textContent = `${pct}%`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+      document.getElementById('progressBreakdownText').textContent =
+        `${done} Done · ${inProgress} In Progress · ${todo} To Do`;
+    }
+
+    function renderSelects(space) {
+      const taskCatSelect = document.getElementById('taskCategoryInput');
+      const prevTaskCat = taskCatSelect.value;
+      taskCatSelect.innerHTML =
+        `<option value="">No Category</option>` +
+        space.categories.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      if (space.categories.some((c) => c.id === prevTaskCat)) {
+        taskCatSelect.value = prevTaskCat;
+      }
+
+      const logCatSelect = document.getElementById('logCategorySelect');
+      const prevLogCat = logCatSelect.value;
+      logCatSelect.innerHTML =
+        `<option value="">General</option>` +
+        space.categories.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      if (space.categories.some((c) => c.id === prevLogCat)) {
+        logCatSelect.value = prevLogCat;
+      }
+
+      const filterCatSelect = document.getElementById('filterCategorySelect');
+      filterCatSelect.innerHTML =
+        `<option value="ALL">All Categories</option>` +
+        `<option value="UNCATEGORIZED">No Category</option>` +
+        space.categories.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      filterCatSelect.value = state.filters.categoryId;
+
+      document.getElementById('filterStatusSelect').value = state.filters.status;
+      document.getElementById('filterUrgencySelect').value = state.filters.urgency;
+
+      const logFilterCat = document.getElementById('logFilterCategory');
+      logFilterCat.innerHTML =
+        `<option value="ALL">All Categories</option>` +
+        space.categories.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      logFilterCat.value = state.filters.logCategoryId;
+
+      document.getElementById('logFilterType').value = state.filters.logType;
+
+      const clearBtn = document.getElementById('clearCategoryFilterBtn');
+      clearBtn.classList.toggle('hidden', state.filters.categoryId === 'ALL');
+    }
+
+    function renderCategories(space) {
+      const grid = document.getElementById('categoriesGrid');
+      document.getElementById('categoryCountBadge').textContent = space.categories.length;
+
+      if (!space.categories.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-800">No categories or modules in this space yet</p>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Add categories or modules with reference notes and checklist steps to keep tasks structured.</p>
+            <button
+              type="button"
+              onclick="openAddCategoryModal()"
+              class="mt-1 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 transition"
+            >
+              <span>+ Add First Category</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = space.categories
+        .map((cat) => {
+          const isFiltered = state.filters.categoryId === cat.id;
+          const catTasks = space.tasks.filter((t) => t.categoryId === cat.id);
+          const doneCount = catTasks.filter((t) => t.status === 'Done').length;
+          const steps = Array.isArray(cat.steps) ? cat.steps : [];
+
+          const stepsHtml = steps.length
+            ? steps
+                .map(
+                  (step) => `
+                  <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer group py-0.5">
+                    <input
+                      type="checkbox"
+                      ${step.done ? 'checked' : ''}
+                      onchange="toggleCategoryStep('${escapeHtml(cat.id)}', '${escapeHtml(step.id)}')"
+                      class="mt-0.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600 cursor-pointer"
+                    />
+                    <span class="${step.done ? 'line-through text-slate-400' : 'text-slate-700 group-hover:text-slate-900'} leading-snug">
+                      ${escapeHtml(step.text)}
+                    </span>
+                  </label>
+                `
+                )
+                .join('')
+            : `<p class="text-xs italic text-slate-400">No checklist steps yet.</p>`;
+
+          return `
+            <article class="bg-white rounded-2xl border ${isFiltered ? 'border-teal-600 ring-2 ring-teal-600/20' : 'border-slate-200'} p-4 shadow-2xs flex flex-col justify-between gap-3.5 transition">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    ${
+                      cat.focus
+                        ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryPillStyle(cat.id)} mb-1">${escapeHtml(cat.focus)}</span>`
+                        : ''
+                    }
+                    <h3 class="font-bold text-sm text-slate-900 truncate">${escapeHtml(cat.name)}</h3>
+                  </div>
+
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onclick="openEditCategoryModal('${escapeHtml(cat.id)}')"
+                      title="Edit category"
+                      class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 transition"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="deleteCategory('${escapeHtml(cat.id)}')"
+                      title="Delete category"
+                      class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                ${
+                  cat.notes
+                    ? `<p class="text-xs text-slate-600 leading-relaxed bg-slate-50/80 rounded-lg p-2 border border-slate-100">${escapeHtml(cat.notes)}</p>`
+                    : ''
+                }
+
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 space-y-1">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Checklist Steps</p>
+                  ${stepsHtml}
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onclick="filterByCategory('${escapeHtml(cat.id)}')"
+                  class="text-xs font-semibold text-teal-700 hover:text-teal-900"
+                >
+                  ${doneCount}/${catTasks.length} tasks done
+                </button>
+                <button
+                  type="button"
+                  onclick="openAddTaskModal('${escapeHtml(cat.id)}')"
+                  class="text-xs font-medium text-slate-600 hover:text-slate-900"
+                >
+                  + Add task
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderTasks(space) {
+      const listEl = document.getElementById('tasksList');
+      const { categoryId, status, urgency } = state.filters;
+
+      const filtered = space.tasks.filter((task) => {
+        const matchCat =
+          categoryId === 'ALL' ||
+          (categoryId === 'UNCATEGORIZED' ? !task.categoryId : task.categoryId === categoryId);
+        const matchStatus = status === 'ALL' || task.status === status;
+        const matchUrgency = matchesUrgencyFilter(task, urgency);
+        return matchCat && matchStatus && matchUrgency;
+      });
+
+      if (!space.tasks.length) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-800">No tasks in this space yet</p>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Add tasks with due dates, priorities, instructions, and step-by-step checklists to stay on top of your work.</p>
+            <button
+              type="button"
+              onclick="openAddTaskModal()"
+              class="mt-1 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 transition"
+            >
+              <span>+ Create First Task</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-700">No tasks match the active filters</p>
+            <button
+              type="button"
+              onclick="resetTaskFilters()"
+              class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100"
+            >
+              Reset Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((task) => {
+          const cat = space.categories.find((c) => c.id === task.categoryId);
+          const urgencyBadge = getUrgencyBadge(task.dueDate, task.status);
+          const steps = Array.isArray(task.steps) ? task.steps : [];
+          const nextStatus =
+            task.status === 'To Do'
+              ? 'In Progress'
+              : task.status === 'In Progress'
+                ? 'Done'
+                : 'To Do';
+
+          const stepsHtml = steps.length
+            ? `<div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Step-by-Step Checklist</p>
+                ${steps
+                  .map(
+                    (st) => `
+                    <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer group py-0.5">
+                      <input
+                        type="checkbox"
+                        ${st.done ? 'checked' : ''}
+                        onchange="toggleTaskStep('${escapeHtml(task.id)}', '${escapeHtml(st.id)}')"
+                        class="mt-0.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600 cursor-pointer"
+                      />
+                      <span class="${st.done ? 'line-through text-slate-400' : 'text-slate-700 group-hover:text-slate-900'} leading-snug">
+                        ${escapeHtml(st.text)}
+                      </span>
+                    </label>
+                  `
+                  )
+                  .join('')}
+              </div>`
+            : '';
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3 transition hover:border-slate-300">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getPriorityStyle(task.priority)}">
+                      ${escapeHtml(task.priority)}
+                    </span>
+                    ${
+                      urgencyBadge
+                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${urgencyBadge.cls}">
+                            ${escapeHtml(urgencyBadge.label)}
+                          </span>`
+                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500">
+                            No due date
+                          </span>`
+                    }
+                    ${
+                      cat
+                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getCategoryPillStyle(cat.id)}">
+                            ${escapeHtml(cat.name)}
+                          </span>`
+                        : ''
+                    }
+                  </div>
+                  <h3 class="text-base font-bold text-slate-900 ${task.status === 'Done' ? 'line-through text-slate-400' : ''}">
+                    ${escapeHtml(task.title)}
+                  </h3>
+                </div>
+
+                <div class="flex items-center gap-1.5 self-start">
+                  <select
+                    aria-label="Task status"
+                    onchange="updateTaskStatus('${escapeHtml(task.id)}', this.value)"
+                    class="rounded-xl border text-xs font-semibold px-2.5 py-1.5 cursor-pointer focus:outline-none ${getTaskStatusStyle(task.status)}"
+                  >
+                    <option value="To Do" ${task.status === 'To Do' ? 'selected' : ''}>To Do</option>
+                    <option value="In Progress" ${task.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                    <option value="Done" ${task.status === 'Done' ? 'selected' : ''}>Done</option>
+                  </select>
+
+                  <button
+                    type="button"
+                    onclick="openEditTaskModal('${escapeHtml(task.id)}')"
+                    title="Edit task"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteTask('${escapeHtml(task.id)}')"
+                    title="Delete task"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              ${
+                task.instructions
+                  ? `<p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(task.instructions)}</p>`
+                  : ''
+              }
+
+              ${stepsHtml}
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-xs text-slate-400">
+                  ${task.dueDate ? `Due ${escapeHtml(formatDateReadable(task.dueDate))}` : 'Flexible schedule'}
+                </span>
+                <button
+                  type="button"
+                  onclick="updateTaskStatus('${escapeHtml(task.id)}', '${nextStatus}')"
+                  class="text-xs font-semibold text-teal-700 hover:text-teal-900 px-2.5 py-1 rounded-lg bg-teal-50/80 hover:bg-teal-100 transition"
+                >
+                  Mark "${nextStatus}" →
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderNoteLog(space) {
+      const listEl = document.getElementById('noteLogList');
+      const { logCategoryId, logType } = state.filters;
+
+      const filtered = space.logs.filter((entry) => {
+        const matchCat = logCategoryId === 'ALL' || entry.categoryId === logCategoryId;
+        const matchType = logType === 'ALL' || entry.type === logType;
+        return matchCat && matchType;
+      });
+
+      document.getElementById('logCountBadge').textContent = filtered.length;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
+            <p class="text-xs font-semibold text-slate-600">No log entries yet</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Add a progress note, reminder, or blocker above.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((entry) => {
+          const cat = space.categories.find((c) => c.id === entry.categoryId);
+          return `
+            <div class="rounded-xl border border-slate-200/90 bg-slate-50/60 p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getLogTypeStyle(entry.type)}">
+                    ${escapeHtml(entry.type)}
+                  </span>
+                  ${
+                    cat
+                      ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryPillStyle(cat.id)}">
+                          ${escapeHtml(cat.name)}
+                        </span>`
+                      : ''
+                  }
+                </div>
+                <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(formatRelativeTime(entry.timestamp))}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(entry.message)}</p>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Mutations
+     */
+    function switchSpace(spaceId) {
+      if (!state.spaces.some((s) => s.id === spaceId)) return;
+      state.activeSpaceId = spaceId;
+      state.filters.categoryId = 'ALL';
+      state.filters.logCategoryId = 'ALL';
+      saveState();
+      renderAll();
+    }
+
+    function deleteCurrentSpace() {
+      const space = getActiveSpace();
+      if (!space) return;
+      openConfirmModal(
+        'Delete Personal Space?',
+        `Delete "${space.title}" along with its categories, tasks, checklists, and log entries?`,
+        () => {
+          state.spaces = state.spaces.filter((s) => s.id !== space.id);
+          state.activeSpaceId = state.spaces[0] ? state.spaces[0].id : null;
+          saveState();
+          renderAll();
+          showToast('Space deleted');
+        }
+      );
+    }
+
+    function toggleCategoryStep(categoryId, stepId) {
+      const space = getActiveSpace();
+      if (!space) return;
+      const cat = space.categories.find((c) => c.id === categoryId);
+      if (!cat) return;
+      const step = (cat.steps || []).find((s) => s.id === stepId);
+      if (!step) return;
+      step.done = !step.done;
+      saveState();
+      renderCategories(space);
+    }
+
+    function deleteCategory(categoryId) {
+      const space = getActiveSpace();
+      if (!space) return;
+      const cat = space.categories.find((c) => c.id === categoryId);
+      if (!cat) return;
+      space.categories = space.categories.filter((c) => c.id !== categoryId);
+      space.tasks.forEach((t) => {
+        if (t.categoryId === categoryId) t.categoryId = '';
+      });
+      space.logs.forEach((l) => {
+        if (l.categoryId === categoryId) l.categoryId = '';
+      });
+      if (state.filters.categoryId === categoryId) state.filters.categoryId = 'ALL';
+      if (state.filters.logCategoryId === categoryId) state.filters.logCategoryId = 'ALL';
+      saveState();
+      renderAll();
+      showToast(`Deleted "${cat.name}"`);
+    }
+
+    function filterByCategory(categoryId) {
+      state.filters.categoryId = state.filters.categoryId === categoryId ? 'ALL' : categoryId;
+      saveState();
+      const space = getActiveSpace();
+      if (space) {
+        renderSelects(space);
+        renderCategories(space);
+        renderTasks(space);
+      }
+    }
+
+    function resetTaskFilters() {
+      state.filters.categoryId = 'ALL';
+      state.filters.status = 'ALL';
+      state.filters.urgency = 'ALL';
+      saveState();
+      const space = getActiveSpace();
+      if (space) {
+        renderSelects(space);
+        renderCategories(space);
+        renderTasks(space);
+      }
+    }
+
+    function toggleTaskStep(taskId, stepId) {
+      const space = getActiveSpace();
+      if (!space) return;
+      const task = space.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      const step = (task.steps || []).find((s) => s.id === stepId);
+      if (!step) return;
+      step.done = !step.done;
+      saveState();
+      renderTasks(space);
+    }
+
+    function updateTaskStatus(taskId, newStatus) {
+      const space = getActiveSpace();
+      if (!space) return;
+      const task = space.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      task.status = newStatus;
+
+      space.logs.unshift({
+        id: 'log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        categoryId: task.categoryId || '',
+        type: 'Progress',
+        message: `Updated "${task.title}" to ${newStatus}.`,
+        timestamp: new Date().toISOString()
+      });
+
+      saveState();
+      renderSpaceHeader(space);
+      renderCategories(space);
+      renderTasks(space);
+      renderNoteLog(space);
+      showToast(`Task status: ${newStatus}`);
+    }
+
+    function deleteTask(taskId) {
+      const space = getActiveSpace();
+      if (!space) return;
+      space.tasks = space.tasks.filter((t) => t.id !== taskId);
+      saveState();
+      renderSpaceHeader(space);
+      renderCategories(space);
+      renderTasks(space);
+      showToast('Task deleted');
+    }
+
+    /**
+     * JSON Backup Export / Import & Clear All Data
+     */
+    function exportWorkspaceJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        version: 1,
+        workspace: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `personal-workspace-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup');
+    }
+
+    function handleImportJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const candidate = parsed.workspace && Array.isArray(parsed.workspace.spaces)
+            ? parsed.workspace
+            : Array.isArray(parsed.spaces)
+              ? parsed
+              : null;
+
+          if (!candidate) {
+            showToast('Invalid JSON backup file.', 'error');
+            return;
+          }
+
+          const empty = getEmptyState();
+          const spaces = candidate.spaces.map((s) => ({
+            id: s.id || ('space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+            title: String(s.title || 'Untitled Space').trim(),
+            areaType: String(s.areaType || 'Coursework'),
+            targetDate: s.targetDate || '',
+            notes: String(s.notes || '').trim(),
+            createdAt: s.createdAt || new Date().toISOString(),
+            categories: Array.isArray(s.categories) ? s.categories : [],
+            tasks: Array.isArray(s.tasks) ? s.tasks : [],
+            logs: Array.isArray(s.logs) ? s.logs : []
+          }));
+
+          state = {
+            spaces,
+            activeSpaceId: spaces.some((s) => s.id === candidate.activeSpaceId)
+              ? candidate.activeSpaceId
+              : (spaces[0] ? spaces[0].id : null),
+            filters: { ...empty.filters, ...(candidate.filters || {}) }
+          };
+
+          saveState();
+          renderAll();
+          showToast(`Imported ${spaces.length} space${spaces.length === 1 ? '' : 's'}`);
+        } catch (err) {
+          console.error('JSON import failed:', err);
+          showToast('Could not parse JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      openConfirmModal(
+        'Clear All Data?',
+        'This permanently deletes all spaces, categories, tasks, checklists, and log entries from this browser.',
+        () => {
+          state = getEmptyState();
+          localStorage.removeItem(STORAGE_KEY);
+          renderAll();
+          showToast('All personal data cleared');
+        }
+      );
+    }
+
+    /**
+     * Modals
+     */
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openConfirmModal(title, message, onProceed) {
+      pendingConfirmAction = onProceed;
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      openModal('confirmModal');
+    }
+
+    function openNewSpaceModal() {
+      document.getElementById('spaceModalTitle').textContent = 'New Personal Space';
+      document.getElementById('spaceEditIdInput').value = '';
+      document.getElementById('spaceTitleInput').value = '';
+      document.getElementById('spaceAreaTypeInput').value = 'Coursework';
+      document.getElementById('spaceTargetDateInput').value = '';
+      document.getElementById('spaceNotesInput').value = '';
+      openModal('spaceModal');
+      document.getElementById('spaceTitleInput').focus();
+    }
+
+    function openEditCurrentSpaceModal() {
+      const space = getActiveSpace();
+      if (!space) return;
+      document.getElementById('spaceModalTitle').textContent = 'Edit Personal Space';
+      document.getElementById('spaceEditIdInput').value = space.id;
+      document.getElementById('spaceTitleInput').value = space.title;
+      document.getElementById('spaceAreaTypeInput').value = space.areaType || 'Coursework';
+      document.getElementById('spaceTargetDateInput').value = space.targetDate || '';
+      document.getElementById('spaceNotesInput').value = space.notes || '';
+      openModal('spaceModal');
+      document.getElementById('spaceTitleInput').focus();
+    }
+
+    function openAddCategoryModal() {
+      const space = getActiveSpace();
+      if (!space) {
+        openNewSpaceModal();
+        return;
+      }
+      document.getElementById('categoryModalTitle').textContent = 'Add Category / Module';
+      document.getElementById('categoryIdInput').value = '';
+      document.getElementById('categoryNameInput').value = '';
+      document.getElementById('categoryFocusInput').value = '';
+      document.getElementById('categoryNotesInput').value = '';
+      document.getElementById('categoryStepsInput').value = '';
+      openModal('categoryModal');
+      document.getElementById('categoryNameInput').focus();
+    }
+
+    function openEditCategoryModal(categoryId) {
+      const space = getActiveSpace();
+      if (!space) return;
+      const cat = space.categories.find((c) => c.id === categoryId);
+      if (!cat) return;
+      document.getElementById('categoryModalTitle').textContent = 'Edit Category / Module';
+      document.getElementById('categoryIdInput').value = cat.id;
+      document.getElementById('categoryNameInput').value = cat.name;
+      document.getElementById('categoryFocusInput').value = cat.focus || '';
+      document.getElementById('categoryNotesInput').value = cat.notes || '';
+      document.getElementById('categoryStepsInput').value = (cat.steps || []).map((s) => s.text).join('\n');
+      openModal('categoryModal');
+      document.getElementById('categoryNameInput').focus();
+    }
+
+    function openAddTaskModal(defaultCategoryId = '') {
+      const space = getActiveSpace();
+      if (!space) {
+        openNewSpaceModal();
+        return;
+      }
+      renderSelects(space);
+      document.getElementById('taskModalTitle').textContent = 'New Task';
+      document.getElementById('taskIdInput').value = '';
+      document.getElementById('taskTitleInput').value = '';
+      document.getElementById('taskCategoryInput').value = defaultCategoryId || '';
+      document.getElementById('taskStatusInput').value = 'To Do';
+      document.getElementById('taskPriorityInput').value = 'Medium';
+      document.getElementById('taskDueDateInput').value = '';
+      document.getElementById('taskInstructionsInput').value = '';
+      document.getElementById('taskStepsInput').value = '';
+      openModal('taskModal');
+      document.getElementById('taskTitleInput').focus();
+    }
+
+    function openEditTaskModal(taskId) {
+      const space = getActiveSpace();
+      if (!space) return;
+      const task = space.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      renderSelects(space);
+      document.getElementById('taskModalTitle').textContent = 'Edit Task';
+      document.getElementById('taskIdInput').value = task.id;
+      document.getElementById('taskTitleInput').value = task.title;
+      document.getElementById('taskCategoryInput').value = task.categoryId || '';
+      document.getElementById('taskStatusInput').value = task.status;
+      document.getElementById('taskPriorityInput').value = task.priority || 'Medium';
+      document.getElementById('taskDueDateInput').value = task.dueDate || '';
+      document.getElementById('taskInstructionsInput').value = task.instructions || '';
+      document.getElementById('taskStepsInput').value = (task.steps || []).map((s) => s.text).join('\n');
+      openModal('taskModal');
+      document.getElementById('taskTitleInput').focus();
+    }
+
+    /**
+     * Event Listeners
+     */
+    function bindEvents() {
+      document.getElementById('spaceSwitcherSelect').addEventListener('change', (e) => {
+        switchSpace(e.target.value);
+      });
+
+      document.getElementById('openNewSpaceBtn').addEventListener('click', openNewSpaceModal);
+      document.getElementById('emptyCreateSpaceBtn').addEventListener('click', openNewSpaceModal);
+      document.getElementById('editCurrentSpaceBtn').addEventListener('click', openEditCurrentSpaceModal);
+      document.getElementById('deleteCurrentSpaceBtn').addEventListener('click', deleteCurrentSpace);
+
+      document.getElementById('openAddCategoryBtn').addEventListener('click', openAddCategoryModal);
+      document.getElementById('inlineAddCategoryBtn').addEventListener('click', openAddCategoryModal);
+      document.getElementById('openAddTaskBtn').addEventListener('click', () => openAddTaskModal());
+      document.getElementById('inlineAddTaskBtn').addEventListener('click', () => openAddTaskModal());
+      document.getElementById('clearCategoryFilterBtn').addEventListener('click', () => filterByCategory(state.filters.categoryId));
+
+      document.getElementById('exportJsonBtn').addEventListener('click', exportWorkspaceJson);
+      const importInput = document.getElementById('importJsonInput');
+      document.getElementById('triggerImportJsonBtn').addEventListener('click', () => importInput.click());
+      document.getElementById('emptyImportJsonBtn').addEventListener('click', () => importInput.click());
+      importInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        handleImportJsonFile(file);
+        e.target.value = '';
+      });
+      document.getElementById('clearAllDataBtn').addEventListener('click', clearAllData);
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        pendingConfirmAction = null;
+        closeModal('confirmModal');
+      });
+      document.getElementById('confirmProceedBtn').addEventListener('click', () => {
+        const action = pendingConfirmAction;
+        pendingConfirmAction = null;
+        closeModal('confirmModal');
+        if (typeof action === 'function') action();
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal'].forEach((modalId) => {
+        document.getElementById(modalId).addEventListener('click', (e) => {
+          if (e.target.id === modalId) {
+            if (modalId === 'confirmModal') pendingConfirmAction = null;
+            closeModal(modalId);
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          pendingConfirmAction = null;
+          ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal'].forEach(closeModal);
+        }
+      });
+
+      // Space Form
+      document.getElementById('spaceForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('spaceEditIdInput').value;
+        const title = document.getElementById('spaceTitleInput').value.trim();
+        const areaType = document.getElementById('spaceAreaTypeInput').value;
+        const targetDate = document.getElementById('spaceTargetDateInput').value;
+        const notes = document.getElementById('spaceNotesInput').value.trim();
+        if (!title) return;
+
+        if (editId) {
+          const target = state.spaces.find((s) => s.id === editId);
+          if (target) {
+            target.title = title;
+            target.areaType = areaType;
+            target.targetDate = targetDate;
+            target.notes = notes;
+          }
+          showToast('Space updated');
+        } else {
+          const created = createBlankSpace({ title, areaType, targetDate, notes });
+          state.spaces.push(created);
+          state.activeSpaceId = created.id;
+          state.filters.categoryId = 'ALL';
+          state.filters.logCategoryId = 'ALL';
+          showToast(`Created "${title}"`);
+        }
+
+        saveState();
+        closeModal('spaceModal');
+        renderAll();
+      });
+
+      // Category Form
+      document.getElementById('categoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const space = getActiveSpace();
+        if (!space) return;
+
+        const id = document.getElementById('categoryIdInput').value;
+        const name = document.getElementById('categoryNameInput').value.trim();
+        const focus = document.getElementById('categoryFocusInput').value.trim();
+        const notes = document.getElementById('categoryNotesInput').value.trim();
+        const lines = document
+          .getElementById('categoryStepsInput')
+          .value.split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        if (!name) return;
+
+        if (id) {
+          const existing = space.categories.find((c) => c.id === id);
+          if (existing) {
+            const doneMap = new Map((existing.steps || []).map((s) => [s.text.toLowerCase(), s.done]));
+            existing.name = name;
+            existing.focus = focus;
+            existing.notes = notes;
+            existing.steps = lines.map((text, idx) => ({
+              id: `cstep-${id}-${idx}-${Date.now()}`,
+              text,
+              done: doneMap.get(text.toLowerCase()) || false
+            }));
+          }
+          showToast(`Updated "${name}"`);
+        } else {
+          const newId = 'cat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+          space.categories.push({
+            id: newId,
+            name,
+            focus,
+            notes,
+            steps: lines.map((text, idx) => ({
+              id: `cstep-${newId}-${idx}`,
+              text,
+              done: false
+            }))
+          });
+          showToast(`Added "${name}"`);
+        }
+
+        saveState();
+        closeModal('categoryModal');
+        renderAll();
+      });
+
+      // Task Form
+      document.getElementById('taskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const space = getActiveSpace();
+        if (!space) return;
+
+        const id = document.getElementById('taskIdInput').value;
+        const title = document.getElementById('taskTitleInput').value.trim();
+        const categoryId = document.getElementById('taskCategoryInput').value;
+        const status = document.getElementById('taskStatusInput').value;
+        const priority = document.getElementById('taskPriorityInput').value;
+        const dueDate = document.getElementById('taskDueDateInput').value;
+        const instructions = document.getElementById('taskInstructionsInput').value.trim();
+        const lines = document
+          .getElementById('taskStepsInput')
+          .value.split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        if (!title) return;
+
+        if (id) {
+          const existing = space.tasks.find((t) => t.id === id);
+          if (existing) {
+            const doneMap = new Map((existing.steps || []).map((s) => [s.text.toLowerCase(), s.done]));
+            existing.title = title;
+            existing.categoryId = categoryId;
+            existing.status = status;
+            existing.priority = priority;
+            existing.dueDate = dueDate;
+            existing.instructions = instructions;
+            existing.steps = lines.map((text, idx) => ({
+              id: `tstep-${id}-${idx}-${Date.now()}`,
+              text,
+              done: doneMap.get(text.toLowerCase()) || false
+            }));
+          }
+          showToast('Task updated');
+        } else {
+          const newId = 'tsk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+          space.tasks.unshift({
+            id: newId,
+            title,
+            categoryId,
+            status,
+            priority,
+            dueDate,
+            instructions,
+            steps: lines.map((text, idx) => ({
+              id: `tstep-${newId}-${idx}`,
+              text,
+              done: false
+            }))
+          });
+          showToast('Task created');
+        }
+
+        saveState();
+        closeModal('taskModal');
+        renderAll();
+      });
+
+      // Filters
+      document.getElementById('filterCategorySelect').addEventListener('change', (e) => {
+        state.filters.categoryId = e.target.value;
+        saveState();
+        const space = getActiveSpace();
+        if (space) {
+          renderCategories(space);
+          renderTasks(space);
+          renderSelects(space);
+        }
+      });
+
+      document.getElementById('filterStatusSelect').addEventListener('change', (e) => {
+        state.filters.status = e.target.value;
+        saveState();
+        const space = getActiveSpace();
+        if (space) renderTasks(space);
+      });
+
+      document.getElementById('filterUrgencySelect').addEventListener('change', (e) => {
+        state.filters.urgency = e.target.value;
+        saveState();
+        const space = getActiveSpace();
+        if (space) renderTasks(space);
+      });
+
+      // Log Form
+      document.getElementById('noteLogForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const space = getActiveSpace();
+        if (!space) return;
+
+        const categoryId = document.getElementById('logCategorySelect').value;
+        const type = document.getElementById('logTypeSelect').value;
+        const input = document.getElementById('logMessageInput');
+        const message = input.value.trim();
+        if (!message) return;
+
+        space.logs.unshift({
+          id: 'log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          categoryId: categoryId || '',
+          type,
+          message,
+          timestamp: new Date().toISOString()
+        });
+
+        input.value = '';
+        saveState();
+        renderNoteLog(space);
+        showToast('Entry added');
+      });
+
+      document.getElementById('logFilterCategory').addEventListener('change', (e) => {
+        state.filters.logCategoryId = e.target.value;
+        saveState();
+        const space = getActiveSpace();
+        if (space) renderNoteLog(space);
+      });
+
+      document.getElementById('logFilterType').addEventListener('change', (e) => {
+        state.filters.logType = e.target.value;
+        saveState();
+        const space = getActiveSpace();
+        if (space) renderNoteLog(space);
+      });
+    }
+
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
