@@ -202,7 +202,7 @@
       </div>
 
       <!-- Microsoft 365 Quick-Launch & Action Bar -->
-      <div aria-label="Microsoft 365 Quick Launch" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+      <div aria-label="Microsoft 365 and University Quick Launch" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-slate-100 dark:border-slate-800/80">
         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pr-1 shrink-0">M365</span>
 
         <a
@@ -269,6 +269,60 @@
           </svg>
           <span>Outlook Calendar</span>
         </a>
+
+        <span class="h-4 w-px bg-slate-200 dark:bg-slate-800 mx-0.5 shrink-0" aria-hidden="true"></span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pr-0.5 shrink-0">Uni</span>
+
+        <a
+          href="https://vle.unikl.edu.my/"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open UniKL Virtual Learning Environment (VLE)"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 hover:bg-cyan-500/20 transition shrink-0"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>UniKL VLE</span>
+        </a>
+
+        <a
+          href="https://cas.unikl.edu.my"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open UniKL Student Portal / SSO"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20 hover:bg-violet-500/20 transition shrink-0"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <span>Student Portal</span>
+        </a>
+
+        <a
+          href="https://mysiswaplace.my/"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open MySiswaPlace"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20 hover:bg-rose-500/20 transition shrink-0"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>MySiswaPlace</span>
+        </a>
+
+        <!-- Custom Quick-Launch Links Container -->
+        <div id="customQuickLinksBar" class="flex items-center gap-1.5 shrink-0"></div>
+
+        <button
+          id="openCustomLinksModalBtn"
+          type="button"
+          title="Add or edit custom quick-launch links"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0"
+        >
+          <span>+ Link</span>
+        </button>
       </div>
     </div>
   </header>
@@ -876,6 +930,68 @@
     </div>
   </div>
 
+  <!-- MODAL: Manage Custom Quick-Launch Links -->
+  <div id="customLinksModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">Custom Quick-Launch Links</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Saved locally in your browser for quick access across semesters.</p>
+        </div>
+        <button type="button" data-close-modal="customLinksModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="customLinkForm" class="bg-slate-50 dark:bg-[#0d131d] rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="customLinkLabelInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Label *</label>
+            <input
+              id="customLinkLabelInput"
+              type="text"
+              required
+              placeholder="e.g., VLE Backup or Timetable"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            />
+          </div>
+          <div>
+            <label for="customLinkUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">URL *</label>
+            <input
+              id="customLinkUrlInput"
+              type="url"
+              required
+              placeholder="https://..."
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            />
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button
+            type="submit"
+            class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
+          >
+            <span>+ Save Link</span>
+          </button>
+        </div>
+      </form>
+
+      <div id="customLinksManageList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+
+      <div class="flex justify-end pt-1">
+        <button
+          type="button"
+          data-close-modal="customLinksModal"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /**
      * Personal Workspace Web App (v2.1 UI + Dark/Light Mode + Microsoft 365 Links)
@@ -932,6 +1048,7 @@
       return {
         spaces: [],
         activeSpaceId: null,
+        customLinks: [],
         filters: {
           categoryId: 'ALL',
           status: 'ALL',
@@ -940,6 +1057,22 @@
           logType: 'ALL'
         }
       };
+    }
+
+    function normalizeCustomLinks(rawLinks) {
+      if (!Array.isArray(rawLinks)) return [];
+      return rawLinks
+        .map((item, idx) => {
+          const safeUrl = sanitizeHttpUrl(item && item.url ? item.url : '');
+          const label = String((item && item.label) || '').trim();
+          if (!safeUrl || !label) return null;
+          return {
+            id: (item && item.id) || `clink-${idx}-${Date.now()}`,
+            label,
+            url: safeUrl
+          };
+        })
+        .filter(Boolean);
     }
 
     function createBlankSpace({ title, areaType = 'Coursework', targetDate = '', notes = '', teamsUrl = '', driveUrl = '' }) {
@@ -998,6 +1131,7 @@
         return {
           spaces,
           activeSpaceId: activeValid ? parsed.activeSpaceId : (spaces[0] ? spaces[0].id : null),
+          customLinks: normalizeCustomLinks(parsed.customLinks),
           filters: { ...empty.filters, ...(parsed.filters || {}) }
         };
       } catch (err) {
@@ -1246,6 +1380,7 @@
      * Rendering
      */
     function renderAll() {
+      renderCustomQuickLinks();
       renderSpaceSwitcher();
       const space = getActiveSpace();
       const emptyEl = document.getElementById('noSpacesEmptyState');
@@ -1281,6 +1416,70 @@
       renderCategories(space);
       renderTasks(space);
       renderNoteLog(space);
+    }
+
+    function renderCustomQuickLinks() {
+      const bar = document.getElementById('customQuickLinksBar');
+      const manageList = document.getElementById('customLinksManageList');
+      const links = normalizeCustomLinks(state.customLinks);
+
+      if (bar) {
+        bar.innerHTML = links
+          .map(
+            (lnk) => `
+            <a
+              href="${escapeHtml(lnk.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="${escapeHtml(lnk.url)}"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0"
+            >
+              <span>${escapeHtml(lnk.label)}</span>
+            </a>
+          `
+          )
+          .join('');
+      }
+
+      if (manageList) {
+        if (!links.length) {
+          manageList.innerHTML = `
+            <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-4 text-center">
+              <p class="text-xs text-slate-500 dark:text-slate-400">No custom links added yet.</p>
+            </div>
+          `;
+        } else {
+          manageList.innerHTML = links
+            .map(
+              (lnk) => `
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0d131d] px-3 py-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(lnk.label)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(lnk.url)}</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="deleteCustomQuickLink('${escapeHtml(lnk.id)}')"
+                  title="Remove link"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+    }
+
+    function deleteCustomQuickLink(linkId) {
+      state.customLinks = normalizeCustomLinks(state.customLinks).filter((l) => l.id !== linkId);
+      saveState();
+      renderCustomQuickLinks();
+      showToast('Removed quick link');
     }
 
     function renderSpaceSwitcher() {
@@ -2024,6 +2223,7 @@
             activeSpaceId: spaces.some((s) => s.id === candidate.activeSpaceId)
               ? candidate.activeSpaceId
               : (spaces[0] ? spaces[0].id : null),
+            customLinks: normalizeCustomLinks(candidate.customLinks),
             filters: { ...empty.filters, ...(candidate.filters || {}) }
           };
 
@@ -2228,6 +2428,37 @@
       document.getElementById('openAddTaskBtn').addEventListener('click', () => openAddTaskModal());
       document.getElementById('inlineAddTaskBtn').addEventListener('click', () => openAddTaskModal());
 
+      document.getElementById('openCustomLinksModalBtn').addEventListener('click', () => {
+        renderCustomQuickLinks();
+        openModal('customLinksModal');
+        document.getElementById('customLinkLabelInput').focus();
+      });
+
+      document.getElementById('customLinkForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const labelInput = document.getElementById('customLinkLabelInput');
+        const urlInput = document.getElementById('customLinkUrlInput');
+        const label = labelInput.value.trim();
+        const safeUrl = sanitizeHttpUrl(urlInput.value);
+        if (!label || !safeUrl) {
+          showToast('Please enter a valid label and http(s) URL.', 'error');
+          return;
+        }
+        state.customLinks = [
+          ...normalizeCustomLinks(state.customLinks),
+          {
+            id: 'clink-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+            label,
+            url: safeUrl
+          }
+        ];
+        labelInput.value = '';
+        urlInput.value = '';
+        saveState();
+        renderCustomQuickLinks();
+        showToast(`Added "${label}"`);
+      });
+
       document.querySelectorAll('.urgency-chip').forEach((chip) => {
         chip.addEventListener('click', () => {
           state.filters.urgency = chip.getAttribute('data-urgency') || 'ALL';
@@ -2273,7 +2504,7 @@
         btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
       });
 
-      ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal'].forEach((modalId) => {
+      ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal', 'customLinksModal'].forEach((modalId) => {
         document.getElementById(modalId).addEventListener('click', (e) => {
           if (e.target.id === modalId) {
             if (modalId === 'confirmModal') pendingConfirmAction = null;
@@ -2286,7 +2517,7 @@
         if (e.key === 'Escape') {
           pendingConfirmAction = null;
           closeWorkspaceMenu();
-          ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal'].forEach(closeModal);
+          ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal', 'customLinksModal'].forEach(closeModal);
           return;
         }
         const tag = (document.activeElement && document.activeElement.tagName) || '';
