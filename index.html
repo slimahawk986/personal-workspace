@@ -185,7 +185,7 @@
               </svg>
               <span class="hidden sm:inline">Backup</span>
             </button>
-
+            
             <div
               id="workspaceMenuDropdown"
               class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#131b29] border border-slate-200 dark:border-slate-800 shadow-float p-1.5 z-40 space-y-0.5"
@@ -241,7 +241,13 @@
           </div>
         </div>
       </div>
-
+<button
+  id="signOutBtn"
+  type="button"
+  class="px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-700 bg-slate-800/70 hover:bg-slate-700 text-slate-200 transition hidden"
+>
+  Sign Out
+</button>
       <!-- Microsoft 365 Quick-Launch & Action Bar -->
       <div aria-label="Microsoft 365 and University Quick Launch" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-slate-100 dark:border-slate-800/80">
         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pr-1 shrink-0">M365</span>
@@ -2982,16 +2988,23 @@
       { merge: true }
     );
   };
-
+signOutBtn?.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (err) {
+    console.error("Sign out error:", err);
+  }
+});
   onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      authGateModal?.classList.remove("hidden");
-      authGateModal?.classList.add("flex");
-      return;
-    }
-
-    authGateModal?.classList.add("hidden");
-    authGateModal?.classList.remove("flex");
+   if (!user) {
+    signOutBtn?.classList.add("hidden");
+    authGateModal?.classList.remove("hidden");
+    authGateModal?.classList.add("flex");
+    return;
+  }
+  signOutBtn?.classList.remove("hidden");
+  authGateModal?.classList.add("hidden");
+  authGateModal?.classList.remove("flex");
 
     try {
       const snap = await getDoc(doc(db, "workspaces", user.uid));
