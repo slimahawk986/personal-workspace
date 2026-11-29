@@ -22,6 +22,10 @@ export function initializeCloudSync({ auth, db, app }) {
   let cloudSyncPromise = null;
 
   function setCloudSyncStatus(status, error = null) {
+    if (!cloudSyncLabel || !cloudSyncDot || !cloudSyncBtn) {
+      console.warn("Cloud sync status elements are unavailable.");
+      return;
+    }
     const statuses = {
       syncing: {
         label: "Syncing...",

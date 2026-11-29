@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Personal Workspace — Calm Work &amp; Project Organizer</title>
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     // Configure Tailwind v3 class-based dark mode and custom typography/shadows
@@ -39,6 +45,33 @@
     }
     .surface-card:hover {
       transform: translateY(-1px);
+    }
+    .modal-transition {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 160ms ease, visibility 160ms linear 160ms;
+    }
+    .modal-transition[data-modal-state="open"] {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition-delay: 0ms;
+    }
+    .modal-transition > :first-child {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+    .modal-transition[data-modal-state="open"] > :first-child {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .modal-transition,
+      .modal-transition > :first-child {
+        transition: none;
+      }
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -1212,6 +1245,7 @@
     const SPACE_VIEW_KEY = 'personal_workspace_space_view_v1';
     const LEGACY_KEYS = ['personal_workspace_v1'];
     let pendingConfirmAction = null;
+    const modalCloseTimers = new WeakMap();
 
     function resolveInitialSpaceView() {
       try {
@@ -1251,14 +1285,16 @@
       const sunIcon = document.getElementById('themeIconSun');
       const moonIcon = document.getElementById('themeIconMoon');
       const labelEl = document.getElementById('themeLabelText');
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      themeColorMeta?.setAttribute('content', currentTheme === 'dark' ? '#0b0f17' : '#f1f5f9');
       if (currentTheme === 'dark') {
-        sunIcon.classList.remove('hidden');
-        moonIcon.classList.add('hidden');
-        labelEl.textContent = 'Dark';
+        sunIcon?.classList.remove('hidden');
+        moonIcon?.classList.add('hidden');
+        if (labelEl) labelEl.textContent = 'Dark';
       } else {
-        sunIcon.classList.add('hidden');
-        moonIcon.classList.remove('hidden');
-        labelEl.textContent = 'Light';
+        sunIcon?.classList.add('hidden');
+        moonIcon?.classList.remove('hidden');
+        if (labelEl) labelEl.textContent = 'Light';
       }
     }
 
@@ -1278,9 +1314,22 @@
     }
 
 // --- SEARCH PIN ARCHIVE START ---
+// --- WORKSPACE RECORD SAFETY START ---
+    function isWorkspaceRecord(item) {
+      return item !== null && typeof item === 'object' && !Array.isArray(item);
+    }
+
+    function normalizeWorkspaceRecords(items) {
+      return (Array.isArray(items) ? items : []).filter(isWorkspaceRecord);
+    }
+
+    function normalizeChecklistSteps(items) {
+      return normalizeWorkspaceRecords(items);
+    }
+// --- WORKSPACE RECORD SAFETY END ---
+
     function normalizeOrganizationRecords(items) {
-      return (Array.isArray(items) ? items : [])
-        .filter((item) => item && typeof item === 'object' && !Array.isArray(item))
+      return normalizeWorkspaceRecords(items)
         .map((item) => ({
           ...item,
           pinned: item.pinned === true,
@@ -1289,11 +1338,17 @@
     }
 
     function normalizeWorkspaceOrganizationFlags(spaces) {
-      return (Array.isArray(spaces) ? spaces : []).map((space) => {
-        const source = space && typeof space === 'object' ? space : {};
+      return normalizeWorkspaceRecords(spaces).map((source) => {
         return {
           ...source,
-          tasks: normalizeOrganizationRecords(source.tasks),
+          categories: normalizeWorkspaceRecords(source.categories).map((category) => ({
+            ...category,
+            steps: normalizeChecklistSteps(category.steps)
+          })),
+          tasks: normalizeOrganizationRecords(source.tasks).map((task) => ({
+            ...task,
+            steps: normalizeChecklistSteps(task.steps)
+          })),
           logs: normalizeOrganizationRecords(source.logs)
         };
       });
@@ -1352,7 +1407,7 @@
         const empty = getEmptyState();
         const rawSpaces = Array.isArray(parsed.spaces) ? parsed.spaces : [];
 // --- SEARCH PIN ARCHIVE START ---
-        const spaces = normalizeWorkspaceOrganizationFlags(rawSpaces.map((s) => ({
+        const spaces = normalizeWorkspaceOrganizationFlags(rawSpaces.filter(isWorkspaceRecord).map((s) => ({
           id: s.id || ('space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
           title: String(s.title || 'Untitled Space').trim(),
           areaType: String(s.areaType || 'Coursework'),
@@ -1363,7 +1418,7 @@
           createdAt: s.createdAt || new Date().toISOString(),
           categories: Array.isArray(s.categories) ? s.categories : [],
           tasks: Array.isArray(s.tasks)
-            ? s.tasks.map((t) => ({
+            ? s.tasks.filter(isWorkspaceRecord).map((t) => ({
                 ...t,
                 resourceUrl: sanitizeHttpUrl(t.resourceUrl || '')
               }))
@@ -1380,6 +1435,7 @@
         };
       } catch (err) {
         console.error('Failed to load personal workspace state:', err);
+        showToast('Saved workspace data could not be loaded. A blank workspace was opened.', 'error');
         return getEmptyState();
       }
     }
@@ -1404,6 +1460,10 @@
 
     function showToast(message, tone = 'success') {
       const container = document.getElementById('toastContainer');
+      if (!container) {
+        console.warn('Toast container is unavailable:', message);
+        return;
+      }
       const el = document.createElement('div');
       el.className = `${
         tone === 'error'
@@ -2573,6 +2633,7 @@
       });
 
       saveState();
+      renderSpaceTabs(space);
       renderSpaceHeader(space);
       renderCategories(space);
       renderTasks(space);
@@ -2597,6 +2658,7 @@
       if (!task) return;
       task.archived = task.archived !== true;
       saveState();
+      renderSpaceTabs(space);
       renderSpaceHeader(space);
       renderCategories(space);
       renderTasks(space);
@@ -2645,6 +2707,7 @@
       if (!space) return;
       space.tasks = space.tasks.filter((t) => t.id !== taskId);
       saveState();
+      renderSpaceTabs(space);
       renderSpaceHeader(space);
       renderCategories(space);
       renderTasks(space);
@@ -2657,8 +2720,14 @@
         'Clear All Workspace Data?',
         'This permanently deletes all spaces, categories, tasks, checklists, and log entries from local storage.',
         () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (error) {
+            console.error('Failed to clear personal workspace state:', error);
+            showToast('Could not clear workspace data from local storage.', 'error');
+            return;
+          }
           state = getEmptyState();
-          localStorage.removeItem(STORAGE_KEY);
           renderAll();
           showToast('Workspace cleared');
         }
@@ -2671,28 +2740,60 @@
     function closeWorkspaceMenu() {
       const dropdown = document.getElementById('workspaceMenuDropdown');
       const btn = document.getElementById('workspaceMenuBtn');
-      dropdown.classList.add('hidden');
-      btn.setAttribute('aria-expanded', 'false');
+      dropdown?.classList.add('hidden');
+      btn?.setAttribute('aria-expanded', 'false');
     }
 
+// --- MODAL TRANSITIONS START ---
     function openModal(modalId) {
       closeWorkspaceMenu();
       const el = document.getElementById(modalId);
+      if (!el) return false;
+      const closeTimer = modalCloseTimers.get(el);
+      if (closeTimer) clearTimeout(closeTimer);
       el.classList.remove('hidden');
       el.classList.add('flex');
+      el.classList.add('modal-transition');
+      el.dataset.modalState = 'opening';
+      requestAnimationFrame(() => {
+        if (el.dataset.modalState === 'opening') el.dataset.modalState = 'open';
+      });
+      return true;
     }
 
     function closeModal(modalId) {
       const el = document.getElementById(modalId);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
+      if (!el || el.classList.contains('hidden')) return false;
+      const closeTimer = modalCloseTimers.get(el);
+      if (closeTimer) clearTimeout(closeTimer);
+      el.classList.add('modal-transition');
+      el.dataset.modalState = 'closing';
+      const finishClosing = () => {
+        if (el.dataset.modalState !== 'closing') return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        modalCloseTimers.delete(el);
+      };
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        finishClosing();
+      } else {
+        modalCloseTimers.set(el, setTimeout(finishClosing, 170));
+      }
+      return true;
     }
+// --- MODAL TRANSITIONS END ---
 
     function openConfirmModal(title, message, onProceed) {
+      const titleEl = document.getElementById('confirmModalTitle');
+      const messageEl = document.getElementById('confirmModalMessage');
+      if (!titleEl || !messageEl || !openModal('confirmModal')) {
+        pendingConfirmAction = null;
+        showToast('Confirmation dialog is unavailable. Please try again.', 'error');
+        return;
+      }
       pendingConfirmAction = onProceed;
-      document.getElementById('confirmModalTitle').textContent = title;
-      document.getElementById('confirmModalMessage').textContent = message;
-      openModal('confirmModal');
+      titleEl.textContent = title;
+      messageEl.textContent = message;
     }
 
     function openNewSpaceModal() {
@@ -3090,22 +3191,32 @@
       });
 
 // --- SEARCH PIN ARCHIVE START ---
+// --- UI RESPONSIVENESS START ---
+      let taskSearchTimeout = null;
+      let logSearchTimeout = null;
       document.getElementById('taskSearchInput').addEventListener('input', () => {
-        const space = getActiveSpace();
-        if (space) renderTasks(space);
+        clearTimeout(taskSearchTimeout);
+        taskSearchTimeout = setTimeout(() => {
+          const space = getActiveSpace();
+          if (space) renderTasks(space);
+        }, 120);
       });
       document.getElementById('taskOrganizationFilter').addEventListener('change', () => {
         const space = getActiveSpace();
         if (space) renderTasks(space);
       });
       document.getElementById('logSearchInput').addEventListener('input', () => {
-        const space = getActiveSpace();
-        if (space) renderNoteLog(space);
+        clearTimeout(logSearchTimeout);
+        logSearchTimeout = setTimeout(() => {
+          const space = getActiveSpace();
+          if (space) renderNoteLog(space);
+        }, 120);
       });
       document.getElementById('logOrganizationFilter').addEventListener('change', () => {
         const space = getActiveSpace();
         if (space) renderNoteLog(space);
       });
+// --- UI RESPONSIVENESS END ---
 // --- SEARCH PIN ARCHIVE END ---
 
       document.getElementById('noteLogForm').addEventListener('submit', (e) => {
@@ -3171,6 +3282,7 @@
       openConfirmModal,
       applyTheme,
       closeWorkspaceMenu,
+      openModal,
       closeModal,
       clearPendingConfirm: () => {
         pendingConfirmAction = null;
@@ -3185,7 +3297,7 @@
     renderAll();
   </script>
   <script type="module" src="./js/workspace-ui-features.js"></script>
+  <script type="module" src="./js/pwa.js"></script>
   <script type="module" src="./js/firebase.js"></script>
-
 </body>
 </html>

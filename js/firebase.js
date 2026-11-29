@@ -23,10 +23,10 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const accountManagement = initializeAccountManagement({ auth, db });
-const cloudSync = initializeCloudSync({ auth, db, app: window.workspaceApp });
+const workspaceApi = window.workspaceApp;
+const accountManagement = initializeAccountManagement({ auth, db, app: workspaceApi });
+const cloudSync = initializeCloudSync({ auth, db, app: workspaceApi });
 
-const authGateModal = document.getElementById("authGateModal");
 const authForm = document.getElementById("authForm");
 const authEmail = document.getElementById("authEmail");
 const authPassword = document.getElementById("authPassword");
@@ -94,13 +94,11 @@ onAuthStateChanged(auth, async (user) => {
   cloudSync.updateAuthVisibility(user);
 // --- CLOUD SYNC STATUS END ---
   if (!user) {
-    authGateModal?.classList.remove("hidden");
-    authGateModal?.classList.add("flex");
+    workspaceApi.openModal("authGateModal");
     return;
   }
   signOutBtn?.classList.remove("hidden");
-  authGateModal?.classList.add("hidden");
-  authGateModal?.classList.remove("flex");
+  workspaceApi.closeModal("authGateModal");
 
   await cloudSync.loadWorkspaceFromCloud(user);
 });

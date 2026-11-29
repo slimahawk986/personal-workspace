@@ -112,23 +112,22 @@ export function initializeShortcuts(app) {
 
   function openCommandPalette() {
     commandPaletteReturnFocus = document.activeElement;
-    app.closeWorkspaceMenu();
-    commandPaletteModal.classList.remove("hidden");
-    commandPaletteModal.classList.add("flex");
+    app.openModal("commandPaletteModal");
     commandPaletteInput.value = "";
     renderCommandPaletteResults();
     commandPaletteInput.focus();
   }
 
   function closeCommandPalette(restoreFocus = true) {
-    commandPaletteModal.classList.add("hidden");
-    commandPaletteModal.classList.remove("flex");
-    commandPaletteInput.value = "";
-    if (
+    const shouldRestoreFocus = Boolean(
       restoreFocus &&
       commandPaletteReturnFocus?.isConnected &&
-      !commandPaletteReturnFocus.closest(".hidden")
-    ) {
+      !commandPaletteReturnFocus.closest(".hidden") &&
+      !commandPaletteReturnFocus.closest('[data-modal-state="closing"]')
+    );
+    app.closeModal("commandPaletteModal");
+    commandPaletteInput.value = "";
+    if (shouldRestoreFocus) {
       commandPaletteReturnFocus.focus();
     } else {
       commandPaletteInput.blur();

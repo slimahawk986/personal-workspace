@@ -12,7 +12,7 @@ import {
   deleteDoc
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-export function initializeAccountManagement({ auth, db }) {
+export function initializeAccountManagement({ auth, db, app }) {
   const accountBtn = document.getElementById("accountBtn");
   const accountModal = document.getElementById("accountModal");
   const closeAccountModalBtn = document.getElementById("closeAccountModalBtn");
@@ -32,6 +32,10 @@ export function initializeAccountManagement({ auth, db }) {
   const signOutBtn = document.getElementById("signOutBtn");
 
   function setAccountMessage(element, message, isError = false) {
+    if (!element) {
+      console.warn("Account message element is unavailable:", message);
+      return;
+    }
     element.textContent = message;
     element.classList.remove("hidden", "text-rose-600", "dark:text-rose-400", "text-emerald-600", "dark:text-emerald-400");
     element.classList.add(isError ? "text-rose-600" : "text-emerald-600");
@@ -46,7 +50,21 @@ export function initializeAccountManagement({ auth, db }) {
   }
 
   function openAccountModal(user) {
-    if (!user || !accountModal) return;
+    if (!user) return;
+    if (
+      !accountModal ||
+      !accountEmail ||
+      !accountProvider ||
+      !accountDisplayName ||
+      !passwordManagementSection ||
+      !displayNameMessage ||
+      !passwordMessage ||
+      !accountActionMessage ||
+      !accountNewPassword
+    ) {
+      console.warn("Account settings are unavailable because required UI elements are missing.");
+      return;
+    }
     const providers = user.providerData.map((provider) => provider.providerId);
     accountEmail.textContent = user.email || "No email address";
     accountProvider.textContent = providers.includes("google.com")
@@ -58,8 +76,7 @@ export function initializeAccountManagement({ auth, db }) {
     passwordMessage.classList.add("hidden");
     accountActionMessage.classList.add("hidden");
     accountNewPassword.value = "";
-    accountModal.classList.remove("hidden");
-    accountModal.classList.add("flex");
+    app.openModal("accountModal");
   }
 
   function updateAuthVisibility(user) {
@@ -69,20 +86,17 @@ export function initializeAccountManagement({ auth, db }) {
     } else {
       accountBtn?.classList.add("hidden");
       signOutBtn?.classList.add("hidden");
-      accountModal?.classList.add("hidden");
-      accountModal?.classList.remove("flex");
+      app.closeModal("accountModal");
     }
   }
 
   accountBtn?.addEventListener("click", () => openAccountModal(auth.currentUser));
   closeAccountModalBtn?.addEventListener("click", () => {
-    accountModal.classList.add("hidden");
-    accountModal.classList.remove("flex");
+    app.closeModal("accountModal");
   });
   accountModal?.addEventListener("click", (event) => {
     if (event.target === accountModal) {
-      accountModal.classList.add("hidden");
-      accountModal.classList.remove("flex");
+      app.closeModal("accountModal");
     }
   });
 
