@@ -1,29 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Personal Workspace — Calm Work &amp; Project Organizer</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
+    // Configure Tailwind v3 class-based dark mode and custom typography/shadows
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.03)',
+            'card-dark': '0 1px 2px 0 rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.55)',
+            float: '0 12px 32px -8px rgb(0 0 0 / 0.28)'
           }
         }
       }
     };
   </script>
   <style>
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .surface-card {
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    }
+    .surface-card:hover {
+      transform: translateY(-1px);
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -33,147 +48,257 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: rgba(148, 163, 184, 0.35);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+      background: rgba(148, 163, 184, 0.55);
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
-  <!-- Toast Notification Container -->
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-[#0b0f17] dark:text-slate-100 antialiased selection:bg-teal-500/25 selection:text-teal-200">
+  <!-- Toast Notification Stack -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
   <!-- Hidden File Input for JSON Backup Import -->
   <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
 
-  <!-- Top Navigation & Multi-Space Switcher -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <!-- Brand + Space/Project Switcher -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="flex items-center gap-2.5 shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-2xs">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+  <!-- Compact Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#0f1520]/90 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 space-y-2">
+      <!-- Primary Row: Brand, Space Switcher, +Task, Theme Toggle, Backup Menu -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-initial">
+          <div class="w-9 h-9 rounded-xl bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 flex items-center justify-center shadow-xs shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
           </div>
-          <div>
-            <span class="font-bold text-slate-900 text-sm sm:text-base tracking-tight">Personal Space</span>
-            <span class="block text-[11px] text-slate-500 leading-none mt-0.5">Local browser storage · Empty start</span>
-          </div>
-        </div>
 
-        <div class="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-0">
-          <label for="spaceSwitcherSelect" class="sr-only">Switch active project or life area</label>
+          <div class="hidden md:block shrink-0 mr-1">
+            <div class="font-bold text-sm tracking-tight text-slate-900 dark:text-slate-100 leading-tight">Workspace</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Local · Empty start</div>
+          </div>
+
+          <label for="spaceSwitcherSelect" class="sr-only">Switch active personal space or project</label>
           <select
             id="spaceSwitcherSelect"
-            class="w-full sm:w-64 rounded-xl border border-slate-300 bg-slate-50 hover:bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 transition"
+            class="min-w-0 flex-1 sm:w-56 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25 transition"
           ></select>
 
           <button
             id="openNewSpaceBtn"
             type="button"
-            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 active:scale-[0.99] transition shadow-2xs shrink-0"
+            title="Create a new personal space or project"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.99] transition shrink-0"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-            <span>New Space</span>
+            <span class="hidden sm:inline">New Space</span>
           </button>
+        </div>
+
+        <!-- Right Controls: Quick + Task, Dark/Light Theme Toggle, Backup & Data Menu -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            id="openAddTaskBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 active:scale-[0.99] transition shadow-xs"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>+ Task</span>
+          </button>
+
+          <!-- Theme Toggle Button -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle dark or light mode"
+            title="Toggle Dark / Light Mode"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/90 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+          >
+            <svg id="themeIconSun" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="themeIconMoon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span id="themeLabelText" class="hidden md:inline">Dark</span>
+          </button>
+
+          <!-- Backup & Workspace Actions Popover Menu -->
+          <div class="relative" id="workspaceMenuWrapper">
+            <button
+              id="workspaceMenuBtn"
+              type="button"
+              aria-expanded="false"
+              aria-haspopup="true"
+              title="Backup, Import & Data Controls"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/90 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+            >
+              <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+              </svg>
+              <span class="hidden sm:inline">Backup</span>
+            </button>
+
+            <div
+              id="workspaceMenuDropdown"
+              class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#131b29] border border-slate-200 dark:border-slate-800 shadow-float p-1.5 z-40 space-y-0.5"
+            >
+              <button
+                id="openAddCategoryMenuBtn"
+                type="button"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+              >
+                <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+                <span>Add Category / Module</span>
+              </button>
+
+              <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+
+              <button
+                id="exportJsonBtn"
+                type="button"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+              >
+                <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Export JSON Backup</span>
+              </button>
+
+              <button
+                id="triggerImportJsonBtn"
+                type="button"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+              >
+                <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>Import JSON Backup</span>
+              </button>
+
+              <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+
+              <button
+                id="clearAllDataBtn"
+                type="button"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span>Clear All Workspace Data</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Workspace Actions -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <button
-          id="openAddCategoryBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition"
-        >
-          <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-          </svg>
-          <span>Add Category</span>
-        </button>
+      <!-- Microsoft 365 Quick-Launch & Action Bar -->
+      <div aria-label="Microsoft 365 Quick Launch" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pr-1 shrink-0">M365</span>
 
-        <button
-          id="openAddTaskBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition"
+        <a
+          href="https://word.new"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open new Microsoft Word document"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 hover:bg-sky-500/20 transition shrink-0"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <span>New Task</span>
-        </button>
+          <span>Word</span>
+        </a>
 
-        <button
-          id="exportJsonBtn"
-          type="button"
-          title="Export all personal workspace data to JSON"
-          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition"
+        <a
+          href="https://excel.new"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open new Microsoft Excel workbook"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20 transition shrink-0"
         >
-          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
-          <span class="hidden sm:inline">Export</span>
-        </button>
+          <span>Excel</span>
+        </a>
 
-        <button
-          id="triggerImportJsonBtn"
-          type="button"
-          title="Import a JSON backup file"
-          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition"
+        <a
+          href="https://teams.microsoft.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open Microsoft Teams"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition shrink-0"
         >
-          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          <span class="hidden sm:inline">Import</span>
-        </button>
+          <span>Teams</span>
+        </a>
 
-        <button
-          id="clearAllDataBtn"
-          type="button"
-          title="Delete all personal workspace data and reset to empty"
-          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition"
+        <a
+          href="https://outlook.office.com/mail/deeplink/compose"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Compose email in Outlook on the web"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 hover:bg-teal-500/20 transition shrink-0"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
-          <span class="hidden md:inline">Clear All</span>
-        </button>
+          <span>Outlook Mail</span>
+        </a>
+
+        <a
+          href="https://outlook.office.com/calendar/deeplink/compose"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Create calendar event in Outlook on the web"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20 hover:bg-amber-500/20 transition shrink-0"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Outlook Calendar</span>
+        </a>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- Empty Workspace State (0 spaces/projects) -->
-    <section id="noSpacesEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center shadow-2xs max-w-2xl mx-auto my-6 space-y-4">
-      <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center mx-auto">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <!-- Empty Workspace State (shown when there are 0 spaces) -->
+    <section id="noSpacesEmptyState" class="hidden bg-white dark:bg-[#121926] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-8 sm:p-12 text-center shadow-card dark:shadow-card-dark max-w-2xl mx-auto my-8 space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 flex items-center justify-center mx-auto">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
       </div>
       <div class="space-y-1.5">
-        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Your Personal Workspace is Empty</h1>
-        <p class="text-sm text-slate-500 max-w-md mx-auto">
-          Create a project or personal area (such as coursework, coding projects, errands, or personal goals) to organize categories, tasks, step-by-step instructions, deadlines, and notes.
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">Your Personal Workspace is Empty</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+          Start with a blank slate. Create a space or project to organize categories, tasks, step-by-step checklists, due dates, progress notes, and Microsoft 365 links.
         </p>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <button
           id="emptyCreateSpaceBtn"
           type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition shadow-2xs"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
         >
           <span>+ Create First Space</span>
         </button>
         <button
           id="emptyImportJsonBtn"
           type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
         >
           <span>Import JSON Backup</span>
         </button>
@@ -182,134 +307,152 @@
 
     <!-- Active Space Workspace -->
     <div id="activeWorkspace" class="space-y-6">
-      <!-- Quick Tabs for Multiple Spaces/Projects -->
+      <!-- Quick Tabs for Multiple Spaces -->
       <div id="spaceTabsBar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
-      <!-- 1. SPACE / PROJECT HEADER & PROGRESS SUMMARY -->
-      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
+      <!-- 1. SPACE / PROJECT HEADER & COMPLETION SUMMARY -->
+      <section class="surface-card bg-white dark:bg-[#121926] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-6 shadow-card dark:shadow-card-dark">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div class="space-y-2 max-w-3xl">
+          <div class="space-y-2.5 max-w-3xl">
             <div class="flex flex-wrap items-center gap-2">
-              <span id="spaceAreaBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-100"></span>
+              <span id="spaceAreaBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20"></span>
               <button
                 id="editCurrentSpaceBtn"
                 type="button"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-teal-800 hover:bg-teal-50 border border-slate-200/80 transition"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 transition"
               >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
-                <span>Edit Space</span>
+                <span>Edit</span>
               </button>
               <button
                 id="deleteCurrentSpaceBtn"
                 type="button"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200/80 transition"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 transition"
               >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                 </svg>
-                <span>Delete Space</span>
+                <span>Delete</span>
               </button>
             </div>
 
-            <h1 id="spaceTitleDisplay" class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900"></h1>
-            <p id="spaceNotesDisplay" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+            <h1 id="spaceTitleDisplay" class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100"></h1>
+            <p id="spaceNotesDisplay" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-line"></p>
+
+            <!-- Per-Space Microsoft 365 Links Bar -->
+            <div id="spaceLinksBar" class="flex flex-wrap items-center gap-2 pt-1"></div>
           </div>
 
-          <!-- Target Date & Completion Summary -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-3 lg:min-w-[245px] bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+          <!-- Target Date & Completion Metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-3 lg:min-w-[248px] bg-slate-50 dark:bg-[#0d131d] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800">
             <div>
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Target Date</p>
-              <p id="spaceTargetDateDisplay" class="text-sm font-bold text-slate-900 mt-0.5"></p>
-              <p id="spaceDaysLeftDisplay" class="text-xs font-medium text-teal-700 mt-0.5"></p>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Target Date</p>
+              <p id="spaceTargetDateDisplay" class="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5"></p>
+              <p id="spaceDaysLeftDisplay" class="text-xs font-medium text-teal-600 dark:text-teal-400 mt-0.5"></p>
             </div>
-            <div class="lg:pt-2.5 lg:border-t lg:border-slate-200 flex items-center justify-between gap-2">
+            <div class="lg:pt-2.5 lg:border-t lg:border-slate-200/80 dark:lg:border-slate-800 flex items-center justify-between gap-2">
               <div>
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tasks Done</p>
-                <p id="tasksRatioDisplay" class="text-sm font-bold text-slate-900 mt-0.5"></p>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Tasks Done</p>
+                <p id="tasksRatioDisplay" class="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5"></p>
               </div>
               <div class="text-right">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Completion</p>
-                <p id="overallPercentDisplay" class="text-lg font-extrabold text-teal-700 mt-0.5"></p>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Progress</p>
+                <p id="overallPercentDisplay" class="text-lg font-extrabold text-teal-600 dark:text-teal-400 mt-0.5"></p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Progress Bar -->
-        <div class="mt-5 pt-4 border-t border-slate-100">
-          <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-2">
-            <span>Overall Progress</span>
-            <span id="progressBreakdownText" class="text-slate-500"></span>
+        <!-- Completion Bar -->
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+            <span>Space Completion</span>
+            <span id="progressBreakdownText" class="text-slate-500 dark:text-slate-400"></span>
           </div>
-          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden">
             <div
               id="overallProgressBar"
-              class="h-full bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-500 rounded-full transition-all duration-300"
+              class="h-full bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-400 rounded-full transition-all duration-300"
               style="width: 0%"
             ></div>
           </div>
         </div>
       </section>
 
-      <!-- 2. CATEGORIES / MODULES & FOCUS NOTES -->
-      <section class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <span>Categories &amp; Modules</span>
-              <span id="categoryCountBadge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-200/80 text-slate-700">0</span>
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500">Group work by module, subject, or sub-area with reference notes and step checklists.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button
-              id="clearCategoryFilterBtn"
-              type="button"
-              class="hidden text-xs font-semibold text-teal-700 hover:text-teal-900 px-2.5 py-1 rounded-lg bg-teal-50"
-            >
-              Clear Category Filter
-            </button>
-            <button
-              id="inlineAddCategoryBtn"
-              type="button"
-              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition"
-            >
-              <span>+ Add Category</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
-      </section>
-
-      <!-- 3 & 4. TASKS / DELIVERABLES + PROGRESS & NOTE LOG -->
+      <!-- MAIN WORKSPACE GRID: Left/Side Categories & Modules + Center/Right Tasks & Log -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left 7 Cols: Tasks / Deliverables -->
-        <section class="lg:col-span-7 space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+        <!-- Categories / Modules Navigation & Checklists (4 cols on lg) -->
+        <aside class="lg:col-span-4 space-y-3.5">
+          <div class="surface-card bg-white dark:bg-[#121926] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-4 shadow-card dark:shadow-card-dark space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <span>Categories &amp; Modules</span>
+                  <span id="categoryCountBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0</span>
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Filter tasks or check module steps.</p>
+              </div>
+
+              <button
+                id="inlineAddCategoryBtn"
+                type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700/80 transition shrink-0"
+              >
+                <span>+ Add</span>
+              </button>
+            </div>
+
+            <!-- All Tasks Quick Filter Row -->
+            <button
+              id="allCategoriesFilterBtn"
+              type="button"
+              onclick="filterByCategory('ALL')"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold border transition"
+            >
+              <span>All Tasks in Space</span>
+              <span id="allTasksCountPill" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-200/70 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200">0</span>
+            </button>
+
+            <div id="categoriesList" class="space-y-3"></div>
+          </div>
+        </aside>
+
+        <!-- Tasks, Urgency Chips & Integrated Progress/Note Log (8 cols on lg) -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- Tasks & Filters Card -->
+          <section class="surface-card bg-white dark:bg-[#121926] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-4 sm:p-5 shadow-card dark:shadow-card-dark space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-bold text-slate-900">Tasks &amp; Deliverables</h2>
-                <p class="text-xs sm:text-sm text-slate-500">Track deadlines, priority, step-by-step checklists, and status.</p>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Tasks &amp; Instructions</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Organize work, due dates, priorities, checklists, and Outlook actions.</p>
               </div>
               <button
                 id="inlineAddTaskBtn"
                 type="button"
-                class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 transition"
+                class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 hover:bg-teal-500/20 border border-teal-500/25 transition"
               >
                 <span>+ New Task</span>
               </button>
             </div>
 
-            <!-- Filters: Category, Status, Due Urgency -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <!-- Quick Due Urgency Chips -->
+            <div id="urgencyChipsBar" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Due date urgency filters">
+              <button type="button" data-urgency="ALL" class="urgency-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition">All</button>
+              <button type="button" data-urgency="OVERDUE" class="urgency-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Overdue</button>
+              <button type="button" data-urgency="TODAY" class="urgency-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Due Today</button>
+              <button type="button" data-urgency="NEXT_7_DAYS" class="urgency-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Due Soon</button>
+              <button type="button" data-urgency="NO_DATE" class="urgency-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition">No Due Date</button>
+            </div>
+
+            <!-- Category & Status Dropdown Filters -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <div>
                 <label for="filterCategorySelect" class="sr-only">Filter tasks by category</label>
                 <select
                   id="filterCategorySelect"
-                  class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 >
                   <option value="ALL">All Categories</option>
                 </select>
@@ -318,7 +461,7 @@
                 <label for="filterStatusSelect" class="sr-only">Filter tasks by status</label>
                 <select
                   id="filterStatusSelect"
-                  class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="To Do">To Do</option>
@@ -326,50 +469,79 @@
                   <option value="Done">Done</option>
                 </select>
               </div>
+            </div>
+
+            <!-- Tasks List -->
+            <div id="tasksList" class="space-y-3 pt-1"></div>
+          </section>
+
+          <!-- Integrated Progress & Note Log Panel -->
+          <section class="surface-card bg-white dark:bg-[#121926] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-4 sm:p-5 shadow-card dark:shadow-card-dark space-y-4">
+            <div class="flex items-center justify-between gap-2">
               <div>
-                <label for="filterUrgencySelect" class="sr-only">Filter tasks by due urgency</label>
-                <select
-                  id="filterUrgencySelect"
-                  class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-                >
-                  <option value="ALL">Any Due Date</option>
-                  <option value="OVERDUE">Overdue</option>
-                  <option value="TODAY">Due Today</option>
-                  <option value="NEXT_7_DAYS">Due in 7 Days</option>
-                  <option value="NO_DATE">No Due Date</option>
-                </select>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Progress &amp; Note Log</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Capture quick progress notes, reminders, or blockers with timestamps.</p>
               </div>
+              <span id="logCountBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0</span>
             </div>
-          </div>
 
-          <div id="tasksList" class="space-y-3.5"></div>
-        </section>
+            <form id="noteLogForm" class="bg-slate-50 dark:bg-[#0d131d] rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="logCategorySelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Category</label>
+                  <select
+                    id="logCategorySelect"
+                    class="w-full rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:outline-none"
+                  ></select>
+                </div>
+                <div>
+                  <label for="logTypeSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Entry Type</label>
+                  <select
+                    id="logTypeSelect"
+                    class="w-full rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:outline-none"
+                  >
+                    <option value="Progress">Progress</option>
+                    <option value="Note">Note</option>
+                    <option value="Blocker">Blocker</option>
+                  </select>
+                </div>
+              </div>
 
-        <!-- Right 5 Cols: Progress & Note Log -->
-        <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900">Progress &amp; Note Log</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Capture quick progress notes, reminders, or blockers with timestamps.</p>
-            </div>
-            <span id="logCountBadge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600">0</span>
-          </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <label for="logMessageInput" class="sr-only">Note or progress update</label>
+                <input
+                  id="logMessageInput"
+                  type="text"
+                  required
+                  placeholder="Write a quick progress update, note, or reminder..."
+                  class="flex-1 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                />
+                <button
+                  type="submit"
+                  class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-teal-400 transition shrink-0"
+                >
+                  <span>Add Entry</span>
+                </button>
+              </div>
+            </form>
 
-          <form id="noteLogForm" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label for="logCategorySelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+                <label for="logFilterCategory" class="sr-only">Filter log by category</label>
                 <select
-                  id="logCategorySelect"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-teal-600 focus:outline-none"
-                ></select>
+                  id="logFilterCategory"
+                  class="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-teal-500 focus:outline-none"
+                >
+                  <option value="ALL">All Categories</option>
+                </select>
               </div>
               <div>
-                <label for="logTypeSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Entry Type</label>
+                <label for="logFilterType" class="sr-only">Filter log by entry type</label>
                 <select
-                  id="logTypeSelect"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-teal-600 focus:outline-none"
+                  id="logFilterType"
+                  class="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-teal-500 focus:outline-none"
                 >
+                  <option value="ALL">All Types</option>
                   <option value="Progress">Progress</option>
                   <option value="Note">Note</option>
                   <option value="Blocker">Blocker</option>
@@ -377,63 +549,19 @@
               </div>
             </div>
 
-            <div>
-              <label for="logMessageInput" class="sr-only">Note or progress update</label>
-              <input
-                id="logMessageInput"
-                type="text"
-                required
-                placeholder="Write a quick progress update, study note, or reminder..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-              />
-            </div>
-
-            <div class="flex justify-end">
-              <button
-                type="submit"
-                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition"
-              >
-                <span>Add Entry</span>
-              </button>
-            </div>
-          </form>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="logFilterCategory" class="sr-only">Filter log by category</label>
-              <select
-                id="logFilterCategory"
-                class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none"
-              >
-                <option value="ALL">All Categories</option>
-              </select>
-            </div>
-            <div>
-              <label for="logFilterType" class="sr-only">Filter log by entry type</label>
-              <select
-                id="logFilterType"
-                class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none"
-              >
-                <option value="ALL">All Types</option>
-                <option value="Progress">Progress</option>
-                <option value="Note">Note</option>
-                <option value="Blocker">Blocker</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="noteLogList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
-        </section>
+            <div id="noteLogList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+          </section>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- MODAL: Create / Edit Space (Project or Personal Area) -->
-  <div id="spaceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4">
+  <!-- MODAL: Create / Edit Space -->
+  <div id="spaceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="spaceModalTitle" class="text-lg font-bold text-slate-900">New Personal Space</h3>
-        <button type="button" data-close-modal="spaceModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+        <h3 id="spaceModalTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">New Personal Space</h3>
+        <button type="button" data-close-modal="spaceModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -444,22 +572,22 @@
         <input type="hidden" id="spaceEditIdInput" />
 
         <div>
-          <label for="spaceTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Title *</label>
+          <label for="spaceTitleInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Title *</label>
           <input
             id="spaceTitleInput"
             type="text"
             required
-            placeholder="e.g., Semester 4 Coursework or Personal Coding Projects"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            placeholder="e.g., Semester 4 Coursework or Group Capstone"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="spaceAreaTypeInput" class="block text-xs font-semibold text-slate-700 mb-1">Area Type</label>
+            <label for="spaceAreaTypeInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Area Type</label>
             <select
               id="spaceAreaTypeInput"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             >
               <option value="Coursework">Coursework</option>
               <option value="Coding / Projects">Coding / Projects</option>
@@ -469,22 +597,43 @@
             </select>
           </div>
           <div>
-            <label for="spaceTargetDateInput" class="block text-xs font-semibold text-slate-700 mb-1">Target Date</label>
+            <label for="spaceTargetDateInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Target Date</label>
             <input
               id="spaceTargetDateInput"
               type="date"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="spaceTeamsUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Teams / Channel Link</label>
+            <input
+              id="spaceTeamsUrlInput"
+              type="url"
+              placeholder="https://teams.microsoft.com/..."
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            />
+          </div>
+          <div>
+            <label for="spaceDriveUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Drive / Workbook Link</label>
+            <input
+              id="spaceDriveUrlInput"
+              type="url"
+              placeholder="https://...sharepoint.com/... or OneDrive link"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             />
           </div>
         </div>
 
         <div>
-          <label for="spaceNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">Overview / Guidelines</label>
+          <label for="spaceNotesInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Overview / Guidelines</label>
           <textarea
             id="spaceNotesInput"
             rows="3"
             placeholder="Write context, key milestones, or guidelines for this space..."
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           ></textarea>
         </div>
 
@@ -492,13 +641,13 @@
           <button
             type="button"
             data-close-modal="spaceModal"
-            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             Cancel
           </button>
           <button
             type="submit"
-            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition shadow-2xs"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
           >
             Save Space
           </button>
@@ -508,11 +657,11 @@
   </div>
 
   <!-- MODAL: Add / Edit Category / Module -->
-  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="categoryModalTitle" class="text-lg font-bold text-slate-900">Add Category / Module</h3>
-        <button type="button" data-close-modal="categoryModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+        <h3 id="categoryModalTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">Add Category / Module</h3>
+        <button type="button" data-close-modal="categoryModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -524,43 +673,43 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="categoryNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Category / Module Name *</label>
+            <label for="categoryNameInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category / Module Name *</label>
             <input
               id="categoryNameInput"
               type="text"
               required
-              placeholder="e.g., Algorithms, UI Polish, Errands"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              placeholder="e.g., Data Structures, Lab 2, Errands"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             />
           </div>
           <div>
-            <label for="categoryFocusInput" class="block text-xs font-semibold text-slate-700 mb-1">Focus / Tag</label>
+            <label for="categoryFocusInput" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Focus / Tag</label>
             <input
               id="categoryFocusInput"
               type="text"
               placeholder="e.g., Weekly Lab, Feature, Routine"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             />
           </div>
         </div>
 
         <div>
-          <label for="categoryNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">Reference Notes</label>
+          <label for="categoryNotesInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Reference Notes</label>
           <textarea
             id="categoryNotesInput"
             rows="2"
             placeholder="Key links, rules, or summary notes for this category..."
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           ></textarea>
         </div>
 
         <div>
-          <label for="categoryStepsInput" class="block text-xs font-semibold text-slate-700 mb-1">Step-by-Step Checklist for Category (one per line)</label>
+          <label for="categoryStepsInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Checklist Steps for Category (one per line)</label>
           <textarea
             id="categoryStepsInput"
             rows="3"
             placeholder="Write checklist steps for this category, one step per line..."
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           ></textarea>
         </div>
 
@@ -568,13 +717,13 @@
           <button
             type="button"
             data-close-modal="categoryModal"
-            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             Cancel
           </button>
           <button
             type="submit"
-            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition shadow-2xs"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
           >
             Save Category
           </button>
@@ -584,11 +733,11 @@
   </div>
 
   <!-- MODAL: Add / Edit Task -->
-  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="taskModalTitle" class="text-lg font-bold text-slate-900">New Task</h3>
-        <button type="button" data-close-modal="taskModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+        <h3 id="taskModalTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">New Task</h3>
+        <button type="button" data-close-modal="taskModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -599,29 +748,29 @@
         <input type="hidden" id="taskIdInput" />
 
         <div>
-          <label for="taskTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Task / Deliverable Title *</label>
+          <label for="taskTitleInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Task / Deliverable Title *</label>
           <input
             id="taskTitleInput"
             type="text"
             required
-            placeholder="e.g., Finish Lab 3 Report or Refactor Auth Module"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            placeholder="e.g., Complete Lab Report or Update Budget Tracker"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="taskCategoryInput" class="block text-xs font-semibold text-slate-700 mb-1">Category / Module</label>
+            <label for="taskCategoryInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category / Module</label>
             <select
               id="taskCategoryInput"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             ></select>
           </div>
           <div>
-            <label for="taskStatusInput" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <label for="taskStatusInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status</label>
             <select
               id="taskStatusInput"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             >
               <option value="To Do">To Do</option>
               <option value="In Progress">In Progress</option>
@@ -632,10 +781,10 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="taskPriorityInput" class="block text-xs font-semibold text-slate-700 mb-1">Priority</label>
+            <label for="taskPriorityInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Priority</label>
             <select
               id="taskPriorityInput"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             >
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
@@ -643,32 +792,42 @@
             </select>
           </div>
           <div>
-            <label for="taskDueDateInput" class="block text-xs font-semibold text-slate-700 mb-1">Due Date</label>
+            <label for="taskDueDateInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Due Date</label>
             <input
               id="taskDueDateInput"
               type="date"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             />
           </div>
         </div>
 
         <div>
-          <label for="taskInstructionsInput" class="block text-xs font-semibold text-slate-700 mb-1">Instructions / Notes</label>
+          <label for="taskResourceUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Resource / File Link (Word, Excel, OneDrive, Teams)</label>
+          <input
+            id="taskResourceUrlInput"
+            type="url"
+            placeholder="https://... (optional document, workbook, or link)"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          />
+        </div>
+
+        <div>
+          <label for="taskInstructionsInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Instructions / Notes</label>
           <textarea
             id="taskInstructionsInput"
             rows="2"
-            placeholder="Add context, requirements, or notes for this task..."
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            placeholder="Add specific instructions, formatting notes, or context..."
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           ></textarea>
         </div>
 
         <div>
-          <label for="taskStepsInput" class="block text-xs font-semibold text-slate-700 mb-1">Step-by-Step Checklist Items (one per line)</label>
+          <label for="taskStepsInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Step-by-Step Checklist Items (one per line)</label>
           <textarea
             id="taskStepsInput"
             rows="3"
-            placeholder="Step 1: Gather sources&#10;Step 2: Write draft&#10;Step 3: Proofread &amp; submit"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            placeholder="Step 1: Outline key points&#10;Step 2: Draft &amp; test&#10;Step 3: Review &amp; submit"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           ></textarea>
         </div>
 
@@ -676,13 +835,13 @@
           <button
             type="button"
             data-close-modal="taskModal"
-            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             Cancel
           </button>
           <button
             type="submit"
-            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition shadow-2xs"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
           >
             Save Task
           </button>
@@ -692,24 +851,24 @@
   </div>
 
   <!-- MODAL: Confirmation Dialog -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4">
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 sm:p-6 shadow-float space-y-4">
       <div class="space-y-1.5">
-        <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-900">Confirm Action</h3>
-        <p id="confirmModalMessage" class="text-sm text-slate-600"></p>
+        <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">Confirm Action</h3>
+        <p id="confirmModalMessage" class="text-sm text-slate-600 dark:text-slate-400"></p>
       </div>
       <div class="flex items-center justify-end gap-2 pt-2">
         <button
           id="confirmCancelBtn"
           type="button"
-          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
         >
           Cancel
         </button>
         <button
           id="confirmProceedBtn"
           type="button"
-          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-2xs"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-xs"
         >
           Confirm
         </button>
@@ -719,14 +878,55 @@
 
   <script>
     /**
-     * Personal Workspace Web App
-     * Starts completely empty with zero sample/placeholder data.
-     * Supports multiple spaces/projects, categories/modules, tasks with step-by-step checklists,
-     * due urgency filtering, timestamped progress/note logs, JSON backup export/import,
-     * clear-all-data control, and full localStorage persistence.
+     * Personal Workspace Web App (v2.1 UI + Dark/Light Mode + Microsoft 365 Links)
+     * - Starts completely empty on first launch with zero sample/placeholder data.
+     * - Persists theme ('dark' | 'light') and workspace state in localStorage.
+     * - Provides Word, Excel, Teams, and Outlook Mail/Calendar quick launchers and
+     *   task-level pre-filled Outlook web compose/calendar deep links.
      */
-    const STORAGE_KEY = 'personal_workspace_v1';
+    const STORAGE_KEY = 'personal_workspace_v2';
+    const THEME_KEY = 'personal_workspace_theme_v1';
+    const LEGACY_KEYS = ['personal_workspace_v1'];
     let pendingConfirmAction = null;
+
+    function resolveInitialTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'dark' || saved === 'light') return saved;
+      } catch (_) {}
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        return 'light';
+      }
+      return 'dark';
+    }
+
+    let currentTheme = resolveInitialTheme();
+
+    function applyTheme(theme) {
+      currentTheme = theme === 'light' ? 'light' : 'dark';
+      const root = document.documentElement;
+      if (currentTheme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+      try {
+        localStorage.setItem(THEME_KEY, currentTheme);
+      } catch (_) {}
+
+      const sunIcon = document.getElementById('themeIconSun');
+      const moonIcon = document.getElementById('themeIconMoon');
+      const labelEl = document.getElementById('themeLabelText');
+      if (currentTheme === 'dark') {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+        labelEl.textContent = 'Dark';
+      } else {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+        labelEl.textContent = 'Light';
+      }
+    }
 
     function getEmptyState() {
       return {
@@ -742,13 +942,15 @@
       };
     }
 
-    function createBlankSpace({ title, areaType = 'Coursework', targetDate = '', notes = '' }) {
+    function createBlankSpace({ title, areaType = 'Coursework', targetDate = '', notes = '', teamsUrl = '', driveUrl = '' }) {
       return {
         id: 'space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         title: title.trim(),
         areaType: areaType || 'Coursework',
         targetDate: targetDate || '',
         notes: notes.trim(),
+        teamsUrl: sanitizeHttpUrl(teamsUrl),
+        driveUrl: sanitizeHttpUrl(driveUrl),
         createdAt: new Date().toISOString(),
         categories: [],
         tasks: [],
@@ -760,11 +962,38 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const oldKey of LEGACY_KEYS) {
+            const legacyRaw = localStorage.getItem(oldKey);
+            if (legacyRaw) {
+              raw = legacyRaw;
+              break;
+            }
+          }
+        }
         if (!raw) return getEmptyState();
         const parsed = JSON.parse(raw);
         const empty = getEmptyState();
-        const spaces = Array.isArray(parsed.spaces) ? parsed.spaces : [];
+        const rawSpaces = Array.isArray(parsed.spaces) ? parsed.spaces : [];
+        const spaces = rawSpaces.map((s) => ({
+          id: s.id || ('space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+          title: String(s.title || 'Untitled Space').trim(),
+          areaType: String(s.areaType || 'Coursework'),
+          targetDate: s.targetDate || '',
+          notes: String(s.notes || '').trim(),
+          teamsUrl: sanitizeHttpUrl(s.teamsUrl || ''),
+          driveUrl: sanitizeHttpUrl(s.driveUrl || ''),
+          createdAt: s.createdAt || new Date().toISOString(),
+          categories: Array.isArray(s.categories) ? s.categories : [],
+          tasks: Array.isArray(s.tasks)
+            ? s.tasks.map((t) => ({
+                ...t,
+                resourceUrl: sanitizeHttpUrl(t.resourceUrl || '')
+              }))
+            : [],
+          logs: Array.isArray(s.logs) ? s.logs : []
+        }));
         const activeValid = spaces.some((s) => s.id === parsed.activeSpaceId);
         return {
           spaces,
@@ -794,14 +1023,18 @@
     function showToast(message, tone = 'success') {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      el.className = `${tone === 'error' ? 'bg-rose-600' : 'bg-slate-900'} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto transition-all`;
+      el.className = `${
+        tone === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950'
+      } px-4 py-2.5 rounded-xl shadow-float text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-200`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(6px)';
         setTimeout(() => el.remove(), 200);
-      }, 2400);
+      }, 2200);
     }
 
     function escapeHtml(str) {
@@ -812,6 +1045,68 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Allow only safe http(s) URLs for external Microsoft 365 / file links.
+     */
+    function sanitizeHttpUrl(rawUrl) {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return parsed.toString();
+        }
+        return '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    /**
+     * Build pre-filled Outlook web compose URL from task details.
+     */
+    function buildOutlookMailUrl(task, space) {
+      const subject = task.title || 'Task Update';
+      const lines = [];
+      if (space && space.title) lines.push(`Space: ${space.title}`);
+      if (task.status) lines.push(`Status: ${task.status}`);
+      if (task.priority) lines.push(`Priority: ${task.priority}`);
+      if (task.dueDate) lines.push(`Due Date: ${formatDateReadable(task.dueDate)}`);
+      if (task.instructions) lines.push('', task.instructions);
+      if (task.resourceUrl) lines.push('', `Link: ${task.resourceUrl}`);
+
+      const params = new URLSearchParams({
+        subject,
+        body: lines.join('\n')
+      });
+      return `https://outlook.office.com/mail/deeplink/compose?${params.toString()}`;
+    }
+
+    /**
+     * Build pre-filled Outlook web calendar event URL from task details and due date.
+     */
+    function buildOutlookCalendarUrl(task, space) {
+      const subject = task.title || 'Task Reminder';
+      const bodyParts = [];
+      if (space && space.title) bodyParts.push(`Space: ${space.title}`);
+      if (task.priority) bodyParts.push(`Priority: ${task.priority}`);
+      if (task.instructions) bodyParts.push('', task.instructions);
+      if (task.resourceUrl) bodyParts.push('', `Link: ${task.resourceUrl}`);
+
+      const params = new URLSearchParams({
+        subject,
+        body: bodyParts.join('\n')
+      });
+
+      const baseDate = parseLocalDate(task.dueDate) || new Date();
+      const start = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 9, 0, 0);
+      const end = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 10, 0, 0);
+      params.set('startdt', start.toISOString());
+      params.set('enddt', end.toISOString());
+
+      return `https://outlook.office.com/calendar/deeplink/compose?${params.toString()}`;
     }
 
     function parseLocalDate(dateStr) {
@@ -849,18 +1144,33 @@
       const diff = getDayDiffFromToday(dateStr);
       if (diff === null) return null;
       if (status === 'Done') {
-        return { label: 'Completed', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+        return {
+          label: 'Completed',
+          cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+        };
       }
       if (diff < 0) {
-        return { label: 'Overdue', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+        return {
+          label: 'Overdue',
+          cls: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25'
+        };
       }
       if (diff === 0) {
-        return { label: 'Due Today', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+        return {
+          label: 'Due Today',
+          cls: 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25'
+        };
       }
       if (diff <= 7) {
-        return { label: `Due in ${diff}d`, cls: 'bg-teal-50 text-teal-800 border-teal-200' };
+        return {
+          label: `Due in ${diff}d`,
+          cls: 'bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25'
+        };
       }
-      return { label: formatDateReadable(dateStr), cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+      return {
+        label: formatDateReadable(dateStr),
+        cls: 'bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700'
+      };
     }
 
     function matchesUrgencyFilter(task, filterKey) {
@@ -889,12 +1199,11 @@
 
     function getCategoryPillStyle(id) {
       const styles = [
-        'bg-teal-50 text-teal-800 border-teal-200',
-        'bg-sky-50 text-sky-800 border-sky-200',
-        'bg-amber-50 text-amber-800 border-amber-200',
-        'bg-indigo-50 text-indigo-800 border-indigo-200',
-        'bg-emerald-50 text-emerald-800 border-emerald-200',
-        'bg-stone-100 text-stone-800 border-stone-200'
+        'bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25',
+        'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
+        'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25',
+        'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25',
+        'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
       ];
       let hash = 0;
       for (let i = 0; i < id.length; i++) {
@@ -904,21 +1213,33 @@
     }
 
     function getTaskStatusStyle(status) {
-      if (status === 'Done') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      if (status === 'In Progress') return 'bg-teal-50 text-teal-800 border-teal-200';
-      return 'bg-slate-100 text-slate-700 border-slate-200';
+      if (status === 'Done') {
+        return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
+      }
+      if (status === 'In Progress') {
+        return 'bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25';
+      }
+      return 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
     }
 
     function getPriorityStyle(priority) {
-      if (priority === 'High') return 'bg-rose-50 text-rose-700 border-rose-200';
-      if (priority === 'Low') return 'bg-slate-100 text-slate-600 border-slate-200';
-      return 'bg-amber-50 text-amber-800 border-amber-200';
+      if (priority === 'High') {
+        return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25';
+      }
+      if (priority === 'Low') {
+        return 'bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+      }
+      return 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25';
     }
 
     function getLogTypeStyle(type) {
-      if (type === 'Blocker') return 'bg-rose-50 text-rose-700 border-rose-200';
-      if (type === 'Note') return 'bg-sky-50 text-sky-800 border-sky-200';
-      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (type === 'Blocker') {
+        return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25';
+      }
+      if (type === 'Note') {
+        return 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25';
+      }
+      return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
     }
 
     /**
@@ -939,16 +1260,24 @@
       emptyEl.classList.add('hidden');
       activeEl.classList.remove('hidden');
 
-      if (state.filters.categoryId !== 'ALL' && state.filters.categoryId !== 'UNCATEGORIZED' && !space.categories.some((c) => c.id === state.filters.categoryId)) {
+      if (
+        state.filters.categoryId !== 'ALL' &&
+        state.filters.categoryId !== 'UNCATEGORIZED' &&
+        !space.categories.some((c) => c.id === state.filters.categoryId)
+      ) {
         state.filters.categoryId = 'ALL';
       }
-      if (state.filters.logCategoryId !== 'ALL' && !space.categories.some((c) => c.id === state.filters.logCategoryId)) {
+      if (
+        state.filters.logCategoryId !== 'ALL' &&
+        !space.categories.some((c) => c.id === state.filters.logCategoryId)
+      ) {
         state.filters.logCategoryId = 'ALL';
       }
 
       renderSpaceTabs(space);
       renderSpaceHeader(space);
       renderSelects(space);
+      renderUrgencyChips();
       renderCategories(space);
       renderTasks(space);
       renderNoteLog(space);
@@ -986,8 +1315,8 @@
               onclick="switchSpace('${escapeHtml(s.id)}')"
               class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
                 isCurrent
-                  ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 border-teal-600 dark:border-teal-500 shadow-2xs'
+                  : 'bg-white dark:bg-[#121926] text-slate-700 dark:text-slate-300 border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80'
               }"
             >
               ${escapeHtml(s.title)}
@@ -1002,7 +1331,42 @@
       document.getElementById('spaceAreaBadge').textContent = `${space.areaType} · Space ${idx}/${state.spaces.length}`;
       document.getElementById('spaceTitleDisplay').textContent = space.title;
       document.getElementById('spaceNotesDisplay').textContent =
-        space.notes || 'No overview notes yet. Click "Edit Space" to add guidelines, scope, or reminders.';
+        space.notes || 'No overview notes yet. Click Edit to add scope, guidelines, or Microsoft 365 links.';
+
+      const linksBar = document.getElementById('spaceLinksBar');
+      const linkButtons = [];
+      if (space.teamsUrl) {
+        linkButtons.push(`
+          <a
+            href="${escapeHtml(space.teamsUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 hover:bg-indigo-500/20 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Open Teams Channel</span>
+          </a>
+        `);
+      }
+      if (space.driveUrl) {
+        linkButtons.push(`
+          <a
+            href="${escapeHtml(space.driveUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Open Drive / Workbook</span>
+          </a>
+        `);
+      }
+      linksBar.innerHTML = linkButtons.join('');
+
       document.getElementById('spaceTargetDateDisplay').textContent = formatDateReadable(space.targetDate);
       document.getElementById('spaceDaysLeftDisplay').textContent = getDaysRemainingText(space.targetDate);
 
@@ -1019,6 +1383,19 @@
       document.getElementById('overallProgressBar').style.width = `${pct}%`;
       document.getElementById('progressBreakdownText').textContent =
         `${done} Done · ${inProgress} In Progress · ${todo} To Do`;
+    }
+
+    function renderUrgencyChips() {
+      const activeUrgency = state.filters.urgency;
+      document.querySelectorAll('.urgency-chip').forEach((chip) => {
+        const key = chip.getAttribute('data-urgency');
+        const isActive = key === activeUrgency;
+        chip.className = `urgency-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+          isActive
+            ? 'bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 border-teal-600 dark:border-teal-500 shadow-2xs'
+            : 'bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
     }
 
     function renderSelects(space) {
@@ -1048,7 +1425,6 @@
       filterCatSelect.value = state.filters.categoryId;
 
       document.getElementById('filterStatusSelect').value = state.filters.status;
-      document.getElementById('filterUrgencySelect').value = state.filters.urgency;
 
       const logFilterCat = document.getElementById('logFilterCategory');
       logFilterCat.innerHTML =
@@ -1058,32 +1434,38 @@
 
       document.getElementById('logFilterType').value = state.filters.logType;
 
-      const clearBtn = document.getElementById('clearCategoryFilterBtn');
-      clearBtn.classList.toggle('hidden', state.filters.categoryId === 'ALL');
+      const allCatBtn = document.getElementById('allCategoriesFilterBtn');
+      const isAllSelected = state.filters.categoryId === 'ALL';
+      allCatBtn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+        isAllSelected
+          ? 'bg-teal-500/10 dark:bg-teal-500/15 text-teal-800 dark:text-teal-200 border-teal-500/30'
+          : 'bg-slate-50 dark:bg-[#0d131d] text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+      }`;
+      document.getElementById('allTasksCountPill').textContent = space.tasks.length;
     }
 
     function renderCategories(space) {
-      const grid = document.getElementById('categoriesGrid');
+      const listEl = document.getElementById('categoriesList');
       document.getElementById('categoryCountBadge').textContent = space.categories.length;
 
       if (!space.categories.length) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
-            <p class="text-sm font-semibold text-slate-800">No categories or modules in this space yet</p>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">Add categories or modules with reference notes and checklist steps to keep tasks structured.</p>
+        listEl.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700/80 p-5 text-center space-y-2">
+            <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">No categories or modules yet</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Add modules or topics with notes and checklist steps.</p>
             <button
               type="button"
               onclick="openAddCategoryModal()"
-              class="mt-1 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 transition"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition"
             >
-              <span>+ Add First Category</span>
+              <span>+ Add Category</span>
             </button>
           </div>
         `;
         return;
       }
 
-      grid.innerHTML = space.categories
+      listEl.innerHTML = space.categories
         .map((cat) => {
           const isFiltered = state.filters.categoryId === cat.id;
           const catTasks = space.tasks.filter((t) => t.categoryId === cat.id);
@@ -1094,88 +1476,95 @@
             ? steps
                 .map(
                   (step) => `
-                  <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer group py-0.5">
+                  <label class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer group py-0.5">
                     <input
                       type="checkbox"
                       ${step.done ? 'checked' : ''}
                       onchange="toggleCategoryStep('${escapeHtml(cat.id)}', '${escapeHtml(step.id)}')"
-                      class="mt-0.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600 cursor-pointer"
+                      class="mt-0.5 rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-teal-600 focus:ring-teal-500 cursor-pointer"
                     />
-                    <span class="${step.done ? 'line-through text-slate-400' : 'text-slate-700 group-hover:text-slate-900'} leading-snug">
+                    <span class="${step.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300 group-hover:text-slate-950 dark:group-hover:text-white'} leading-snug">
                       ${escapeHtml(step.text)}
                     </span>
                   </label>
                 `
                 )
                 .join('')
-            : `<p class="text-xs italic text-slate-400">No checklist steps yet.</p>`;
+            : `<p class="text-[11px] italic text-slate-400 dark:text-slate-500">No checklist steps.</p>`;
 
           return `
-            <article class="bg-white rounded-2xl border ${isFiltered ? 'border-teal-600 ring-2 ring-teal-600/20' : 'border-slate-200'} p-4 shadow-2xs flex flex-col justify-between gap-3.5 transition">
-              <div class="space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    ${
-                      cat.focus
-                        ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryPillStyle(cat.id)} mb-1">${escapeHtml(cat.focus)}</span>`
-                        : ''
-                    }
-                    <h3 class="font-bold text-sm text-slate-900 truncate">${escapeHtml(cat.name)}</h3>
-                  </div>
-
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onclick="openEditCategoryModal('${escapeHtml(cat.id)}')"
-                      title="Edit category"
-                      class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 transition"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                      </svg>
-                    </button>
-                    <button
-                      type="button"
-                      onclick="deleteCategory('${escapeHtml(cat.id)}')"
-                      title="Delete category"
-                      class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                ${
-                  cat.notes
-                    ? `<p class="text-xs text-slate-600 leading-relaxed bg-slate-50/80 rounded-lg p-2 border border-slate-100">${escapeHtml(cat.notes)}</p>`
-                    : ''
-                }
-
-                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 space-y-1">
-                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Checklist Steps</p>
-                  ${stepsHtml}
-                </div>
-              </div>
-
-              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="rounded-xl border ${
+              isFiltered
+                ? 'border-teal-500/60 bg-teal-500/5 dark:bg-teal-500/10 ring-1 ring-teal-500/30'
+                : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0d131d]'
+            } p-3.5 space-y-2.5 transition">
+              <div class="flex items-start justify-between gap-2">
                 <button
                   type="button"
                   onclick="filterByCategory('${escapeHtml(cat.id)}')"
-                  class="text-xs font-semibold text-teal-700 hover:text-teal-900"
+                  class="text-left min-w-0 flex-1 group"
+                >
+                  ${
+                    cat.focus
+                      ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryPillStyle(cat.id)} mb-1">${escapeHtml(cat.focus)}</span>`
+                      : ''
+                  }
+                  <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 group-hover:text-teal-600 dark:group-hover:text-teal-400 truncate transition">
+                    ${escapeHtml(cat.name)}
+                  </div>
+                </button>
+
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    onclick="openEditCategoryModal('${escapeHtml(cat.id)}')"
+                    title="Edit category"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteCategory('${escapeHtml(cat.id)}')"
+                    title="Delete category"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              ${
+                cat.notes
+                  ? `<p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(cat.notes)}</p>`
+                  : ''
+              }
+
+              <div class="pt-1.5 border-t border-slate-200/70 dark:border-slate-800/90 space-y-1">
+                ${stepsHtml}
+              </div>
+
+              <div class="pt-1 flex items-center justify-between text-[11px]">
+                <button
+                  type="button"
+                  onclick="filterByCategory('${escapeHtml(cat.id)}')"
+                  class="font-semibold text-teal-600 dark:text-teal-400 hover:underline"
                 >
                   ${doneCount}/${catTasks.length} tasks done
                 </button>
                 <button
                   type="button"
                   onclick="openAddTaskModal('${escapeHtml(cat.id)}')"
-                  class="text-xs font-medium text-slate-600 hover:text-slate-900"
+                  class="font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                 >
-                  + Add task
+                  + Task
                 </button>
               </div>
-            </article>
+            </div>
           `;
         })
         .join('');
@@ -1196,13 +1585,13 @@
 
       if (!space.tasks.length) {
         listEl.innerHTML = `
-          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
-            <p class="text-sm font-semibold text-slate-800">No tasks in this space yet</p>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">Add tasks with due dates, priorities, instructions, and step-by-step checklists to stay on top of your work.</p>
+          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">No tasks in this space yet</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">Add tasks with due dates, priorities, instructions, checklists, and Outlook actions.</p>
             <button
               type="button"
               onclick="openAddTaskModal()"
-              class="mt-1 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 transition"
+              class="mt-1 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition"
             >
               <span>+ Create First Task</span>
             </button>
@@ -1213,14 +1602,14 @@
 
       if (!filtered.length) {
         listEl.innerHTML = `
-          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
-            <p class="text-sm font-semibold text-slate-700">No tasks match the active filters</p>
+          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 p-8 text-center space-y-2.5">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">No tasks match the selected filters</p>
             <button
               type="button"
               onclick="resetTaskFilters()"
-              class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100"
+              class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/25 hover:bg-teal-500/20 transition"
             >
-              Reset Filters
+              Reset All Filters
             </button>
           </div>
         `;
@@ -1238,21 +1627,24 @@
               : task.status === 'In Progress'
                 ? 'Done'
                 : 'To Do';
+          const mailUrl = buildOutlookMailUrl(task, space);
+          const calendarUrl = buildOutlookCalendarUrl(task, space);
+          const safeResourceUrl = sanitizeHttpUrl(task.resourceUrl);
 
           const stepsHtml = steps.length
-            ? `<div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Step-by-Step Checklist</p>
+            ? `<div class="bg-slate-50 dark:bg-[#0d131d] rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">Checklist</p>
                 ${steps
                   .map(
                     (st) => `
-                    <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer group py-0.5">
+                    <label class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer group py-0.5">
                       <input
                         type="checkbox"
                         ${st.done ? 'checked' : ''}
                         onchange="toggleTaskStep('${escapeHtml(task.id)}', '${escapeHtml(st.id)}')"
-                        class="mt-0.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600 cursor-pointer"
+                        class="mt-0.5 rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-teal-600 focus:ring-teal-500 cursor-pointer"
                       />
-                      <span class="${st.done ? 'line-through text-slate-400' : 'text-slate-700 group-hover:text-slate-900'} leading-snug">
+                      <span class="${st.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300 group-hover:text-slate-950 dark:group-hover:text-white'} leading-snug">
                         ${escapeHtml(st.text)}
                       </span>
                     </label>
@@ -1263,9 +1655,9 @@
             : '';
 
           return `
-            <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3 transition hover:border-slate-300">
+            <article class="surface-card rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-slate-50/50 dark:bg-[#0d131d]/80 p-4 sm:p-5 space-y-3 hover:border-slate-300 dark:hover:border-slate-700">
               <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
-                <div class="space-y-1">
+                <div class="space-y-1.5 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getPriorityStyle(task.priority)}">
                       ${escapeHtml(task.priority)}
@@ -1275,7 +1667,7 @@
                         ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${urgencyBadge.cls}">
                             ${escapeHtml(urgencyBadge.label)}
                           </span>`
-                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500">
+                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400">
                             No due date
                           </span>`
                     }
@@ -1287,12 +1679,12 @@
                         : ''
                     }
                   </div>
-                  <h3 class="text-base font-bold text-slate-900 ${task.status === 'Done' ? 'line-through text-slate-400' : ''}">
+                  <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 ${task.status === 'Done' ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
                     ${escapeHtml(task.title)}
                   </h3>
                 </div>
 
-                <div class="flex items-center gap-1.5 self-start">
+                <div class="flex items-center gap-1.5 self-start shrink-0">
                   <select
                     aria-label="Task status"
                     onchange="updateTaskStatus('${escapeHtml(task.id)}', this.value)"
@@ -1307,7 +1699,7 @@
                     type="button"
                     onclick="openEditTaskModal('${escapeHtml(task.id)}')"
                     title="Edit task"
-                    class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 transition"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -1317,7 +1709,7 @@
                     type="button"
                     onclick="deleteTask('${escapeHtml(task.id)}')"
                     title="Delete task"
-                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -1328,20 +1720,52 @@
 
               ${
                 task.instructions
-                  ? `<p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(task.instructions)}</p>`
+                  ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(task.instructions)}</p>`
                   : ''
               }
 
               ${stepsHtml}
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <span class="text-xs text-slate-400">
-                  ${task.dueDate ? `Due ${escapeHtml(formatDateReadable(task.dueDate))}` : 'Flexible schedule'}
-                </span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs text-slate-400 dark:text-slate-500 mr-1">
+                    ${task.dueDate ? `Due ${escapeHtml(formatDateReadable(task.dueDate))}` : 'No due date'}
+                  </span>
+                  ${
+                    safeResourceUrl
+                      ? `<a
+                          href="${escapeHtml(safeResourceUrl)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 hover:bg-sky-500/20 transition"
+                        >
+                          <span>Resource Link</span>
+                        </a>`
+                      : ''
+                  }
+                  <a
+                    href="${escapeHtml(mailUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Compose email in Outlook with this task"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 hover:bg-teal-500/20 transition"
+                  >
+                    <span>Email</span>
+                  </a>
+                  <a
+                    href="${escapeHtml(calendarUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Create calendar event in Outlook for this task"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20 hover:bg-amber-500/20 transition"
+                  >
+                    <span>Calendar</span>
+                  </a>
+                </div>
                 <button
                   type="button"
                   onclick="updateTaskStatus('${escapeHtml(task.id)}', '${nextStatus}')"
-                  class="text-xs font-semibold text-teal-700 hover:text-teal-900 px-2.5 py-1 rounded-lg bg-teal-50/80 hover:bg-teal-100 transition"
+                  class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 px-2.5 py-1 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 transition"
                 >
                   Mark "${nextStatus}" →
                 </button>
@@ -1366,9 +1790,9 @@
 
       if (!filtered.length) {
         listEl.innerHTML = `
-          <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
-            <p class="text-xs font-semibold text-slate-600">No log entries yet</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Add a progress note, reminder, or blocker above.</p>
+          <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center">
+            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">No log entries yet</p>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Add a progress update, note, or blocker above.</p>
           </div>
         `;
         return;
@@ -1378,7 +1802,7 @@
         .map((entry) => {
           const cat = space.categories.find((c) => c.id === entry.categoryId);
           return `
-            <div class="rounded-xl border border-slate-200/90 bg-slate-50/60 p-3 space-y-1.5">
+            <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0d131d] p-3 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getLogTypeStyle(entry.type)}">
@@ -1392,9 +1816,9 @@
                       : ''
                   }
                 </div>
-                <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(formatRelativeTime(entry.timestamp))}</span>
+                <span class="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">${escapeHtml(formatRelativeTime(entry.timestamp))}</span>
               </div>
-              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(entry.message)}</p>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(entry.message)}</p>
             </div>
           `;
         })
@@ -1417,7 +1841,7 @@
       const space = getActiveSpace();
       if (!space) return;
       openConfirmModal(
-        'Delete Personal Space?',
+        'Delete Space?',
         `Delete "${space.title}" along with its categories, tasks, checklists, and log entries?`,
         () => {
           state.spaces = state.spaces.filter((s) => s.id !== space.id);
@@ -1461,7 +1885,11 @@
     }
 
     function filterByCategory(categoryId) {
-      state.filters.categoryId = state.filters.categoryId === categoryId ? 'ALL' : categoryId;
+      if (categoryId === 'ALL') {
+        state.filters.categoryId = 'ALL';
+      } else {
+        state.filters.categoryId = state.filters.categoryId === categoryId ? 'ALL' : categoryId;
+      }
       saveState();
       const space = getActiveSpace();
       if (space) {
@@ -1479,6 +1907,7 @@
       const space = getActiveSpace();
       if (space) {
         renderSelects(space);
+        renderUrgencyChips();
         renderCategories(space);
         renderTasks(space);
       }
@@ -1516,7 +1945,7 @@
       renderCategories(space);
       renderTasks(space);
       renderNoteLog(space);
-      showToast(`Task status: ${newStatus}`);
+      showToast(`Status: ${newStatus}`);
     }
 
     function deleteTask(taskId) {
@@ -1536,7 +1965,8 @@
     function exportWorkspaceJson() {
       const payload = {
         exportedAt: new Date().toISOString(),
-        version: 1,
+        version: 2.1,
+        theme: currentTheme,
         workspace: state
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1576,9 +2006,16 @@
             areaType: String(s.areaType || 'Coursework'),
             targetDate: s.targetDate || '',
             notes: String(s.notes || '').trim(),
+            teamsUrl: sanitizeHttpUrl(s.teamsUrl || ''),
+            driveUrl: sanitizeHttpUrl(s.driveUrl || ''),
             createdAt: s.createdAt || new Date().toISOString(),
             categories: Array.isArray(s.categories) ? s.categories : [],
-            tasks: Array.isArray(s.tasks) ? s.tasks : [],
+            tasks: Array.isArray(s.tasks)
+              ? s.tasks.map((t) => ({
+                  ...t,
+                  resourceUrl: sanitizeHttpUrl(t.resourceUrl || '')
+                }))
+              : [],
             logs: Array.isArray(s.logs) ? s.logs : []
           }));
 
@@ -1589,6 +2026,10 @@
               : (spaces[0] ? spaces[0].id : null),
             filters: { ...empty.filters, ...(candidate.filters || {}) }
           };
+
+          if (parsed.theme === 'dark' || parsed.theme === 'light') {
+            applyTheme(parsed.theme);
+          }
 
           saveState();
           renderAll();
@@ -1603,21 +2044,29 @@
 
     function clearAllData() {
       openConfirmModal(
-        'Clear All Data?',
-        'This permanently deletes all spaces, categories, tasks, checklists, and log entries from this browser.',
+        'Clear All Workspace Data?',
+        'This permanently deletes all spaces, categories, tasks, checklists, and log entries from local storage.',
         () => {
           state = getEmptyState();
           localStorage.removeItem(STORAGE_KEY);
           renderAll();
-          showToast('All personal data cleared');
+          showToast('Workspace cleared');
         }
       );
     }
 
     /**
-     * Modals
+     * Modals & Popover Menu
      */
+    function closeWorkspaceMenu() {
+      const dropdown = document.getElementById('workspaceMenuDropdown');
+      const btn = document.getElementById('workspaceMenuBtn');
+      dropdown.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
     function openModal(modalId) {
+      closeWorkspaceMenu();
       const el = document.getElementById(modalId);
       el.classList.remove('hidden');
       el.classList.add('flex');
@@ -1642,6 +2091,8 @@
       document.getElementById('spaceTitleInput').value = '';
       document.getElementById('spaceAreaTypeInput').value = 'Coursework';
       document.getElementById('spaceTargetDateInput').value = '';
+      document.getElementById('spaceTeamsUrlInput').value = '';
+      document.getElementById('spaceDriveUrlInput').value = '';
       document.getElementById('spaceNotesInput').value = '';
       openModal('spaceModal');
       document.getElementById('spaceTitleInput').focus();
@@ -1655,6 +2106,8 @@
       document.getElementById('spaceTitleInput').value = space.title;
       document.getElementById('spaceAreaTypeInput').value = space.areaType || 'Coursework';
       document.getElementById('spaceTargetDateInput').value = space.targetDate || '';
+      document.getElementById('spaceTeamsUrlInput').value = space.teamsUrl || '';
+      document.getElementById('spaceDriveUrlInput').value = space.driveUrl || '';
       document.getElementById('spaceNotesInput').value = space.notes || '';
       openModal('spaceModal');
       document.getElementById('spaceTitleInput').focus();
@@ -1705,6 +2158,7 @@
       document.getElementById('taskStatusInput').value = 'To Do';
       document.getElementById('taskPriorityInput').value = 'Medium';
       document.getElementById('taskDueDateInput').value = '';
+      document.getElementById('taskResourceUrlInput').value = '';
       document.getElementById('taskInstructionsInput').value = '';
       document.getElementById('taskStepsInput').value = '';
       openModal('taskModal');
@@ -1724,6 +2178,7 @@
       document.getElementById('taskStatusInput').value = task.status;
       document.getElementById('taskPriorityInput').value = task.priority || 'Medium';
       document.getElementById('taskDueDateInput').value = task.dueDate || '';
+      document.getElementById('taskResourceUrlInput').value = task.resourceUrl || '';
       document.getElementById('taskInstructionsInput').value = task.instructions || '';
       document.getElementById('taskStepsInput').value = (task.steps || []).map((s) => s.text).join('\n');
       openModal('taskModal');
@@ -1731,9 +2186,34 @@
     }
 
     /**
-     * Event Listeners
+     * Event Listeners & Keyboard Shortcuts
      */
     function bindEvents() {
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        showToast(currentTheme === 'dark' ? 'Dark mode enabled' : 'Light mode enabled');
+      });
+
+      const menuBtn = document.getElementById('workspaceMenuBtn');
+      const menuDropdown = document.getElementById('workspaceMenuDropdown');
+      menuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !menuDropdown.classList.contains('hidden');
+        if (isOpen) {
+          closeWorkspaceMenu();
+        } else {
+          menuDropdown.classList.remove('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('workspaceMenuWrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+          closeWorkspaceMenu();
+        }
+      });
+
       document.getElementById('spaceSwitcherSelect').addEventListener('change', (e) => {
         switchSpace(e.target.value);
       });
@@ -1743,22 +2223,40 @@
       document.getElementById('editCurrentSpaceBtn').addEventListener('click', openEditCurrentSpaceModal);
       document.getElementById('deleteCurrentSpaceBtn').addEventListener('click', deleteCurrentSpace);
 
-      document.getElementById('openAddCategoryBtn').addEventListener('click', openAddCategoryModal);
+      document.getElementById('openAddCategoryMenuBtn').addEventListener('click', openAddCategoryModal);
       document.getElementById('inlineAddCategoryBtn').addEventListener('click', openAddCategoryModal);
       document.getElementById('openAddTaskBtn').addEventListener('click', () => openAddTaskModal());
       document.getElementById('inlineAddTaskBtn').addEventListener('click', () => openAddTaskModal());
-      document.getElementById('clearCategoryFilterBtn').addEventListener('click', () => filterByCategory(state.filters.categoryId));
 
-      document.getElementById('exportJsonBtn').addEventListener('click', exportWorkspaceJson);
+      document.querySelectorAll('.urgency-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.filters.urgency = chip.getAttribute('data-urgency') || 'ALL';
+          saveState();
+          renderUrgencyChips();
+          const space = getActiveSpace();
+          if (space) renderTasks(space);
+        });
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        closeWorkspaceMenu();
+        exportWorkspaceJson();
+      });
       const importInput = document.getElementById('importJsonInput');
-      document.getElementById('triggerImportJsonBtn').addEventListener('click', () => importInput.click());
+      document.getElementById('triggerImportJsonBtn').addEventListener('click', () => {
+        closeWorkspaceMenu();
+        importInput.click();
+      });
       document.getElementById('emptyImportJsonBtn').addEventListener('click', () => importInput.click());
       importInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         handleImportJsonFile(file);
         e.target.value = '';
       });
-      document.getElementById('clearAllDataBtn').addEventListener('click', clearAllData);
+      document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+        closeWorkspaceMenu();
+        clearAllData();
+      });
 
       document.getElementById('confirmCancelBtn').addEventListener('click', () => {
         pendingConfirmAction = null;
@@ -1787,17 +2285,26 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           pendingConfirmAction = null;
+          closeWorkspaceMenu();
           ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal'].forEach(closeModal);
+          return;
+        }
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+        if (!isTyping && e.altKey && e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          openAddTaskModal();
         }
       });
 
-      // Space Form
       document.getElementById('spaceForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const editId = document.getElementById('spaceEditIdInput').value;
         const title = document.getElementById('spaceTitleInput').value.trim();
         const areaType = document.getElementById('spaceAreaTypeInput').value;
         const targetDate = document.getElementById('spaceTargetDateInput').value;
+        const teamsUrl = sanitizeHttpUrl(document.getElementById('spaceTeamsUrlInput').value);
+        const driveUrl = sanitizeHttpUrl(document.getElementById('spaceDriveUrlInput').value);
         const notes = document.getElementById('spaceNotesInput').value.trim();
         if (!title) return;
 
@@ -1807,11 +2314,13 @@
             target.title = title;
             target.areaType = areaType;
             target.targetDate = targetDate;
+            target.teamsUrl = teamsUrl;
+            target.driveUrl = driveUrl;
             target.notes = notes;
           }
           showToast('Space updated');
         } else {
-          const created = createBlankSpace({ title, areaType, targetDate, notes });
+          const created = createBlankSpace({ title, areaType, targetDate, notes, teamsUrl, driveUrl });
           state.spaces.push(created);
           state.activeSpaceId = created.id;
           state.filters.categoryId = 'ALL';
@@ -1824,7 +2333,6 @@
         renderAll();
       });
 
-      // Category Form
       document.getElementById('categoryForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const space = getActiveSpace();
@@ -1877,7 +2385,6 @@
         renderAll();
       });
 
-      // Task Form
       document.getElementById('taskForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const space = getActiveSpace();
@@ -1889,6 +2396,7 @@
         const status = document.getElementById('taskStatusInput').value;
         const priority = document.getElementById('taskPriorityInput').value;
         const dueDate = document.getElementById('taskDueDateInput').value;
+        const resourceUrl = sanitizeHttpUrl(document.getElementById('taskResourceUrlInput').value);
         const instructions = document.getElementById('taskInstructionsInput').value.trim();
         const lines = document
           .getElementById('taskStepsInput')
@@ -1907,6 +2415,7 @@
             existing.status = status;
             existing.priority = priority;
             existing.dueDate = dueDate;
+            existing.resourceUrl = resourceUrl;
             existing.instructions = instructions;
             existing.steps = lines.map((text, idx) => ({
               id: `tstep-${id}-${idx}-${Date.now()}`,
@@ -1924,6 +2433,7 @@
             status,
             priority,
             dueDate,
+            resourceUrl,
             instructions,
             steps: lines.map((text, idx) => ({
               id: `tstep-${newId}-${idx}`,
@@ -1939,15 +2449,14 @@
         renderAll();
       });
 
-      // Filters
       document.getElementById('filterCategorySelect').addEventListener('change', (e) => {
         state.filters.categoryId = e.target.value;
         saveState();
         const space = getActiveSpace();
         if (space) {
+          renderSelects(space);
           renderCategories(space);
           renderTasks(space);
-          renderSelects(space);
         }
       });
 
@@ -1958,14 +2467,6 @@
         if (space) renderTasks(space);
       });
 
-      document.getElementById('filterUrgencySelect').addEventListener('change', (e) => {
-        state.filters.urgency = e.target.value;
-        saveState();
-        const space = getActiveSpace();
-        if (space) renderTasks(space);
-      });
-
-      // Log Form
       document.getElementById('noteLogForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const space = getActiveSpace();
@@ -2006,6 +2507,7 @@
       });
     }
 
+    applyTheme(currentTheme);
     bindEvents();
     renderAll();
   </script>
