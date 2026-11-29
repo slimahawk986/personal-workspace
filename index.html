@@ -151,6 +151,29 @@
     </div>
   </div>
 </div>
+<div id="commandPaletteModal" class="hidden fixed inset-0 z-50 items-start justify-center bg-slate-950/75 backdrop-blur-sm p-4 pt-[12vh]" role="dialog" aria-modal="true" aria-labelledby="commandPaletteTitle">
+  <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131b29] shadow-float">
+    <div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4">
+      <svg class="h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path stroke-linecap="round" d="m20 20-4-4" />
+      </svg>
+      <label id="commandPaletteTitle" for="commandPaletteInput" class="sr-only">Command Palette</label>
+      <input id="commandPaletteInput" type="search" autocomplete="off" placeholder="Type a command or search spaces..."
+        class="min-w-0 flex-1 border-0 bg-transparent py-4 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-0" />
+      <button id="closeCommandPaletteBtn" type="button" aria-label="Close command palette" class="rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">Esc</button>
+    </div>
+    <div id="commandPaletteResults" role="listbox" aria-label="Available commands" class="max-h-[55vh] overflow-y-auto p-2"></div>
+    <p class="border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+      <kbd class="rounded border border-slate-300 dark:border-slate-700 px-1 py-0.5">↑</kbd>
+      <kbd class="rounded border border-slate-300 dark:border-slate-700 px-1 py-0.5">↓</kbd>
+      navigate
+      <kbd class="ml-2 rounded border border-slate-300 dark:border-slate-700 px-1 py-0.5">Enter</kbd>
+      select
+      <span class="ml-2">Ctrl/⌘ K to open · / to focus filters</span>
+    </p>
+  </div>
+</div>
   <!-- Hidden File Input for JSON Backup Import -->
   <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
 
@@ -275,6 +298,17 @@
                 <span>Import JSON Backup</span>
               </button>
 
+              <button
+                id="exportMarkdownBtn"
+                type="button"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+              >
+                <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 5h8M8 9h8M8 13h5m-8 8h14a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <span>Export Markdown (.md)</span>
+              </button>
+
               <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
 
               <button
@@ -291,6 +325,16 @@
           </div>
         </div>
       </div>
+<button
+  id="cloudSyncBtn"
+  type="button"
+  title="Click to sync local workspace changes"
+  aria-label="Cloud sync status"
+  class="mr-1.5 inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 transition hidden"
+>
+  <span id="cloudSyncDot" class="h-2 w-2 rounded-full bg-slate-400" aria-hidden="true"></span>
+  <span id="cloudSyncLabel" aria-live="polite">Offline / Pending</span>
+</button>
 <button
   id="accountBtn"
   type="button"
@@ -595,6 +639,25 @@
               </button>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="taskSearchInput" class="sr-only">Search tasks</label>
+                <input id="taskSearchInput" type="search" placeholder="Search tasks, notes, or checklists..."
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900/90 px-3 py-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+              </div>
+              <div>
+                <label for="taskOrganizationFilter" class="sr-only">Filter tasks by activity and archive status</label>
+                <select id="taskOrganizationFilter"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                  <option value="ALL">All active tasks</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="PINNED">Pinned</option>
+                  <option value="ARCHIVED">Archived</option>
+                </select>
+              </div>
+            </div>
+
             <!-- Quick Due Urgency Chips -->
             <div id="urgencyChipsBar" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Due date urgency filters">
               <button type="button" data-urgency="ALL" class="urgency-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition">All</button>
@@ -682,6 +745,23 @@
                 </button>
               </div>
             </form>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="logSearchInput" class="sr-only">Search notes and activity</label>
+                <input id="logSearchInput" type="search" placeholder="Search notes and activity..."
+                  class="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="logOrganizationFilter" class="sr-only">Filter notes by archive status</label>
+                <select id="logOrganizationFilter"
+                  class="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-teal-500 focus:outline-none">
+                  <option value="ALL">All active notes</option>
+                  <option value="PINNED">Pinned</option>
+                  <option value="ARCHIVED">Archived</option>
+                </select>
+              </div>
+            </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
@@ -1163,6 +1243,30 @@
       };
     }
 
+// --- SEARCH PIN ARCHIVE START ---
+    function normalizeOrganizationRecords(items) {
+      return (Array.isArray(items) ? items : [])
+        .filter((item) => item && typeof item === 'object' && !Array.isArray(item))
+        .map((item) => ({
+          ...item,
+          pinned: item.pinned === true,
+          archived: item.archived === true
+        }));
+    }
+
+    function normalizeWorkspaceOrganizationFlags(spaces) {
+      return (Array.isArray(spaces) ? spaces : []).map((space) => {
+        const source = space && typeof space === 'object' ? space : {};
+        return {
+          ...source,
+          tasks: normalizeOrganizationRecords(source.tasks),
+          logs: normalizeOrganizationRecords(source.logs)
+        };
+      });
+    }
+    window.normalizeWorkspaceOrganizationFlags = normalizeWorkspaceOrganizationFlags;
+// --- SEARCH PIN ARCHIVE END ---
+
     function normalizeCustomLinks(rawLinks) {
       if (!Array.isArray(rawLinks)) return [];
       return rawLinks
@@ -1213,7 +1317,8 @@
         const parsed = JSON.parse(raw);
         const empty = getEmptyState();
         const rawSpaces = Array.isArray(parsed.spaces) ? parsed.spaces : [];
-        const spaces = rawSpaces.map((s) => ({
+// --- SEARCH PIN ARCHIVE START ---
+        const spaces = normalizeWorkspaceOrganizationFlags(rawSpaces.map((s) => ({
           id: s.id || ('space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
           title: String(s.title || 'Untitled Space').trim(),
           areaType: String(s.areaType || 'Coursework'),
@@ -1230,7 +1335,8 @@
               }))
             : [],
           logs: Array.isArray(s.logs) ? s.logs : []
-        }));
+        })));
+// --- SEARCH PIN ARCHIVE END ---
         const activeValid = spaces.some((s) => s.id === parsed.activeSpaceId);
         return {
           spaces,
@@ -1252,8 +1358,8 @@
     console.error('Failed to save personal workspace state:', err);
     showToast('Could not save changes to localStorage.', 'error');
   }
-  if (typeof window.syncWorkspaceToCloud === 'function') {
-    window.syncWorkspaceToCloud();
+  if (typeof window.workspaceApp?.syncWorkspaceToCloud === 'function') {
+    window.workspaceApp.syncWorkspaceToCloud();
   }
 }
 
@@ -1677,10 +1783,13 @@
       document.getElementById('spaceTargetDateDisplay').textContent = formatDateReadable(space.targetDate);
       document.getElementById('spaceDaysLeftDisplay').textContent = getDaysRemainingText(space.targetDate);
 
-      const total = space.tasks.length;
-      const done = space.tasks.filter((t) => t.status === 'Done').length;
-      const inProgress = space.tasks.filter((t) => t.status === 'In Progress').length;
-      const todo = space.tasks.filter((t) => t.status === 'To Do').length;
+// --- SEARCH PIN ARCHIVE START ---
+      const activeTasks = space.tasks.filter((task) => task.archived !== true);
+      const total = activeTasks.length;
+      const done = activeTasks.filter((t) => t.status === 'Done').length;
+      const inProgress = activeTasks.filter((t) => t.status === 'In Progress').length;
+      const todo = activeTasks.filter((t) => t.status === 'To Do').length;
+// --- SEARCH PIN ARCHIVE END ---
 
       const weighted = done + inProgress * 0.5;
       const pct = total === 0 ? 0 : Math.round((weighted / total) * 100);
@@ -1748,7 +1857,10 @@
           ? 'bg-teal-500/10 dark:bg-teal-500/15 text-teal-800 dark:text-teal-200 border-teal-500/30'
           : 'bg-slate-50 dark:bg-[#0d131d] text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/70'
       }`;
-      document.getElementById('allTasksCountPill').textContent = space.tasks.length;
+// --- SEARCH PIN ARCHIVE START ---
+      document.getElementById('allTasksCountPill').textContent =
+        space.tasks.filter((task) => task.archived !== true).length;
+// --- SEARCH PIN ARCHIVE END ---
     }
 
     function renderCategories(space) {
@@ -1775,7 +1887,9 @@
       listEl.innerHTML = space.categories
         .map((cat) => {
           const isFiltered = state.filters.categoryId === cat.id;
-          const catTasks = space.tasks.filter((t) => t.categoryId === cat.id);
+// --- SEARCH PIN ARCHIVE START ---
+          const catTasks = space.tasks.filter((t) => t.categoryId === cat.id && t.archived !== true);
+// --- SEARCH PIN ARCHIVE END ---
           const doneCount = catTasks.filter((t) => t.status === 'Done').length;
           const steps = Array.isArray(cat.steps) ? cat.steps : [];
 
@@ -1878,8 +1992,11 @@
     }
 
     function renderTasks(space) {
+// --- SEARCH PIN ARCHIVE START ---
       const listEl = document.getElementById('tasksList');
       const { categoryId, status, urgency } = state.filters;
+      const searchQuery = document.getElementById('taskSearchInput').value.trim().toLowerCase();
+      const organizationFilter = document.getElementById('taskOrganizationFilter').value;
 
       const filtered = space.tasks.filter((task) => {
         const matchCat =
@@ -1887,8 +2004,32 @@
           (categoryId === 'UNCATEGORIZED' ? !task.categoryId : task.categoryId === categoryId);
         const matchStatus = status === 'ALL' || task.status === status;
         const matchUrgency = matchesUrgencyFilter(task, urgency);
-        return matchCat && matchStatus && matchUrgency;
-      });
+        const isArchived = task.archived === true;
+        const matchOrganization = organizationFilter === 'ARCHIVED'
+          ? isArchived
+          : !isArchived && (
+            organizationFilter === 'ACTIVE'
+              ? task.status !== 'Done'
+              : organizationFilter === 'COMPLETED'
+                ? task.status === 'Done'
+                : organizationFilter === 'PINNED'
+                  ? task.pinned === true
+                  : true
+          );
+        const category = space.categories.find((item) => item.id === task.categoryId);
+        const searchableText = [
+          task.title,
+          task.instructions,
+          task.status,
+          task.priority,
+          task.dueDate,
+          category?.name,
+          ...(Array.isArray(task.steps) ? task.steps.map((step) => step.text) : [])
+        ].filter(Boolean).join(' ').toLowerCase();
+        return matchCat && matchStatus && matchUrgency && matchOrganization &&
+          (!searchQuery || searchableText.includes(searchQuery));
+      }).sort((a, b) => Number(b.pinned === true) - Number(a.pinned === true));
+// --- SEARCH PIN ARCHIVE END ---
 
       if (!space.tasks.length) {
         listEl.innerHTML = `
@@ -1925,6 +2066,10 @@
 
       listEl.innerHTML = filtered
         .map((task) => {
+// --- SEARCH PIN ARCHIVE START ---
+          const isPinned = task.pinned === true;
+          const isArchived = task.archived === true;
+// --- SEARCH PIN ARCHIVE END ---
           const cat = space.categories.find((c) => c.id === task.categoryId);
           const urgencyBadge = getUrgencyBadge(task.dueDate, task.status);
           const steps = Array.isArray(task.steps) ? task.steps : [];
@@ -1962,7 +2107,7 @@
             : '';
 
           return `
-            <article class="surface-card rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-slate-50/50 dark:bg-[#0d131d]/80 p-4 sm:p-5 space-y-3 hover:border-slate-300 dark:hover:border-slate-700">
+            <article class="surface-card rounded-2xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/90 dark:border-slate-800/90'} bg-slate-50/50 dark:bg-[#0d131d]/80 p-4 sm:p-5 space-y-3 hover:border-slate-300 dark:hover:border-slate-700">
               <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
                 <div class="space-y-1.5 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -1985,13 +2130,15 @@
                           </span>`
                         : ''
                     }
+                    ${isPinned ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300">Pinned</span>' : ''}
+                    ${isArchived ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Archived</span>' : ''}
                   </div>
                   <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 ${task.status === 'Done' ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
                     ${escapeHtml(task.title)}
                   </h3>
                 </div>
 
-                <div class="flex items-center gap-1.5 self-start shrink-0">
+                <div class="flex flex-wrap items-center justify-end gap-1.5 self-start shrink-0">
                   <select
                     aria-label="Task status"
                     onchange="updateTaskStatus('${escapeHtml(task.id)}', this.value)"
@@ -2002,6 +2149,23 @@
                     <option value="Done" ${task.status === 'Done' ? 'selected' : ''}>Done</option>
                   </select>
 
+                  <button
+                    type="button"
+                    onclick="toggleTaskPinned('${escapeHtml(task.id)}')"
+                    aria-label="${isPinned ? 'Unpin' : 'Pin'} task"
+                    aria-pressed="${isPinned}"
+                    title="${isPinned ? 'Unpin task' : 'Pin task'}"
+                    class="rounded-lg p-1.5 ${isPinned ? 'text-amber-600 dark:text-amber-300 bg-amber-500/10' : 'text-slate-400 hover:text-amber-600 dark:hover:text-amber-300'} hover:bg-amber-500/10 transition"
+                  >
+                    <svg class="h-4 w-4" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16 3l5 5-4 1-4 4 1 4-2 2-4-7-5-5 2-2 4 1 4-4 1-4z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="toggleTaskArchived('${escapeHtml(task.id)}')"
+                    class="rounded-lg px-2 py-1.5 text-[10px] font-semibold text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800 transition"
+                  >${isArchived ? 'Unarchive' : 'Archive'}</button>
                   <button
                     type="button"
                     onclick="openEditTaskModal('${escapeHtml(task.id)}')"
@@ -2084,22 +2248,37 @@
     }
 
     function renderNoteLog(space) {
+// --- SEARCH PIN ARCHIVE START ---
       const listEl = document.getElementById('noteLogList');
       const { logCategoryId, logType } = state.filters;
+      const searchQuery = document.getElementById('logSearchInput').value.trim().toLowerCase();
+      const organizationFilter = document.getElementById('logOrganizationFilter').value;
 
       const filtered = space.logs.filter((entry) => {
         const matchCat = logCategoryId === 'ALL' || entry.categoryId === logCategoryId;
         const matchType = logType === 'ALL' || entry.type === logType;
-        return matchCat && matchType;
-      });
+        const isArchived = entry.archived === true;
+        const matchOrganization = organizationFilter === 'ARCHIVED'
+          ? isArchived
+          : !isArchived && (organizationFilter !== 'PINNED' || entry.pinned === true);
+        const category = space.categories.find((item) => item.id === entry.categoryId);
+        const searchableText = [entry.message, entry.type, category?.name]
+          .filter(Boolean).join(' ').toLowerCase();
+        return matchCat && matchType && matchOrganization &&
+          (!searchQuery || searchableText.includes(searchQuery));
+      }).sort((a, b) => Number(b.pinned === true) - Number(a.pinned === true));
+// --- SEARCH PIN ARCHIVE END ---
 
       document.getElementById('logCountBadge').textContent = filtered.length;
 
+// --- SEARCH PIN ARCHIVE START ---
+      const hasAnyEntries = space.logs.length > 0;
+// --- SEARCH PIN ARCHIVE END ---
       if (!filtered.length) {
         listEl.innerHTML = `
           <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center">
-            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">No log entries yet</p>
-            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Add a progress update, note, or blocker above.</p>
+            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">${hasAnyEntries ? 'No notes match the selected filters' : 'No log entries yet'}</p>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">${hasAnyEntries ? 'Try another search or view.' : 'Add a progress update, note, or blocker above.'}</p>
           </div>
         `;
         return;
@@ -2107,9 +2286,13 @@
 
       listEl.innerHTML = filtered
         .map((entry) => {
+// --- SEARCH PIN ARCHIVE START ---
+          const isPinned = entry.pinned === true;
+          const isArchived = entry.archived === true;
+// --- SEARCH PIN ARCHIVE END ---
           const cat = space.categories.find((c) => c.id === entry.categoryId);
           return `
-            <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0d131d] p-3 space-y-1.5">
+            <div class="rounded-xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/80 dark:border-slate-800'} bg-slate-50/70 dark:bg-[#0d131d] p-3 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getLogTypeStyle(entry.type)}">
@@ -2122,8 +2305,30 @@
                         </span>`
                       : ''
                   }
+                  ${isPinned ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300">Pinned</span>' : ''}
+                  ${isArchived ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Archived</span>' : ''}
                 </div>
-                <span class="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">${escapeHtml(formatRelativeTime(entry.timestamp))}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-[11px] text-slate-400 dark:text-slate-500">${escapeHtml(formatRelativeTime(entry.timestamp))}</span>
+                  <button type="button" onclick="toggleLogPinned('${escapeHtml(entry.id)}')" aria-label="${isPinned ? 'Unpin' : 'Pin'} note" aria-pressed="${isPinned}" title="${isPinned ? 'Unpin note' : 'Pin note'}"
+                    class="rounded-lg p-1.5 ${isPinned ? 'text-amber-600 dark:text-amber-300 bg-amber-500/10' : 'text-slate-400 hover:text-amber-600 dark:hover:text-amber-300'} hover:bg-amber-500/10 transition">
+                    <svg class="h-3.5 w-3.5" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16 3l5 5-4 1-4 4 1 4-2 2-4-7-5-5 2-2 4 1 4-4 1-4z" />
+                    </svg>
+                  </button>
+                  <button type="button" onclick="toggleLogArchived('${escapeHtml(entry.id)}')" aria-label="${isArchived ? 'Unarchive' : 'Archive'} note" title="${isArchived ? 'Unarchive note' : 'Archive note'}"
+                    class="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M5 7l1 14h12l1-14M9 7V4h6v3m-6 4v6m6-6v6" />
+                    </svg>
+                  </button>
+                  <button type="button" onclick="deleteLogEntry('${escapeHtml(entry.id)}')" aria-label="Permanently delete note" title="Permanently delete note"
+                    class="rounded-lg p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
               </div>
               <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(entry.message)}</p>
             </div>
@@ -2210,6 +2415,10 @@
       state.filters.categoryId = 'ALL';
       state.filters.status = 'ALL';
       state.filters.urgency = 'ALL';
+// --- SEARCH PIN ARCHIVE START ---
+      document.getElementById('taskSearchInput').value = '';
+      document.getElementById('taskOrganizationFilter').value = 'ALL';
+// --- SEARCH PIN ARCHIVE END ---
       saveState();
       const space = getActiveSpace();
       if (space) {
@@ -2244,7 +2453,11 @@
         categoryId: task.categoryId || '',
         type: 'Progress',
         message: `Updated "${task.title}" to ${newStatus}.`,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+// --- SEARCH PIN ARCHIVE START ---
+        pinned: false,
+        archived: false
+// --- SEARCH PIN ARCHIVE END ---
       });
 
       saveState();
@@ -2254,6 +2467,66 @@
       renderNoteLog(space);
       showToast(`Status: ${newStatus}`);
     }
+
+// --- SEARCH PIN ARCHIVE START ---
+    function toggleTaskPinned(taskId) {
+      const space = getActiveSpace();
+      const task = space?.tasks.find((item) => item.id === taskId);
+      if (!task) return;
+      task.pinned = task.pinned !== true;
+      saveState();
+      renderTasks(space);
+      showToast(task.pinned ? 'Task pinned' : 'Task unpinned');
+    }
+
+    function toggleTaskArchived(taskId) {
+      const space = getActiveSpace();
+      const task = space?.tasks.find((item) => item.id === taskId);
+      if (!task) return;
+      task.archived = task.archived !== true;
+      saveState();
+      renderSpaceHeader(space);
+      renderCategories(space);
+      renderTasks(space);
+      showToast(task.archived ? 'Task archived' : 'Task unarchived');
+    }
+
+    function toggleLogPinned(entryId) {
+      const space = getActiveSpace();
+      const entry = space?.logs.find((item) => item.id === entryId);
+      if (!entry) return;
+      entry.pinned = entry.pinned !== true;
+      saveState();
+      renderNoteLog(space);
+      showToast(entry.pinned ? 'Note pinned' : 'Note unpinned');
+    }
+
+    function toggleLogArchived(entryId) {
+      const space = getActiveSpace();
+      const entry = space?.logs.find((item) => item.id === entryId);
+      if (!entry) return;
+      entry.archived = entry.archived !== true;
+      saveState();
+      renderNoteLog(space);
+      showToast(entry.archived ? 'Note archived' : 'Note unarchived');
+    }
+
+    function deleteLogEntry(entryId) {
+      const space = getActiveSpace();
+      const entry = space?.logs.find((item) => item.id === entryId);
+      if (!entry) return;
+      openConfirmModal(
+        'Permanently Delete Note?',
+        'This note will be permanently removed from the workspace.',
+        () => {
+          space.logs = space.logs.filter((item) => item.id !== entryId);
+          saveState();
+          renderNoteLog(space);
+          showToast('Note deleted');
+        }
+      );
+    }
+// --- SEARCH PIN ARCHIVE END ---
 
     function deleteTask(taskId) {
       const space = getActiveSpace();
@@ -2266,89 +2539,6 @@
       showToast('Task deleted');
     }
 
-    /**
-     * JSON Backup Export / Import & Clear All Data
-     */
-    function exportWorkspaceJson() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        version: 2.1,
-        theme: currentTheme,
-        workspace: state
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const stamp = new Date().toISOString().slice(0, 10);
-      a.href = url;
-      a.download = `personal-workspace-backup-${stamp}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Exported JSON backup');
-    }
-
-    function handleImportJsonFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ''));
-          const candidate = parsed.workspace && Array.isArray(parsed.workspace.spaces)
-            ? parsed.workspace
-            : Array.isArray(parsed.spaces)
-              ? parsed
-              : null;
-
-          if (!candidate) {
-            showToast('Invalid JSON backup file.', 'error');
-            return;
-          }
-
-          const empty = getEmptyState();
-          const spaces = candidate.spaces.map((s) => ({
-            id: s.id || ('space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
-            title: String(s.title || 'Untitled Space').trim(),
-            areaType: String(s.areaType || 'Coursework'),
-            targetDate: s.targetDate || '',
-            notes: String(s.notes || '').trim(),
-            teamsUrl: sanitizeHttpUrl(s.teamsUrl || ''),
-            driveUrl: sanitizeHttpUrl(s.driveUrl || ''),
-            createdAt: s.createdAt || new Date().toISOString(),
-            categories: Array.isArray(s.categories) ? s.categories : [],
-            tasks: Array.isArray(s.tasks)
-              ? s.tasks.map((t) => ({
-                  ...t,
-                  resourceUrl: sanitizeHttpUrl(t.resourceUrl || '')
-                }))
-              : [],
-            logs: Array.isArray(s.logs) ? s.logs : []
-          }));
-
-          state = {
-            spaces,
-            activeSpaceId: spaces.some((s) => s.id === candidate.activeSpaceId)
-              ? candidate.activeSpaceId
-              : (spaces[0] ? spaces[0].id : null),
-            customLinks: normalizeCustomLinks(candidate.customLinks),
-            filters: { ...empty.filters, ...(candidate.filters || {}) }
-          };
-
-          if (parsed.theme === 'dark' || parsed.theme === 'light') {
-            applyTheme(parsed.theme);
-          }
-
-          saveState();
-          renderAll();
-          showToast(`Imported ${spaces.length} space${spaces.length === 1 ? '' : 's'}`);
-        } catch (err) {
-          console.error('JSON import failed:', err);
-          showToast('Could not parse JSON file.', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
 
     function clearAllData() {
       openConfirmModal(
@@ -2493,6 +2683,7 @@
       document.getElementById('taskTitleInput').focus();
     }
 
+
     /**
      * Event Listeners & Keyboard Shortcuts
      */
@@ -2577,21 +2768,6 @@
         });
       });
 
-      document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        closeWorkspaceMenu();
-        exportWorkspaceJson();
-      });
-      const importInput = document.getElementById('importJsonInput');
-      document.getElementById('triggerImportJsonBtn').addEventListener('click', () => {
-        closeWorkspaceMenu();
-        importInput.click();
-      });
-      document.getElementById('emptyImportJsonBtn').addEventListener('click', () => importInput.click());
-      importInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        handleImportJsonFile(file);
-        e.target.value = '';
-      });
       document.getElementById('clearAllDataBtn').addEventListener('click', () => {
         closeWorkspaceMenu();
         clearAllData();
@@ -2619,21 +2795,6 @@
             closeModal(modalId);
           }
         });
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          pendingConfirmAction = null;
-          closeWorkspaceMenu();
-          ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal', 'customLinksModal'].forEach(closeModal);
-          return;
-        }
-        const tag = (document.activeElement && document.activeElement.tagName) || '';
-        const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
-        if (!isTyping && e.altKey && e.key.toLowerCase() === 'n') {
-          e.preventDefault();
-          openAddTaskModal();
-        }
       });
 
       document.getElementById('spaceForm').addEventListener('submit', (e) => {
@@ -2774,6 +2935,10 @@
             dueDate,
             resourceUrl,
             instructions,
+// --- SEARCH PIN ARCHIVE START ---
+            pinned: false,
+            archived: false,
+// --- SEARCH PIN ARCHIVE END ---
             steps: lines.map((text, idx) => ({
               id: `tstep-${newId}-${idx}`,
               text,
@@ -2806,6 +2971,25 @@
         if (space) renderTasks(space);
       });
 
+// --- SEARCH PIN ARCHIVE START ---
+      document.getElementById('taskSearchInput').addEventListener('input', () => {
+        const space = getActiveSpace();
+        if (space) renderTasks(space);
+      });
+      document.getElementById('taskOrganizationFilter').addEventListener('change', () => {
+        const space = getActiveSpace();
+        if (space) renderTasks(space);
+      });
+      document.getElementById('logSearchInput').addEventListener('input', () => {
+        const space = getActiveSpace();
+        if (space) renderNoteLog(space);
+      });
+      document.getElementById('logOrganizationFilter').addEventListener('change', () => {
+        const space = getActiveSpace();
+        if (space) renderNoteLog(space);
+      });
+// --- SEARCH PIN ARCHIVE END ---
+
       document.getElementById('noteLogForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const space = getActiveSpace();
@@ -2822,7 +3006,11 @@
           categoryId: categoryId || '',
           type,
           message,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
+// --- SEARCH PIN ARCHIVE START ---
+          pinned: false,
+          archived: false
+// --- SEARCH PIN ARCHIVE END ---
         });
 
         input.value = '';
@@ -2846,388 +3034,40 @@
       });
     }
 
+    window.workspaceApp = {
+      storageKey: STORAGE_KEY,
+      syncWorkspaceToCloud: null,
+      getState: () => state,
+      setState: (nextState) => {
+        state = nextState;
+        window.state = state;
+      },
+      getTheme: () => currentTheme,
+      getEmptyState,
+      normalizeWorkspaceOrganizationFlags,
+      normalizeCustomLinks,
+      sanitizeHttpUrl,
+      saveState,
+      renderAll,
+      showToast,
+      openConfirmModal,
+      applyTheme,
+      closeWorkspaceMenu,
+      closeModal,
+      clearPendingConfirm: () => {
+        pendingConfirmAction = null;
+      },
+      getActiveSpace,
+      switchSpace,
+      openAddTaskModal
+    };
+
     applyTheme(currentTheme);
     bindEvents();
     renderAll();
   </script>
-  <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import {
-    getAuth,
-    onAuthStateChanged,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    GoogleAuthProvider,
-    signInWithPopup
-  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  <script type="module" src="./js/workspace-ui-features.js"></script>
+  <script type="module" src="./js/firebase.js"></script>
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDeoZCT-UjewiLh4KbLZBIFSXkWXS_XxCw",
-    authDomain: "nexus-personal-workspace-c9773.firebaseapp.com",
-    projectId: "nexus-personal-workspace-c9773",
-    storageBucket: "nexus-personal-workspace-c9773.firebasestorage.app",
-    messagingSenderId: "304290182341",
-    appId: "1:304290182341:web:bf4229ceb6afb2aa47ecac"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-
-  const authGateModal = document.getElementById("authGateModal");
-  const authForm = document.getElementById("authForm");
-  const authEmail = document.getElementById("authEmail");
-  const authPassword = document.getElementById("authPassword");
-  const authSubmitBtn = document.getElementById("authSubmitBtn");
-  const authModeSubtitle = document.getElementById("authModeSubtitle");
-  const toggleAuthModeBtn = document.getElementById("toggleAuthModeBtn");
-  const googleAuthBtn = document.getElementById("googleAuthBtn");
-  const authErrorMsg = document.getElementById("authErrorMsg");
-
-  let isSignUpMode = false;
-
-  function setError(msg) {
-    authErrorMsg.textContent = msg;
-    authErrorMsg.classList.remove("hidden");
-  }
-
-  function clearError() {
-    authErrorMsg.textContent = "";
-    authErrorMsg.classList.add("hidden");
-  }
-
-  toggleAuthModeBtn.addEventListener("click", () => {
-    isSignUpMode = !isSignUpMode;
-    clearError();
-    authSubmitBtn.textContent = isSignUpMode ? "Create Account" : "Sign In";
-    toggleAuthModeBtn.textContent = isSignUpMode
-      ? "Already have an account? Sign In"
-      : "Need an account? Sign Up";
-    authModeSubtitle.textContent = isSignUpMode
-      ? "Create a new account with email and password."
-      : "Sign in to your account or create a new one to continue.";
-  });
-
-  authForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    clearError();
-    const email = authEmail.value.trim();
-    const password = authPassword.value;
-
-    try {
-      if (isSignUpMode) {
-        await createUserWithEmailAndPassword(auth, email, password);
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-      }
-    } catch (err) {
-      setError(err.message);
-    }
-  });
-
-  googleAuthBtn.addEventListener("click", async () => {
-    clearError();
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch (err) {
-      setError(err.message);
-    }
-  });
-
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      authGateModal.classList.add("hidden");
-      authGateModal.classList.remove("flex");
-    } else {
-      authGateModal.classList.remove("hidden");
-      authGateModal.classList.add("flex");
-    }
-  });
-</script>
-<script type="module">
-  import {
-    getAuth,
-    onAuthStateChanged,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    GoogleAuthProvider,
-    signInWithPopup,
-    updateProfile,
-    updatePassword,
-    sendPasswordResetEmail,
-    signOut,
-    deleteUser
-  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import {
-    getFirestore,
-    doc,
-    getDoc,
-    setDoc,
-    deleteDoc
-  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-  import { getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-
-  const app = getApp();
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  const authGateModal = document.getElementById("authGateModal");
-  const authForm = document.getElementById("authForm");
-  const authEmail = document.getElementById("authEmail");
-  const authPassword = document.getElementById("authPassword");
-  const authSubmitBtn = document.getElementById("authSubmitBtn");
-  const authModeSubtitle = document.getElementById("authModeSubtitle");
-  const toggleAuthModeBtn = document.getElementById("toggleAuthModeBtn");
-  const googleAuthBtn = document.getElementById("googleAuthBtn");
-  const authErrorMsg = document.getElementById("authErrorMsg");
-  const signOutBtn = document.getElementById("signOutBtn");
-
-  let isSignUpMode = false;
-
-  function setError(msg) {
-    authErrorMsg.textContent = msg;
-    authErrorMsg.classList.remove("hidden");
-  }
-
-  function clearError() {
-    authErrorMsg.textContent = "";
-    authErrorMsg.classList.add("hidden");
-  }
-
-  toggleAuthModeBtn?.addEventListener("click", () => {
-    isSignUpMode = !isSignUpMode;
-    clearError();
-    if (authSubmitBtn) authSubmitBtn.textContent = isSignUpMode ? "Create Account" : "Sign In";
-    toggleAuthModeBtn.textContent = isSignUpMode
-      ? "Already have an account? Sign In"
-      : "Need an account? Sign Up";
-    if (authModeSubtitle) {
-      authModeSubtitle.textContent = isSignUpMode
-        ? "Create a new account with email and password."
-        : "Sign in to your account or create a new one to continue.";
-    }
-  });
-
-  authForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    clearError();
-    try {
-      if (isSignUpMode) {
-        await createUserWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
-      } else {
-        await signInWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
-      }
-    } catch (err) {
-      setError(err.message);
-    }
-  });
-
-  googleAuthBtn?.addEventListener("click", async () => {
-    clearError();
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch (err) {
-      setError(err.message);
-    }
-  });
-
-  window.syncWorkspaceToCloud = async function () {
-    const user = auth.currentUser;
-    if (!user || !window.state) return;
-    await setDoc(
-      doc(db, "workspaces", user.uid),
-      {
-        workspace: window.state,
-        theme: window.currentTheme || "light",
-        updatedAt: new Date().toISOString()
-      },
-      { merge: true }
-    );
-  };
-// --- ACCOUNT MANAGEMENT START ---
-  const accountBtn = document.getElementById("accountBtn");
-  const accountModal = document.getElementById("accountModal");
-  const closeAccountModalBtn = document.getElementById("closeAccountModalBtn");
-  const accountEmail = document.getElementById("accountEmail");
-  const accountProvider = document.getElementById("accountProvider");
-  const displayNameForm = document.getElementById("displayNameForm");
-  const accountDisplayName = document.getElementById("accountDisplayName");
-  const displayNameMessage = document.getElementById("displayNameMessage");
-  const passwordManagementSection = document.getElementById("passwordManagementSection");
-  const passwordForm = document.getElementById("passwordForm");
-  const accountNewPassword = document.getElementById("accountNewPassword");
-  const passwordMessage = document.getElementById("passwordMessage");
-  const sendPasswordResetBtn = document.getElementById("sendPasswordResetBtn");
-  const accountActionMessage = document.getElementById("accountActionMessage");
-  const deleteAccountBtn = document.getElementById("deleteAccountBtn");
-  const switchAccountBtn = document.getElementById("switchAccountBtn");
-
-  function setAccountMessage(element, message, isError = false) {
-    element.textContent = message;
-    element.classList.remove("hidden", "text-rose-600", "dark:text-rose-400", "text-emerald-600", "dark:text-emerald-400");
-    element.classList.add(isError ? "text-rose-600" : "text-emerald-600");
-    element.classList.add(isError ? "dark:text-rose-400" : "dark:text-emerald-400");
-  }
-
-  function getAccountErrorMessage(error, action) {
-    if (error?.code === "auth/requires-recent-login") {
-      return `For security, sign out and sign back in before ${action}.`;
-    }
-    return error?.message || `Unable to ${action}. Please try again.`;
-  }
-
-  function openAccountModal(user) {
-    if (!user || !accountModal) return;
-    const providers = user.providerData.map((provider) => provider.providerId);
-    accountEmail.textContent = user.email || "No email address";
-    accountProvider.textContent = providers.includes("google.com")
-      ? "Google"
-      : "Email & Password";
-    accountDisplayName.value = user.displayName || "";
-    passwordManagementSection.classList.toggle("hidden", !providers.includes("password"));
-    displayNameMessage.classList.add("hidden");
-    passwordMessage.classList.add("hidden");
-    accountActionMessage.classList.add("hidden");
-    accountNewPassword.value = "";
-    accountModal.classList.remove("hidden");
-    accountModal.classList.add("flex");
-  }
-
-  accountBtn?.addEventListener("click", () => openAccountModal(auth.currentUser));
-  closeAccountModalBtn?.addEventListener("click", () => {
-    accountModal.classList.add("hidden");
-    accountModal.classList.remove("flex");
-  });
-  accountModal?.addEventListener("click", (event) => {
-    if (event.target === accountModal) {
-      accountModal.classList.add("hidden");
-      accountModal.classList.remove("flex");
-    }
-  });
-
-  displayNameForm?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const user = auth.currentUser;
-    if (!user) return;
-    try {
-      await updateProfile(user, { displayName: accountDisplayName.value.trim() });
-      setAccountMessage(displayNameMessage, "Display name updated.");
-    } catch (error) {
-      setAccountMessage(displayNameMessage, getAccountErrorMessage(error, "updating your display name"), true);
-    }
-  });
-
-  passwordForm?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const user = auth.currentUser;
-    if (!user) return;
-    try {
-      await updatePassword(user, accountNewPassword.value);
-      accountNewPassword.value = "";
-      setAccountMessage(passwordMessage, "Password updated.");
-    } catch (error) {
-      setAccountMessage(passwordMessage, getAccountErrorMessage(error, "updating your password"), true);
-    }
-  });
-
-  sendPasswordResetBtn?.addEventListener("click", async () => {
-    const email = auth.currentUser?.email;
-    if (!email) {
-      setAccountMessage(passwordMessage, "A password reset email cannot be sent because this account has no email address.", true);
-      return;
-    }
-    try {
-      await sendPasswordResetEmail(auth, email);
-      setAccountMessage(passwordMessage, `Password reset email sent to ${email}.`);
-    } catch (error) {
-      setAccountMessage(passwordMessage, getAccountErrorMessage(error, "sending a password reset email"), true);
-    }
-  });
-
-  switchAccountBtn?.addEventListener("click", async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      setAccountMessage(accountActionMessage, getAccountErrorMessage(error, "switching accounts"), true);
-    }
-  });
-
-  deleteAccountBtn?.addEventListener("click", async () => {
-    const user = auth.currentUser;
-    if (!user || !window.confirm("Delete your account and its cloud workspace? This cannot be undone.")) return;
-    const workspaceRef = doc(db, "workspaces", user.uid);
-    let workspaceSnapshot;
-    let workspaceDeleted = false;
-    try {
-      workspaceSnapshot = await getDoc(workspaceRef);
-      if (workspaceSnapshot.exists()) {
-        await deleteDoc(workspaceRef);
-        workspaceDeleted = true;
-      }
-      await deleteUser(user);
-    } catch (error) {
-      if (workspaceDeleted && workspaceSnapshot?.exists()) {
-        try {
-          await setDoc(workspaceRef, workspaceSnapshot.data());
-        } catch (restoreError) {
-          setAccountMessage(
-            accountActionMessage,
-            `${getAccountErrorMessage(error, "deleting your account")} The workspace could not be restored: ${restoreError.message}`,
-            true
-          );
-          return;
-        }
-      }
-      setAccountMessage(accountActionMessage, getAccountErrorMessage(error, "deleting your account"), true);
-    }
-  });
-
-  signOutBtn?.addEventListener("click", async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error("Sign out error:", error);
-    }
-  });
-// --- ACCOUNT MANAGEMENT END ---
-
-  onAuthStateChanged(auth, async (user) => {
-// --- ACCOUNT MANAGEMENT START ---
-  if (user) {
-    accountBtn?.classList.remove("hidden");
-    signOutBtn?.classList.remove("hidden");
-  } else {
-    accountBtn?.classList.add("hidden");
-    signOutBtn?.classList.add("hidden");
-    accountModal?.classList.add("hidden");
-    accountModal?.classList.remove("flex");
-  }
-// --- ACCOUNT MANAGEMENT END ---
-   if (!user) {
-    authGateModal?.classList.remove("hidden");
-    authGateModal?.classList.add("flex");
-    return;
-  }
-  signOutBtn?.classList.remove("hidden");
-  authGateModal?.classList.add("hidden");
-  authGateModal?.classList.remove("flex");
-
-    try {
-      const snap = await getDoc(doc(db, "workspaces", user.uid));
-      if (snap.exists() && snap.data()?.workspace) {
-        const cloud = snap.data().workspace;
-        if (Array.isArray(cloud.spaces)) window.state.spaces = cloud.spaces;
-        if (cloud.activeSpaceId !== undefined) window.state.activeSpaceId = cloud.activeSpaceId;
-        if (cloud.customLinks) window.state.customLinks = normalizeCustomLinks(cloud.customLinks);
-        if (cloud.filters) window.state.filters = { ...getEmptyState().filters, ...cloud.filters };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
-        if (typeof renderAll === "function") renderAll();
-      } else {
-        await window.syncWorkspaceToCloud();
-      }
-    } catch (err) {
-      console.error("Firestore sync error:", err);
-    }
-  });
-</script>
 </body>
 </html>

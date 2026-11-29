@@ -1,0 +1,175 @@
+import {
+  updateProfile,
+  updatePassword,
+  sendPasswordResetEmail,
+  signOut,
+  deleteUser
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  deleteDoc
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+export function initializeAccountManagement({ auth, db }) {
+  const accountBtn = document.getElementById("accountBtn");
+  const accountModal = document.getElementById("accountModal");
+  const closeAccountModalBtn = document.getElementById("closeAccountModalBtn");
+  const accountEmail = document.getElementById("accountEmail");
+  const accountProvider = document.getElementById("accountProvider");
+  const displayNameForm = document.getElementById("displayNameForm");
+  const accountDisplayName = document.getElementById("accountDisplayName");
+  const displayNameMessage = document.getElementById("displayNameMessage");
+  const passwordManagementSection = document.getElementById("passwordManagementSection");
+  const passwordForm = document.getElementById("passwordForm");
+  const accountNewPassword = document.getElementById("accountNewPassword");
+  const passwordMessage = document.getElementById("passwordMessage");
+  const sendPasswordResetBtn = document.getElementById("sendPasswordResetBtn");
+  const accountActionMessage = document.getElementById("accountActionMessage");
+  const deleteAccountBtn = document.getElementById("deleteAccountBtn");
+  const switchAccountBtn = document.getElementById("switchAccountBtn");
+  const signOutBtn = document.getElementById("signOutBtn");
+
+  function setAccountMessage(element, message, isError = false) {
+    element.textContent = message;
+    element.classList.remove("hidden", "text-rose-600", "dark:text-rose-400", "text-emerald-600", "dark:text-emerald-400");
+    element.classList.add(isError ? "text-rose-600" : "text-emerald-600");
+    element.classList.add(isError ? "dark:text-rose-400" : "dark:text-emerald-400");
+  }
+
+  function getAccountErrorMessage(error, action) {
+    if (error?.code === "auth/requires-recent-login") {
+      return `For security, sign out and sign back in before ${action}.`;
+    }
+    return error?.message || `Unable to ${action}. Please try again.`;
+  }
+
+  function openAccountModal(user) {
+    if (!user || !accountModal) return;
+    const providers = user.providerData.map((provider) => provider.providerId);
+    accountEmail.textContent = user.email || "No email address";
+    accountProvider.textContent = providers.includes("google.com")
+      ? "Google"
+      : "Email & Password";
+    accountDisplayName.value = user.displayName || "";
+    passwordManagementSection.classList.toggle("hidden", !providers.includes("password"));
+    displayNameMessage.classList.add("hidden");
+    passwordMessage.classList.add("hidden");
+    accountActionMessage.classList.add("hidden");
+    accountNewPassword.value = "";
+    accountModal.classList.remove("hidden");
+    accountModal.classList.add("flex");
+  }
+
+  function updateAuthVisibility(user) {
+    if (user) {
+      accountBtn?.classList.remove("hidden");
+      signOutBtn?.classList.remove("hidden");
+    } else {
+      accountBtn?.classList.add("hidden");
+      signOutBtn?.classList.add("hidden");
+      accountModal?.classList.add("hidden");
+      accountModal?.classList.remove("flex");
+    }
+  }
+
+  accountBtn?.addEventListener("click", () => openAccountModal(auth.currentUser));
+  closeAccountModalBtn?.addEventListener("click", () => {
+    accountModal.classList.add("hidden");
+    accountModal.classList.remove("flex");
+  });
+  accountModal?.addEventListener("click", (event) => {
+    if (event.target === accountModal) {
+      accountModal.classList.add("hidden");
+      accountModal.classList.remove("flex");
+    }
+  });
+
+  displayNameForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const user = auth.currentUser;
+    if (!user) return;
+    try {
+      await updateProfile(user, { displayName: accountDisplayName.value.trim() });
+      setAccountMessage(displayNameMessage, "Display name updated.");
+    } catch (error) {
+      setAccountMessage(displayNameMessage, getAccountErrorMessage(error, "updating your display name"), true);
+    }
+  });
+
+  passwordForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const user = auth.currentUser;
+    if (!user) return;
+    try {
+      await updatePassword(user, accountNewPassword.value);
+      accountNewPassword.value = "";
+      setAccountMessage(passwordMessage, "Password updated.");
+    } catch (error) {
+      setAccountMessage(passwordMessage, getAccountErrorMessage(error, "updating your password"), true);
+    }
+  });
+
+  sendPasswordResetBtn?.addEventListener("click", async () => {
+    const email = auth.currentUser?.email;
+    if (!email) {
+      setAccountMessage(passwordMessage, "A password reset email cannot be sent because this account has no email address.", true);
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setAccountMessage(passwordMessage, `Password reset email sent to ${email}.`);
+    } catch (error) {
+      setAccountMessage(passwordMessage, getAccountErrorMessage(error, "sending a password reset email"), true);
+    }
+  });
+
+  switchAccountBtn?.addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      setAccountMessage(accountActionMessage, getAccountErrorMessage(error, "switching accounts"), true);
+    }
+  });
+
+  deleteAccountBtn?.addEventListener("click", async () => {
+    const user = auth.currentUser;
+    if (!user || !window.confirm("Delete your account and its cloud workspace? This cannot be undone.")) return;
+    const workspaceRef = doc(db, "workspaces", user.uid);
+    let workspaceSnapshot;
+    let workspaceDeleted = false;
+    try {
+      workspaceSnapshot = await getDoc(workspaceRef);
+      if (workspaceSnapshot.exists()) {
+        await deleteDoc(workspaceRef);
+        workspaceDeleted = true;
+      }
+      await deleteUser(user);
+    } catch (error) {
+      if (workspaceDeleted && workspaceSnapshot?.exists()) {
+        try {
+          await setDoc(workspaceRef, workspaceSnapshot.data());
+        } catch (restoreError) {
+          setAccountMessage(
+            accountActionMessage,
+            `${getAccountErrorMessage(error, "deleting your account")} The workspace could not be restored: ${restoreError.message}`,
+            true
+          );
+          return;
+        }
+      }
+      setAccountMessage(accountActionMessage, getAccountErrorMessage(error, "deleting your account"), true);
+    }
+  });
+
+  signOutBtn?.addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Sign out error:", error);
+    }
+  });
+
+  return { updateAuthVisibility };
+}
