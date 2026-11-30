@@ -295,6 +295,15 @@
             <span id="themeLabelText">Dark</span>
           </button>
 
+          <button
+            id="openHelpGuideBtn"
+            type="button"
+            data-open-help-guide
+            aria-label="Open VLE Import Guide and Help Center"
+            title="VLE Import Guide and Help Center"
+            class="inline-flex shrink-0 items-center rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700 dark:border-[#37314f]/90 dark:bg-[#131122] dark:text-slate-300 dark:hover:border-violet-500/40 dark:hover:bg-violet-500/10 dark:hover:text-violet-200"
+          >? Guide</button>
+
           <!-- Backup & Workspace Actions Popover Menu -->
           <div class="relative" id="workspaceMenuWrapper">
             <button
@@ -565,7 +574,7 @@
       <div class="space-y-1.5">
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">Your Nexus Workspace is Empty</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-          Start with a blank slate. Create a space or project to organize categories, tasks, step-by-step checklists, due dates, progress notes, and Microsoft 365 links.
+          Add subjects one at a time or paste your current-semester courses from UniKL VLE. Nexus keeps deadlines, grades, notes, and revision progress together.
         </p>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -574,14 +583,16 @@
           type="button"
           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition shadow-xs"
         >
-          <span>+ Create First Space</span>
+          <span>+ Add / Quick Paste Subjects</span>
         </button>
         <button
-          id="emptyImportJsonBtn"
+          id="emptyOpenHelpGuideBtn"
           type="button"
+          data-open-help-guide
+          data-help-section="import"
           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-[#131122] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#37314f] hover:bg-slate-50 dark:hover:bg-[#25213c] transition"
         >
-          <span>Import JSON Backup</span>
+          <span>How to Import from UniKL VLE</span>
         </button>
       </div>
     </section>
@@ -1083,11 +1094,14 @@
     <div class="bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200 dark:border-[#2a2642] max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="spaceModalTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">New Personal Space</h3>
-        <button type="button" data-close-modal="spaceModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <div class="flex shrink-0 items-center gap-1">
+          <button type="button" data-open-help-guide data-help-section="import" data-vle-option="manual" class="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-500/10">? Guide</button>
+          <button type="button" data-close-modal="spaceModal" aria-label="Close subject dialog" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <form id="spaceForm" class="space-y-3.5">
@@ -1239,7 +1253,10 @@
         <section id="quickPastePanel" class="hidden space-y-3.5" aria-labelledby="quickPasteHeading">
           <div>
             <h4 id="quickPasteHeading" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Add subjects from a list</h4>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Paste one subject per line. Numbered or bulleted lines are supported.</p>
+            <div class="mt-1 flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs text-slate-500 dark:text-slate-400">Paste one subject per line. Numbered or bulleted lines are supported.</p>
+              <button type="button" data-open-help-guide data-help-section="import" data-vle-option="manual" class="text-[11px] font-semibold text-violet-700 hover:underline dark:text-violet-300">How to import from VLE</button>
+            </div>
             <label for="quickPasteSubjectsInput" class="sr-only">Subject list</label>
             <textarea id="quickPasteSubjectsInput" rows="5"
               placeholder="Biology&#10;- Chemistry&#10;1. World History"
@@ -1619,6 +1636,116 @@
     </div>
   </div>
 
+  <!-- MODAL: VLE Import Guide and Help Center -->
+  <div id="helpGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-5">
+    <section role="dialog" aria-modal="true" aria-labelledby="helpGuideTitle" class="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-float dark:border-[#2a2642] dark:bg-[#18152b]">
+      <header class="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-[#2a2642] sm:px-6">
+        <div>
+          <h2 id="helpGuideTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">Nexus Workspace Help Center</h2>
+          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Import courses and get more from your workspace.</p>
+        </div>
+        <button type="button" data-close-modal="helpGuideModal" aria-label="Close Help Center" class="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#25213c] dark:hover:text-slate-100">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav id="helpGuideNav" role="tablist" aria-label="Help topics" class="flex gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 p-2 dark:border-[#2a2642] dark:bg-[#131122] lg:flex-col lg:overflow-visible lg:border-b-0 lg:border-r">
+          <button type="button" role="tab" id="helpImportTab" aria-selected="true" aria-controls="helpImportPanel" data-help-nav="import" class="shrink-0 rounded-lg px-3 py-2 text-left text-xs font-semibold transition">Import Current Semester (VLE)</button>
+          <button type="button" role="tab" id="helpGradesTab" aria-selected="false" aria-controls="helpGradesPanel" data-help-nav="grades" class="shrink-0 rounded-lg px-3 py-2 text-left text-xs font-semibold transition">Grades &amp; Assessments</button>
+          <button type="button" role="tab" id="helpDeadlinesTab" aria-selected="false" aria-controls="helpDeadlinesPanel" data-help-nav="deadlines" class="shrink-0 rounded-lg px-3 py-2 text-left text-xs font-semibold transition">Deadlines &amp; Group Work</button>
+          <button type="button" role="tab" id="helpStudyTab" aria-selected="false" aria-controls="helpStudyPanel" data-help-nav="study" class="shrink-0 rounded-lg px-3 py-2 text-left text-xs font-semibold transition">Study &amp; Revision Tracker</button>
+        </nav>
+
+        <div class="min-w-0 p-4 sm:p-6">
+          <section id="helpImportPanel" role="tabpanel" aria-labelledby="helpImportTab" data-help-panel="import" class="space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Import your current semester</h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">Choose the bookmarklet for a quick handoff from VLE, or copy course names manually. Both options open the Quick Paste review so you can select courses and set a semester tag.</p>
+            </div>
+            <div id="vleImportTabs" role="tablist" aria-label="VLE import method" class="grid grid-cols-1 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-[#2a2642] dark:bg-[#131122] sm:grid-cols-2">
+              <button type="button" role="tab" id="vleBookmarkletTab" aria-selected="true" aria-controls="vleBookmarkletPanel" data-vle-tab="bookmarklet" class="rounded-lg px-3 py-2 text-left text-xs font-semibold transition">Option A: One-Click Bookmarklet (Recommended)</button>
+              <button type="button" role="tab" id="vleManualTab" aria-selected="false" aria-controls="vleManualPanel" data-vle-tab="manual" class="rounded-lg px-3 py-2 text-left text-xs font-semibold transition">Option B: Manual Copy &amp; Paste</button>
+            </div>
+
+            <section id="vleBookmarkletPanel" role="tabpanel" aria-labelledby="vleBookmarkletTab" data-vle-panel="bookmarklet" class="space-y-4">
+              <div class="rounded-xl border border-violet-500/20 bg-violet-500/5 p-3 dark:bg-violet-500/10">
+                <p class="text-xs font-semibold text-violet-800 dark:text-violet-200">Copy this code, then save it as a browser bookmark.</p>
+                <label for="vleBookmarkletCode" class="sr-only">Send to Nexus bookmarklet code</label>
+                <textarea id="vleBookmarkletCode" readonly spellcheck="false" rows="3" wrap="soft" class="mt-2 block w-full resize-y rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-[10px] leading-relaxed text-slate-700 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-200"></textarea>
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                  <button id="copyVleBookmarkletBtn" type="button" class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-700 dark:bg-violet-500 dark:text-slate-950">Copy Bookmarklet Code</button>
+                  <p id="bookmarkletCopyStatus" role="status" aria-live="polite" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+                </div>
+              </div>
+              <ol class="list-decimal space-y-2 pl-5 text-xs leading-relaxed text-slate-700 marker:font-bold marker:text-violet-600 dark:text-slate-300 dark:marker:text-violet-300">
+                <li>In Chrome, show the bookmarks bar with <kbd class="rounded border border-slate-300 bg-slate-100 px-1 py-0.5 font-mono text-[10px] dark:border-[#4a4562] dark:bg-[#201d36]">Ctrl + Shift + B</kbd> (on Mac, use <kbd class="rounded border border-slate-300 bg-slate-100 px-1 py-0.5 font-mono text-[10px] dark:border-[#4a4562] dark:bg-[#201d36]">⌘ + Shift + B</kbd>).</li>
+                <li>Add a bookmark named <strong>Send to Nexus</strong>.</li>
+                <li>Edit the bookmark, paste the copied code into its <strong>URL</strong> field, and save it.</li>
+                <li>Open <a href="https://vle.unikl.edu.my/" target="_blank" rel="noopener noreferrer" class="font-semibold text-violet-700 underline decoration-violet-400/50 underline-offset-2 dark:text-violet-300">UniKL VLE</a>, then go to Dashboard or My courses and open Course Overview.</li>
+                <li>Set the course filter to <strong>In progress</strong> so past-semester courses are left out.</li>
+                <li>Click <strong>Send to Nexus</strong>. In Quick Paste, review the selected courses, choose the semester, then click <strong>Import Subjects</strong>.</li>
+              </ol>
+              <p class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:border-[#2a2642] dark:bg-[#131122] dark:text-slate-400">The bookmarklet reads visible course links from the VLE page you opened and sends their names to Nexus. Review the list before importing.</p>
+            </section>
+
+            <section id="vleManualPanel" role="tabpanel" aria-labelledby="vleManualTab" data-vle-panel="manual" class="hidden space-y-4">
+              <ol class="list-decimal space-y-3 pl-5 text-xs leading-relaxed text-slate-700 marker:font-bold marker:text-violet-600 dark:text-slate-300 dark:marker:text-violet-300">
+                <li>In UniKL VLE, open Dashboard or My courses, then find <strong>Course Overview</strong>.</li>
+                <li>Filter the course list to <strong>In progress</strong> to focus on current-semester courses.</li>
+                <li>Highlight and copy the course names. If the copied text includes extra details, keep one course title per line.</li>
+                <li>In Nexus, choose <strong>+ Subject</strong>, switch to <strong>Quick Paste</strong>, and paste the list.</li>
+                <li>Review the duplicate labels and selection checkboxes, choose a shared semester tag, and click <strong>Import Subjects</strong>.</li>
+              </ol>
+              <button type="button" data-open-quick-paste class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-700 dark:bg-violet-500 dark:text-slate-950">Open Quick Paste</button>
+            </section>
+          </section>
+
+          <section id="helpGradesPanel" role="tabpanel" aria-labelledby="helpGradesTab" data-help-panel="grades" class="hidden space-y-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Grades &amp; Assessments</h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">Keep weighted course results and upcoming assessment work together.</p>
+            </div>
+            <ol class="list-decimal space-y-2 pl-5 text-xs leading-relaxed text-slate-700 marker:font-bold marker:text-violet-600 dark:text-slate-300">
+              <li>Open a subject from the sidebar or subject cards, then choose the <strong>Assessment &amp; Grade</strong> tab.</li>
+              <li>Add each quiz, lab, assignment, midterm, final, or project with its category, course-weight percentage, and optional due date.</li>
+              <li>Enter the score and maximum score when graded. Leave the score blank while it is still ungraded.</li>
+              <li>Set a target grade. Nexus shows your current standing, graded and remaining weight, and the average needed on remaining work. Editing assessment values previews the calculation before you save.</li>
+            </ol>
+          </section>
+
+          <section id="helpDeadlinesPanel" role="tabpanel" aria-labelledby="helpDeadlinesTab" data-help-panel="deadlines" class="hidden space-y-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Deadlines &amp; Group Work</h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">Use the left sidebar’s <strong>Assignments &amp; Deadlines</strong> view for one combined schedule across active subjects.</p>
+            </div>
+            <ul class="list-disc space-y-2 pl-5 text-xs leading-relaxed text-slate-700 marker:text-violet-600 dark:text-slate-300">
+              <li>Incomplete tasks and dated assessments appear together in due-date order.</li>
+              <li>Overdue, due-today, and due-soon badges make urgency easy to scan; check an item to complete it or choose Edit to update it.</li>
+              <li>Use the <strong>Group Work</strong> filter to narrow the list to team assignments and see saved group-member names.</li>
+              <li>Expand <strong>Quick add task</strong> to create a dated task and attach it to any active subject.</li>
+            </ul>
+          </section>
+
+          <section id="helpStudyPanel" role="tabpanel" aria-labelledby="helpStudyTab" data-help-panel="study" class="hidden space-y-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Study &amp; Revision Tracker</h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">Use a subject’s <strong>Study &amp; Revision</strong> tab to keep course materials close to your tasks.</p>
+            </div>
+            <ul class="list-disc space-y-2 pl-5 text-xs leading-relaxed text-slate-700 marker:text-violet-600 dark:text-slate-300">
+              <li>Add syllabus topics under <strong>Categories &amp; Modules</strong>, then click each status button to cycle through Not Started, In Progress, and Revised.</li>
+              <li>Watch the revision progress bar update as topics reach Revised.</li>
+              <li>Use Quick notes as a persistent subject scratchpad; it autosaves.</li>
+              <li>Save reference links with a label and valid HTTP or HTTPS URL for quick access later.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <script>
     /**
      * Personal Workspace Web App (v2.1 UI + Dark/Light Mode + Microsoft 365 Links)
@@ -1631,6 +1758,10 @@
     const THEME_KEY = 'personal_workspace_theme_v1';
     const SPACE_VIEW_KEY = 'personal_workspace_space_view_v1';
     const LEGACY_KEYS = ['personal_workspace_v1'];
+// --- VLE HELP CENTER START ---
+    const VLE_BOOKMARKLET_CODE = String.raw`javascript:(()=>{const clean=(value)=>String(value||"").replace(/\s+/g," ").trim();const main=document.querySelector('[role="main"]')||document.querySelector("#region-main")||document.querySelector("main")||document.body;const links=[...main.querySelectorAll('a[href*="course/view.php"][href*="id="]')].filter(link=>link.getClientRects().length);const courses=[...new Set(links.map(link=>clean(link.innerText||link.textContent)).filter(title=>title&&title.length<=180&&!/^(dashboard|my courses|course overview)$/i.test(title)))];if(!courses.length){alert("No visible course links found. Open UniKL VLE Course Overview and filter to In progress, then try again.");return;}const target="https://slimahawk986.github.io/personal-workspace/?import="+encodeURIComponent(courses.join("\n"));window.open(target,"_blank","noopener");})()`;
+    let bookmarkletCopyResetTimer = null;
+// --- VLE HELP CENTER END ---
     let pendingConfirmAction = null;
     const modalCloseTimers = new WeakMap();
 
@@ -3941,6 +4072,7 @@
         document.getElementById('openNewSpaceBtn'),
         document.getElementById('openAddTaskBtn'),
         document.getElementById('themeToggleBtn'),
+        document.getElementById('openHelpGuideBtn'),
         document.getElementById('cloudSyncBtn'),
         document.getElementById('accountBtn'),
         document.getElementById('signOutBtn'),
@@ -3966,8 +4098,10 @@
 
       const cloudSyncButton = document.getElementById('cloudSyncBtn');
       const newSubjectButton = document.getElementById('openNewSpaceBtn');
+      const helpGuideButton = document.getElementById('openHelpGuideBtn');
       actions.insertBefore(cloudSyncButton, menuWrapper);
       actions.insertBefore(newSubjectButton, menuWrapper);
+      actions.insertBefore(helpGuideButton, menuWrapper);
 
       const accountButton = document.getElementById('accountBtn');
       const signOutButton = document.getElementById('signOutBtn');
@@ -4077,6 +4211,88 @@
     }
 // --- MODAL TRANSITIONS END ---
 
+// --- VLE HELP CENTER START ---
+    function setHelpGuideSection(section) {
+      const activeSection = ['import', 'grades', 'deadlines', 'study'].includes(section) ? section : 'import';
+      document.querySelectorAll('[data-help-nav]').forEach((button) => {
+        const selected = button.dataset.helpNav === activeSection;
+        button.setAttribute('aria-selected', String(selected));
+        button.className = `shrink-0 rounded-lg px-3 py-2 text-left text-xs font-semibold transition ${
+          selected
+            ? 'bg-violet-500/10 text-violet-800 dark:text-violet-200'
+            : 'text-slate-600 hover:bg-white hover:text-violet-700 dark:text-slate-300 dark:hover:bg-[#201d36] dark:hover:text-violet-200'
+        }`;
+      });
+      document.querySelectorAll('[data-help-panel]').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.dataset.helpPanel !== activeSection);
+      });
+    }
+
+    function setVleImportOption(option) {
+      const activeOption = option === 'manual' ? 'manual' : 'bookmarklet';
+      document.querySelectorAll('[data-vle-tab]').forEach((button) => {
+        const selected = button.dataset.vleTab === activeOption;
+        button.setAttribute('aria-selected', String(selected));
+        button.className = `rounded-lg px-3 py-2 text-left text-xs font-semibold transition ${
+          selected
+            ? 'bg-white text-violet-700 shadow-sm dark:bg-[#201d36] dark:text-violet-200'
+            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+        }`;
+      });
+      document.querySelectorAll('[data-vle-panel]').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.dataset.vlePanel !== activeOption);
+      });
+    }
+
+    function openHelpGuide(section = 'import', importOption = 'bookmarklet') {
+      if (!openModal('helpGuideModal')) {
+        showToast('Help Center is unavailable. Please try again.', 'error');
+        return;
+      }
+      document.getElementById('vleBookmarkletCode').value = VLE_BOOKMARKLET_CODE;
+      setHelpGuideSection(section);
+      setVleImportOption(importOption);
+      document.querySelector(`[data-help-nav="${['import', 'grades', 'deadlines', 'study'].includes(section) ? section : 'import'}"]`)?.focus();
+    }
+
+    async function copyVleBookmarkletCode() {
+      const codeInput = document.getElementById('vleBookmarkletCode');
+      const copyButton = document.getElementById('copyVleBookmarkletBtn');
+      const status = document.getElementById('bookmarkletCopyStatus');
+      let copied = false;
+      let clipboardError = null;
+      try {
+        if (window.isSecureContext && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(codeInput.value);
+          copied = true;
+        }
+      } catch (error) {
+        clipboardError = error;
+      }
+      if (!copied) {
+        codeInput.focus();
+        codeInput.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch (error) {
+          clipboardError = error;
+        }
+      }
+      if (!copied) {
+        status.textContent = 'Copy was blocked. Select the code above and copy it manually.';
+        if (clipboardError) console.warn('Could not copy the VLE bookmarklet:', clipboardError);
+        showToast('Copy failed. Select and copy the bookmarklet code manually.', 'error');
+        return;
+      }
+      window.clearTimeout(bookmarkletCopyResetTimer);
+      copyButton.textContent = 'Copied!';
+      status.textContent = 'Paste the copied code into the bookmark URL field.';
+      bookmarkletCopyResetTimer = window.setTimeout(() => {
+        copyButton.textContent = 'Copy Bookmarklet Code';
+      }, 1800);
+    }
+// --- VLE HELP CENTER END ---
+
 // --- QUICK PASTE SUBJECTS START ---
     let spaceCreateMode = 'single';
     const quickPasteSelections = new Map();
@@ -4177,7 +4393,7 @@
         .filter((entry) => quickPasteSelections.get(entry.key) === true).length;
       document.getElementById('quickPasteSelectedCount').textContent = String(selectedCount);
       const submitButton = document.getElementById('spaceSubmitButton');
-      submitButton.textContent = `Create ${selectedCount} Subject${selectedCount === 1 ? '' : 's'}`;
+      submitButton.textContent = `Import ${selectedCount} Subject${selectedCount === 1 ? '' : 's'}`;
       submitButton.disabled = selectedCount === 0;
     }
 
@@ -4488,7 +4704,32 @@
       });
 
       document.getElementById('openNewSpaceBtn').addEventListener('click', openNewSpaceModal);
-      document.getElementById('emptyCreateSpaceBtn').addEventListener('click', openNewSpaceModal);
+      document.getElementById('emptyCreateSpaceBtn').addEventListener('click', () => {
+        openNewSpaceModal();
+        setSpaceCreateMode('quickPaste');
+        document.getElementById('quickPasteSubjectsInput').focus();
+      });
+      document.querySelectorAll('[data-open-help-guide]').forEach((button) => {
+        button.addEventListener('click', () => {
+          openHelpGuide(button.dataset.helpSection || 'import', button.dataset.vleOption || 'bookmarklet');
+        });
+      });
+      document.getElementById('copyVleBookmarkletBtn').addEventListener('click', copyVleBookmarkletCode);
+      document.getElementById('helpGuideNav').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-help-nav]');
+        if (button) setHelpGuideSection(button.dataset.helpNav);
+      });
+      document.getElementById('vleImportTabs').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-vle-tab]');
+        if (button) setVleImportOption(button.dataset.vleTab);
+      });
+      document.getElementById('helpGuideModal').addEventListener('click', (event) => {
+        if (!event.target.closest('[data-open-quick-paste]')) return;
+        closeModal('helpGuideModal');
+        openNewSpaceModal();
+        setSpaceCreateMode('quickPaste');
+        document.getElementById('quickPasteSubjectsInput').focus();
+      });
       document.getElementById('editCurrentSpaceBtn').addEventListener('click', () => openEditCurrentSpaceModal());
       document.getElementById('deleteCurrentSpaceBtn').addEventListener('click', () => deleteCurrentSpace());
       document.getElementById('subjectLifecycleToggleBtn').addEventListener('click', () => {
@@ -4566,7 +4807,7 @@
         btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
       });
 
-      ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal', 'customLinksModal'].forEach((modalId) => {
+      ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal', 'customLinksModal', 'helpGuideModal'].forEach((modalId) => {
         document.getElementById(modalId).addEventListener('click', (e) => {
           if (e.target.id === modalId) {
             if (modalId === 'confirmModal') pendingConfirmAction = null;

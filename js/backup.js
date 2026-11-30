@@ -290,7 +290,7 @@ export function initializeBackupUi(app) {
     app.closeWorkspaceMenu();
     importInput.click();
   });
-  document.getElementById("emptyImportJsonBtn").addEventListener("click", () => importInput.click());
+  document.getElementById("emptyImportJsonBtn")?.addEventListener("click", () => importInput.click());
   importInput.addEventListener("change", (event) => {
     const file = event.target.files && event.target.files[0];
     handleImportJsonFile(file);
