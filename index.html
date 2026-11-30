@@ -589,7 +589,7 @@
     <!-- Active Space Workspace -->
     <div id="activeWorkspace" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_18rem]">
       <aside id="subjectSidebar" aria-label="Subject navigation" class="surface-card min-w-0 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] lg:sticky lg:top-20">
-        <button id="focusViewBtn" type="button" aria-pressed="false" class="mb-4 flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500/40 dark:text-slate-200 dark:hover:bg-violet-500/10 dark:hover:text-violet-200">
+        <button id="focusViewBtn" type="button" aria-pressed="false" class="mb-2 flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500/40 dark:text-slate-200 dark:hover:bg-violet-500/10 dark:hover:text-violet-200">
           <span class="flex items-center gap-2">
             <svg class="h-4 w-4 text-violet-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364-6.364-2.122 2.122M7.758 16.242l-2.122 2.122m12.728 0-2.122-2.122M7.758 7.758 5.636 5.636" />
@@ -597,6 +597,10 @@
             Focus View
           </span>
           <span id="focusViewCount" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#201d36] dark:text-slate-300">0</span>
+        </button>
+        <button id="commandCenterBtn" type="button" aria-pressed="false" class="mb-4 flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500/40 dark:text-slate-200 dark:hover:bg-violet-500/10 dark:hover:text-violet-200">
+          <span>Assignments &amp; Deadlines</span>
+          <span id="commandCenterCount" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#201d36] dark:text-slate-300">0</span>
         </button>
         <div class="mb-2 flex items-center justify-between gap-2 px-2">
           <h2 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Subjects</h2>
@@ -612,17 +616,126 @@
       <div id="workspaceMainPane" class="min-w-0 space-y-5">
         <div id="subjectWorkspaceContent" class="space-y-5"></div>
         <section id="focusViewPanel" class="hidden space-y-5">
-          <header class="surface-card rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
+          <header id="focusViewHeader" class="surface-card rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
             <p class="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">Focus View</p>
             <h1 class="mt-1 text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">All Subjects</h1>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Active tasks sorted into deadline groups. Completed and archived tasks are excluded.</p>
           </header>
-          <div id="focusViewGroups" class="space-y-4"></div>
+          <div id="focusViewContent">
+            <div id="focusViewGroups" class="space-y-4"></div>
+          </div>
+          <section id="assignmentCommandCenter" class="hidden space-y-4">
+            <header class="surface-card flex flex-col gap-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">Command Center</p>
+                <h1 class="mt-1 text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Assignments &amp; Deadlines</h1>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Tasks and dated assessments across active subjects.</p>
+              </div>
+              <div class="w-full sm:w-48">
+                <label for="commandCenterFilter" class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Show</label>
+                <select id="commandCenterFilter" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-200">
+                  <option value="ALL">All deadlines</option>
+                  <option value="GROUP">Group Work</option>
+                </select>
+              </div>
+            </header>
+            <div id="assignmentCommandCenterList" class="space-y-2"></div>
+          </section>
         </section>
       </div>
 
       <aside id="workspaceContextPane" class="min-w-0 space-y-3 lg:col-span-2 xl:col-span-1">
         <div id="subjectContextContent" class="min-w-0 space-y-3"></div>
+        <section id="assessmentPanel" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Assessments &amp; Grade</h2>
+              <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Weighted scores across this subject.</p>
+            </div>
+            <span id="assessmentCountBadge" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#201d36] dark:text-slate-300">0</span>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-[#2a2642] dark:bg-[#131122]">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500 dark:text-slate-400">Running weighted grade</span>
+              <strong id="runningWeightedGrade" class="text-slate-900 dark:text-slate-100">—</strong>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-2">
+              <label for="targetGradeInput" class="text-xs text-slate-500 dark:text-slate-400">Target grade</label>
+              <div class="flex items-center gap-1">
+                <input id="targetGradeInput" type="number" min="0" max="100" step="0.1" class="w-16 rounded-md border border-slate-200 bg-white px-2 py-1 text-right text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#18152b] dark:text-slate-100" />
+                <span class="text-xs text-slate-500">%</span>
+              </div>
+            </div>
+            <p id="scoreNeededForTarget" class="mt-2 text-[11px] font-medium text-violet-700 dark:text-violet-300"></p>
+          </div>
+          <div id="assessmentsList" class="max-h-64 space-y-2 overflow-y-auto"></div>
+          <details id="assessmentFormDetails" class="rounded-lg border border-slate-200 dark:border-[#2a2642]">
+            <summary class="cursor-pointer px-3 py-2 text-xs font-semibold text-violet-700 dark:text-violet-300">+ Add Assessment</summary>
+            <form id="assessmentForm" class="space-y-2.5 border-t border-slate-200 p-3 dark:border-[#2a2642]">
+              <input id="assessmentIdInput" type="hidden" />
+              <div>
+                <label for="assessmentTitleInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Assessment title</label>
+                <input id="assessmentTitleInput" type="text" required placeholder="e.g., Midterm exam"
+                  class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="assessmentWeightInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Weight (%)</label>
+                  <input id="assessmentWeightInput" type="number" required min="0" max="100" step="0.1" placeholder="20"
+                    class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+                </div>
+                <div>
+                  <label for="assessmentDueDateInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Due date</label>
+                  <input id="assessmentDueDateInput" type="date"
+                    class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+                </div>
+                <div>
+                  <label for="assessmentScoreInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Score (optional)</label>
+                  <input id="assessmentScoreInput" type="number" min="0" step="0.1" placeholder="—"
+                    class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+                </div>
+                <div>
+                  <label for="assessmentMaxScoreInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Out of</label>
+                  <input id="assessmentMaxScoreInput" type="number" required min="0.1" step="0.1" value="100"
+                    class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <input id="assessmentGroupWorkInput" type="checkbox" class="h-3.5 w-3.5 accent-violet-500" />
+                Group work
+              </label>
+              <input id="assessmentGroupMembersInput" type="text" placeholder="Group members (comma separated)"
+                class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+              <div class="flex items-center justify-end gap-2">
+                <button id="cancelAssessmentEditBtn" type="button" class="hidden rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#25213c]">Cancel</button>
+                <button id="assessmentSubmitBtn" type="submit" class="rounded-md bg-violet-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-violet-700 dark:bg-violet-500 dark:text-slate-950">Add Assessment</button>
+              </div>
+            </form>
+          </details>
+        </section>
+        <section id="studyResourcesPanel" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Study Notes &amp; References</h2>
+            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Scratchpad and saved links for this subject.</p>
+          </div>
+          <div>
+            <label for="studyScratchpadInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Quick notes</label>
+            <textarea id="studyScratchpadInput" rows="4" placeholder="Jot down ideas, revision prompts, or reminders..."
+              class="w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100"></textarea>
+            <p id="studyScratchpadStatus" class="mt-1 text-right text-[10px] text-slate-400 dark:text-slate-500">Autosaves</p>
+          </div>
+          <form id="referenceForm" class="space-y-2 border-t border-slate-100 pt-3 dark:border-[#2a2642]">
+            <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Saved reference links</p>
+            <input id="referenceLabelInput" type="text" required placeholder="Link name"
+              class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+            <div class="flex min-w-0 gap-2">
+              <input id="referenceUrlInput" type="url" required placeholder="https://..."
+                class="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+              <button type="submit" aria-label="Save reference link" class="shrink-0 rounded-lg bg-violet-500/10 px-2.5 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-500/20 dark:text-violet-300">Add</button>
+            </div>
+          </form>
+          <div id="referencesList" class="space-y-1.5"></div>
+        </section>
         <section id="focusSummaryPanel" class="hidden surface-card rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
           <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Deadline summary</h2>
           <div class="mt-3 space-y-2 text-xs">
@@ -666,7 +779,10 @@
             <span id="spaceAreaBadge" class="sr-only"></span>
             <div class="flex min-w-0 items-center gap-2">
               <span id="activeSubjectAccent" class="h-2.5 w-2.5 shrink-0 rounded-full bg-violet-500" aria-hidden="true"></span>
-              <h1 id="spaceTitleDisplay" class="min-w-0 whitespace-normal break-words text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"></h1>
+              <div class="min-w-0">
+                <h1 id="spaceTitleDisplay" class="min-w-0 whitespace-normal break-words text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"></h1>
+                <p id="subjectMetadataDisplay" class="mt-0.5 whitespace-normal break-words text-[11px] text-slate-500 dark:text-slate-400"></p>
+              </div>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -712,6 +828,15 @@
             <div class="flex min-w-0 items-center justify-between gap-2">
               <p class="text-xs text-slate-500 dark:text-slate-400">Modules, topics, notes and checklists.</p>
               <button id="inlineAddCategoryBtn" type="button" class="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-950/30">+ Add</button>
+            </div>
+            <div class="space-y-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 dark:border-[#2a2642] dark:bg-[#131122]">
+              <div class="flex items-center justify-between gap-2 text-[10px]">
+                <span class="font-semibold text-slate-600 dark:text-slate-300">Revision progress</span>
+                <span id="revisionProgressText" class="text-slate-500 dark:text-slate-400">0 / 0 revised</span>
+              </div>
+              <div class="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-[#2a2642]">
+                <div id="revisionProgressBar" class="h-full rounded-full bg-violet-500 transition-all" style="width:0%"></div>
+              </div>
             </div>
             <button id="allCategoriesFilterBtn" type="button" onclick="filterByCategory('ALL')" class="w-full flex items-center justify-between rounded-lg border px-3 py-2 text-xs font-medium transition">
               <span>All Tasks in Subject</span>
@@ -943,7 +1068,7 @@
 
         <div id="spaceSingleSubjectFields" class="space-y-3.5">
         <div>
-          <label for="spaceTitleInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Title *</label>
+          <label for="spaceTitleInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Subject / Course Title *</label>
           <input
             id="spaceTitleInput"
             type="text"
@@ -951,6 +1076,7 @@
             placeholder="e.g., Semester 4 Coursework or Group Capstone"
             class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           />
+          <p id="courseMetadataPreview" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Course code will be detected when the title starts with a code (for example, BIO 101).</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -976,6 +1102,28 @@
             />
           </div>
         </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="spaceSemesterInput" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Semester / Term</label>
+            <input id="spaceSemesterInput" type="text" list="semesterSuggestions" placeholder="e.g., Semester 1 or Fall 2026"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20" />
+          </div>
+          <div>
+            <label for="spaceLifecycleStatusInput" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Subject Status</label>
+            <select id="spaceLifecycleStatusInput"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20">
+              <option value="Active">Active</option>
+              <option value="Archived">Archived</option>
+            </select>
+          </div>
+        </div>
+        <datalist id="semesterSuggestions">
+          <option value="Semester 1"></option>
+          <option value="Semester 2"></option>
+          <option value="Semester 3"></option>
+          <option value="Summer"></option>
+        </datalist>
 
         <fieldset class="space-y-1.5">
           <legend class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Subject accent</legend>
@@ -1075,10 +1223,25 @@
                 <option value="indigo">Indigo</option>
               </select>
             </div>
+            <div>
+              <label for="quickPasteSemesterInput" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Shared Semester</label>
+              <select id="quickPasteSemesterInput"
+                class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20">
+                <option value="">No semester</option>
+                <option value="Semester 1">Semester 1</option>
+                <option value="Semester 2">Semester 2</option>
+                <option value="Semester 3">Semester 3</option>
+                <option value="Summer">Summer</option>
+                <option value="CUSTOM">Other / custom</option>
+              </select>
+              <input id="quickPasteCustomSemesterInput" type="text" placeholder="Enter semester or term"
+                class="hidden mt-2 w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20" />
+            </div>
           </div>
           <div id="quickPastePreview" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 dark:border-[#2a2642] dark:bg-[#131122]/70" aria-live="polite">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <p class="font-semibold text-slate-800 dark:text-slate-200"><span id="quickPasteValidCount">0</span> subjects ready</p>
+              <p class="text-violet-700 dark:text-violet-300"><span id="quickPasteSelectedCount">0</span> selected</p>
               <p class="text-amber-700 dark:text-amber-300"><span id="quickPasteDuplicateCount">0</span> duplicates skipped</p>
             </div>
             <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1258,6 +1421,15 @@
               class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
+        </div>
+
+        <div class="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-[#2a2642] dark:bg-[#131122]">
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <input id="taskGroupWorkInput" type="checkbox" class="h-4 w-4 accent-violet-500" />
+            Group Work
+          </label>
+          <input id="taskGroupMembersInput" type="text" placeholder="Group members (comma separated)"
+            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#18152b] dark:text-slate-100" />
         </div>
 
         <div>
@@ -1576,6 +1748,58 @@
     }
 // --- WORKSPACE RECORD SAFETY END ---
 
+    function parseCourseMetadata(value) {
+      const title = String(value || '').trim().replace(/\s+/g, ' ');
+      const match = title.match(/^([A-Za-z]{2,}(?:[\s-]*\d{2,}[A-Za-z]?)?)[\s:–-]+(.+)$/);
+      return match
+        ? { courseCode: match[1].replace(/\s+/g, ' ').trim(), courseTitle: match[2].trim() }
+        : { courseCode: '', courseTitle: title };
+    }
+
+    function renderCourseMetadataPreview(value = document.getElementById('spaceTitleInput').value) {
+      const { courseCode, courseTitle } = parseCourseMetadata(value);
+      const preview = document.getElementById('courseMetadataPreview');
+      preview.textContent = courseCode
+        ? `Detected course code: ${courseCode} · Course title: ${courseTitle}`
+        : courseTitle
+          ? `No course code detected · Course title: ${courseTitle}`
+          : 'Course code will be detected when the title starts with a code (for example, BIO 101).';
+    }
+
+    function normalizeGroupMembers(value) {
+      const members = Array.isArray(value) ? value : String(value || '').split(/[,\n;]/);
+      return [...new Set(members.map((member) => String(member || '').trim()).filter(Boolean))].slice(0, 30);
+    }
+
+    function normalizeRevisionStatus(value) {
+      return ['Not Started', 'In Progress', 'Revised'].includes(value) ? value : 'Not Started';
+    }
+
+    function normalizeAssessments(items) {
+      return normalizeWorkspaceRecords(items).map((assessment, index) => {
+        const maxScoreValue = Number(assessment.maxScore);
+        const maxScore = Number.isFinite(maxScoreValue) && maxScoreValue > 0 ? maxScoreValue : 100;
+        const scoreValue = assessment.score === '' || assessment.score === null || assessment.score === undefined
+          ? null
+          : Number(assessment.score);
+        const weightValue = Number(assessment.weight);
+        const score = Number.isFinite(scoreValue) && scoreValue >= 0 && scoreValue <= maxScore ? scoreValue : null;
+        const weight = Number.isFinite(weightValue) ? Math.min(100, Math.max(0, weightValue)) : 0;
+        return {
+          ...assessment,
+          id: String(assessment.id || `assessment-${index + 1}`),
+          title: String(assessment.title || 'Untitled Assessment').trim(),
+          weight,
+          score,
+          maxScore,
+          dueDate: String(assessment.dueDate || ''),
+          completed: assessment.completed === true,
+          isGroupWork: assessment.isGroupWork === true,
+          groupMembers: normalizeGroupMembers(assessment.groupMembers)
+        };
+      });
+    }
+
     function normalizeOrganizationRecords(items) {
       return normalizeWorkspaceRecords(items)
         .map((item) => ({
@@ -1587,17 +1811,34 @@
 
     function normalizeWorkspaceOrganizationFlags(spaces) {
       return normalizeWorkspaceRecords(spaces).map((source) => {
+        const parsedCourse = parseCourseMetadata(source.title);
+        const targetGradeValue = source.targetGrade === null || source.targetGrade === undefined || source.targetGrade === ''
+          ? Number.NaN
+          : Number(source.targetGrade);
         return {
           ...source,
+          courseCode: String(source.courseCode || parsedCourse.courseCode).trim(),
+          courseTitle: String(source.courseTitle || parsedCourse.courseTitle).trim(),
+          semester: String(source.semester || '').trim(),
+          lifecycleStatus: source.lifecycleStatus === 'Archived' ? 'Archived' : 'Active',
+          targetGrade: Number.isFinite(targetGradeValue) && targetGradeValue >= 0 && targetGradeValue <= 100
+            ? targetGradeValue
+            : 70,
           accentColor: normalizeSubjectAccent(source.accentColor),
           canvaUrl: sanitizeHttpUrl(source.canvaUrl),
+          assessments: normalizeAssessments(source.assessments),
+          scratchpad: String(source.scratchpad || ''),
+          references: normalizeCustomLinks(source.references),
           categories: normalizeWorkspaceRecords(source.categories).map((category) => ({
             ...category,
+            revisionStatus: normalizeRevisionStatus(category.revisionStatus),
             steps: normalizeChecklistSteps(category.steps)
           })),
           tasks: normalizeOrganizationRecords(source.tasks).map((task) => ({
             ...task,
             canvaUrl: sanitizeHttpUrl(task.canvaUrl),
+            isGroupWork: task.isGroupWork === true,
+            groupMembers: normalizeGroupMembers(task.groupMembers),
             steps: normalizeChecklistSteps(task.steps)
           })),
           logs: normalizeOrganizationRecords(source.logs)
@@ -1623,12 +1864,31 @@
         .filter(Boolean);
     }
 
-    function createBlankSpace({ title, areaType = 'Coursework', targetDate = '', notes = '', teamsUrl = '', driveUrl = '', canvaUrl = '', accentColor = 'violet' }) {
+    function createBlankSpace({
+      title,
+      areaType = 'Coursework',
+      targetDate = '',
+      notes = '',
+      teamsUrl = '',
+      driveUrl = '',
+      canvaUrl = '',
+      accentColor = 'violet',
+      semester = '',
+      lifecycleStatus = 'Active'
+    }) {
+      const courseMetadata = parseCourseMetadata(title);
       return {
         id: 'space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         title: title.trim(),
+        ...courseMetadata,
         areaType: areaType || 'Coursework',
         accentColor: normalizeSubjectAccent(accentColor),
+        semester: String(semester || '').trim(),
+        lifecycleStatus: lifecycleStatus === 'Archived' ? 'Archived' : 'Active',
+        targetGrade: 70,
+        assessments: [],
+        scratchpad: '',
+        references: [],
         targetDate: targetDate || '',
         notes: notes.trim(),
         teamsUrl: sanitizeHttpUrl(teamsUrl),
@@ -1642,6 +1902,8 @@
     }
 
     let isFocusView = false;
+    let isCommandCenter = false;
+    let commandCenterFilter = 'ALL';
     let state = loadState();
 
     function loadState() {
@@ -1664,8 +1926,16 @@
         const spaces = normalizeWorkspaceOrganizationFlags(rawSpaces.filter(isWorkspaceRecord).map((s) => ({
           id: s.id || ('space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
           title: String(s.title || 'Untitled Space').trim(),
+          courseCode: String(s.courseCode || ''),
+          courseTitle: String(s.courseTitle || ''),
           areaType: String(s.areaType || 'Coursework'),
           accentColor: normalizeSubjectAccent(s.accentColor),
+          semester: String(s.semester || ''),
+          lifecycleStatus: s.lifecycleStatus === 'Archived' ? 'Archived' : 'Active',
+          targetGrade: s.targetGrade,
+          assessments: Array.isArray(s.assessments) ? s.assessments : [],
+          scratchpad: String(s.scratchpad || ''),
+          references: Array.isArray(s.references) ? s.references : [],
           targetDate: s.targetDate || '',
           notes: String(s.notes || '').trim(),
           teamsUrl: sanitizeHttpUrl(s.teamsUrl || ''),
@@ -1947,9 +2217,11 @@
 // --- SUBJECT FOCUS VIEW START ---
     function getFocusableTaskEntries() {
       return state.spaces.flatMap((space) =>
-        space.tasks
+        space.lifecycleStatus !== 'Archived'
+          ? space.tasks
           .filter((task) => task.archived !== true && task.status !== 'Done')
           .map((task) => ({ space, task }))
+          : []
       );
     }
 
@@ -1960,12 +2232,20 @@
       const focusableTasks = getFocusableTaskEntries();
       document.getElementById('focusViewCount').textContent = String(focusableTasks.length);
       const focusButton = document.getElementById('focusViewBtn');
-      focusButton.setAttribute('aria-pressed', String(isFocusView));
+      const commandButton = document.getElementById('commandCenterBtn');
+      focusButton.setAttribute('aria-pressed', String(isFocusView && !isCommandCenter));
+      commandButton.setAttribute('aria-pressed', String(isFocusView && isCommandCenter));
       focusButton.className = `mb-4 flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-violet-500/40 ${
-        isFocusView
+        isFocusView && !isCommandCenter
           ? 'border-violet-500/50 bg-violet-500/10 text-violet-700 ring-1 ring-violet-500/20 dark:text-violet-200'
           : 'border-transparent text-slate-700 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-200 dark:hover:bg-violet-500/10 dark:hover:text-violet-200'
       }`;
+      commandButton.className = `mb-4 flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-violet-500/40 ${
+        isFocusView && isCommandCenter
+          ? 'border-violet-500/50 bg-violet-500/10 text-violet-700 ring-1 ring-violet-500/20 dark:text-violet-200'
+          : 'border-transparent text-slate-700 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-200 dark:hover:bg-violet-500/10 dark:hover:text-violet-200'
+      }`;
+      document.getElementById('commandCenterCount').textContent = String(getAssignmentCommandEntries().length);
 
       list.innerHTML = state.spaces.map((space) => {
         const accent = getSubjectAccent(space.accentColor);
@@ -1980,8 +2260,8 @@
             }">
             <span class="h-8 w-1 shrink-0 rounded-full ${accent.dot}" aria-hidden="true"></span>
             <span class="min-w-0 flex-1">
-              <span class="block whitespace-normal break-words text-xs font-semibold leading-snug ${isSelected ? accent.text : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(space.title || 'Untitled Subject')}</span>
-              <span class="mt-0.5 block whitespace-normal break-words text-[10px] leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(space.areaType || 'Coursework')} · ${openTasks} active</span>
+              <span class="block whitespace-normal break-words text-xs font-semibold leading-snug ${isSelected ? accent.text : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(space.courseTitle || space.title || 'Untitled Subject')}</span>
+              <span class="mt-0.5 block whitespace-normal break-words text-[10px] leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(space.courseCode || space.areaType || 'Coursework')}${space.semester ? ` · ${escapeHtml(space.semester)}` : ''} · ${space.lifecycleStatus === 'Archived' ? 'Archived' : `${openTasks} active`}</span>
             </span>
           </button>
         `;
@@ -2071,6 +2351,222 @@
     }
 // --- SUBJECT FOCUS VIEW END ---
 
+// --- ACADEMIC WORKFLOW START ---
+    function calculateSubjectGrade(space) {
+      const assessments = normalizeAssessments(space.assessments);
+      const graded = assessments.filter((assessment) => assessment.score !== null && assessment.weight > 0);
+      const gradedWeight = graded.reduce((sum, assessment) => sum + assessment.weight, 0);
+      const weightedPoints = graded.reduce(
+        (sum, assessment) => sum + (assessment.score / assessment.maxScore) * assessment.weight * 100,
+        0
+      );
+      const remainingWeight = Math.max(0, 100 - gradedWeight);
+      return {
+        running: gradedWeight ? weightedPoints / gradedWeight : null,
+        gradedWeight,
+        weightedPoints,
+        remainingWeight,
+        needed: remainingWeight
+          ? ((Number.isFinite(Number(space.targetGrade)) ? Number(space.targetGrade) : 70) * 100 - weightedPoints) / remainingWeight
+          : null
+      };
+    }
+
+    function renderAssessments(space) {
+      const assessments = normalizeAssessments(space.assessments);
+      const grade = calculateSubjectGrade(space);
+      const formatPercent = (value) => `${Number(value).toFixed(1).replace(/\.0$/, '')}%`;
+      document.getElementById('assessmentCountBadge').textContent = String(assessments.length);
+      document.getElementById('targetGradeInput').value = String(space.targetGrade);
+      document.getElementById('runningWeightedGrade').textContent =
+        grade.running === null ? '—' : formatPercent(grade.running);
+
+      const scoreNeeded = document.getElementById('scoreNeededForTarget');
+      if (grade.remainingWeight === 0) {
+        scoreNeeded.textContent = grade.weightedPoints >= Number(space.targetGrade) * 100
+          ? 'Target grade secured with recorded assessments.'
+          : 'Target grade is not reachable with no course weight remaining.';
+      } else if (grade.needed <= 0) {
+        scoreNeeded.textContent = `Target secured; ${grade.remainingWeight.toFixed(1).replace(/\.0$/, '')}% of course weight remains.`;
+      } else if (grade.needed > 100) {
+        scoreNeeded.textContent = `Need ${formatPercent(grade.needed)} across the remaining ${grade.remainingWeight.toFixed(1).replace(/\.0$/, '')}% to reach target.`;
+      } else {
+        scoreNeeded.textContent = `Need ${formatPercent(grade.needed)} average on the remaining ${grade.remainingWeight.toFixed(1).replace(/\.0$/, '')}% of the course.`;
+      }
+
+      const list = document.getElementById('assessmentsList');
+      list.innerHTML = assessments.length
+        ? assessments.map((assessment) => {
+            const urgency = getUrgencyBadge(assessment.dueDate, assessment.completed ? 'Done' : 'To Do');
+            const groupMembers = assessment.isGroupWork && assessment.groupMembers.length
+              ? `<span class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(assessment.groupMembers.join(', '))}</span>`
+              : '';
+            const scoreText = assessment.score === null
+              ? 'Not graded'
+              : `${assessment.score}/${assessment.maxScore} (${formatPercent((assessment.score / assessment.maxScore) * 100)})`;
+            return `
+              <article class="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-[#2a2642] dark:bg-[#131122]">
+                <div class="flex items-start gap-2">
+                  <input type="checkbox" data-assessment-toggle="${escapeHtml(assessment.id)}" ${assessment.completed ? 'checked' : ''} aria-label="Mark ${escapeHtml(assessment.title)} complete" class="mt-0.5 h-3.5 w-3.5 shrink-0 accent-violet-500" />
+                  <div class="min-w-0 flex-1">
+                    <p class="break-words text-xs font-semibold ${assessment.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(assessment.title)}</p>
+                    <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(scoreText)} · ${assessment.weight}% weight${assessment.dueDate ? ` · ${escapeHtml(formatDateReadable(assessment.dueDate))}` : ''}</p>
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                      ${urgency ? `<span class="rounded border px-1.5 py-0.5 text-[9px] font-semibold ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
+                      ${assessment.isGroupWork ? '<span class="rounded border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-700 dark:text-indigo-300">Group Work</span>' : ''}
+                      ${groupMembers}
+                    </div>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-0.5">
+                    <button type="button" data-assessment-edit="${escapeHtml(assessment.id)}" title="Edit assessment" aria-label="Edit ${escapeHtml(assessment.title)}" class="rounded p-1 text-slate-400 hover:bg-violet-500/10 hover:text-violet-600 dark:hover:text-violet-300">Edit</button>
+                    <button type="button" data-assessment-delete="${escapeHtml(assessment.id)}" title="Delete assessment" aria-label="Delete ${escapeHtml(assessment.title)}" class="rounded p-1 text-slate-400 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-300">×</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')
+        : '<p class="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500 dark:border-[#37314f] dark:text-slate-400">Add assessments to track weighted grades.</p>';
+    }
+
+    function renderStudyResources(space) {
+      const scratchpad = document.getElementById('studyScratchpadInput');
+      if (document.activeElement !== scratchpad) scratchpad.value = space.scratchpad || '';
+      document.getElementById('studyScratchpadStatus').textContent = 'Autosaves';
+      const references = normalizeCustomLinks(space.references);
+      document.getElementById('referencesList').innerHTML = references.length
+        ? references.map((reference) => `
+            <div class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-200/70 px-2.5 py-2 dark:border-[#2a2642]">
+              <a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener noreferrer" class="min-w-0 truncate text-xs font-medium text-violet-700 hover:underline dark:text-violet-300">${escapeHtml(reference.label)}</a>
+              <button type="button" data-reference-delete="${escapeHtml(reference.id)}" aria-label="Remove ${escapeHtml(reference.label)}" class="shrink-0 rounded px-1.5 py-0.5 text-xs text-slate-400 hover:bg-rose-500/10 hover:text-rose-600">×</button>
+            </div>
+          `).join('')
+        : '<p class="text-[10px] text-slate-400 dark:text-slate-500">No saved references yet.</p>';
+    }
+
+    let scratchpadSaveTimer = null;
+
+    function scheduleScratchpadSave() {
+      window.clearTimeout(scratchpadSaveTimer);
+      document.getElementById('studyScratchpadStatus').textContent = 'Saving…';
+      scratchpadSaveTimer = window.setTimeout(() => {
+        saveState();
+        document.getElementById('studyScratchpadStatus').textContent = 'Saved';
+      }, 450);
+    }
+
+    function getAssignmentCommandEntries() {
+      return state.spaces.flatMap((space) => {
+        if (space.lifecycleStatus === 'Archived') return [];
+        const tasks = space.tasks
+          .filter((task) => task.archived !== true && task.status !== 'Done')
+          .map((task) => ({ space, item: task, kind: 'task' }));
+        const assessments = normalizeAssessments(space.assessments)
+          .filter((assessment) => assessment.completed !== true && assessment.dueDate)
+          .map((assessment) => ({ space, item: assessment, kind: 'assessment' }));
+        return [...tasks, ...assessments];
+      }).sort((a, b) =>
+        (a.item.dueDate || '9999-12-31').localeCompare(b.item.dueDate || '9999-12-31') ||
+        String(a.item.title || '').localeCompare(String(b.item.title || ''))
+      );
+    }
+
+    function renderAssignmentCommandCenter() {
+      const filter = document.getElementById('commandCenterFilter');
+      commandCenterFilter = filter.value;
+      const entries = getAssignmentCommandEntries().filter(({ item }) =>
+        commandCenterFilter !== 'GROUP' || item.isGroupWork === true
+      );
+      const list = document.getElementById('assignmentCommandCenterList');
+      if (!entries.length) {
+        list.innerHTML = '<div class="surface-card rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-[#37314f] dark:bg-[#18152b] dark:text-slate-400">No matching assignments or dated assessments.</div>';
+        return;
+      }
+
+      list.innerHTML = entries.map(({ space, item, kind }) => {
+        const accent = getSubjectAccent(space.accentColor);
+        const urgency = getUrgencyBadge(item.dueDate, item.status || 'To Do');
+        const members = item.isGroupWork ? normalizeGroupMembers(item.groupMembers) : [];
+        const kindLabel = kind === 'assessment' ? 'Assessment' : 'Task';
+        const scoreLabel = kind === 'assessment' && item.score !== null
+          ? `${item.score}/${item.maxScore}`
+          : '';
+        return `
+          <article class="surface-card flex items-start gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card transition dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
+            <input type="checkbox" data-command-complete="${kind}" data-command-id="${escapeHtml(item.id)}" data-command-space="${escapeHtml(space.id)}" aria-label="Complete ${escapeHtml(item.title)}" class="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-violet-500" />
+            <div class="min-w-0 flex-1">
+              <div class="mb-1.5 flex flex-wrap items-center gap-1.5">
+                <span class="rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${kind === 'assessment' ? 'border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-300' : 'border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300'}">${kindLabel}</span>
+                ${urgency ? `<span class="rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : '<span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-[#201d36] dark:text-slate-400">No due date</span>'}
+                ${item.isGroupWork ? '<span class="rounded-md border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">Group Work</span>' : ''}
+                ${scoreLabel ? `<span class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(scoreLabel)}</span>` : ''}
+              </div>
+              <h2 class="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(item.title)}</h2>
+              <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+                <button type="button" onclick="switchSpace('${escapeHtml(space.id)}')" class="inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 font-semibold ${accent.pill}">
+                  <span class="h-1.5 w-1.5 rounded-full ${accent.dot}"></span>${escapeHtml(space.courseCode || space.courseTitle || space.title)}
+                </button>
+                <span class="text-slate-500 dark:text-slate-400">${escapeHtml(item.dueDate ? formatDateReadable(item.dueDate) : 'No due date')}</span>
+                ${members.length ? `<span class="text-slate-500 dark:text-slate-400">With ${escapeHtml(members.join(', '))}</span>` : ''}
+              </div>
+            </div>
+            <button type="button" data-command-edit="${kind}" data-command-id="${escapeHtml(item.id)}" data-command-space="${escapeHtml(space.id)}" class="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-violet-500/10 hover:text-violet-700 dark:text-slate-300 dark:hover:text-violet-300">Edit</button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function resetAssessmentForm() {
+      document.getElementById('assessmentForm').reset();
+      document.getElementById('assessmentIdInput').value = '';
+      document.getElementById('assessmentMaxScoreInput').value = '100';
+      document.getElementById('assessmentSubmitBtn').textContent = 'Add Assessment';
+      document.getElementById('cancelAssessmentEditBtn').classList.add('hidden');
+    }
+
+    function openAssessmentEditor(assessmentId, spaceId = state.activeSpaceId) {
+      const space = state.spaces.find((item) => item.id === spaceId);
+      const assessment = space?.assessments.find((item) => item.id === assessmentId);
+      if (!space || !assessment) return;
+      if (state.activeSpaceId !== space.id || isFocusView) switchSpace(space.id);
+      document.getElementById('assessmentFormDetails').open = true;
+      document.getElementById('assessmentIdInput').value = assessment.id;
+      document.getElementById('assessmentTitleInput').value = assessment.title;
+      document.getElementById('assessmentWeightInput').value = String(assessment.weight);
+      document.getElementById('assessmentScoreInput').value = assessment.score === null ? '' : String(assessment.score);
+      document.getElementById('assessmentMaxScoreInput').value = String(assessment.maxScore);
+      document.getElementById('assessmentDueDateInput').value = assessment.dueDate || '';
+      document.getElementById('assessmentGroupWorkInput').checked = assessment.isGroupWork === true;
+      document.getElementById('assessmentGroupMembersInput').value = assessment.groupMembers.join(', ');
+      document.getElementById('assessmentSubmitBtn').textContent = 'Update Assessment';
+      document.getElementById('cancelAssessmentEditBtn').classList.remove('hidden');
+    }
+
+    function toggleAssessmentCompleted(assessmentId, spaceId = state.activeSpaceId) {
+      const space = state.spaces.find((item) => item.id === spaceId);
+      const assessment = space?.assessments.find((item) => item.id === assessmentId);
+      if (!space || !assessment) return;
+      assessment.completed = !assessment.completed;
+      saveState();
+      renderAll();
+    }
+
+    function deleteAssessment(assessmentId, spaceId = state.activeSpaceId) {
+      const space = state.spaces.find((item) => item.id === spaceId);
+      const assessment = space?.assessments.find((item) => item.id === assessmentId);
+      if (!space || !assessment) return;
+      openConfirmModal(
+        'Delete Assessment?',
+        `Delete "${assessment.title}" from this subject?`,
+        () => {
+          space.assessments = space.assessments.filter((item) => item.id !== assessmentId);
+          saveState();
+          renderAll();
+          showToast('Assessment deleted');
+        }
+      );
+    }
+// --- ACADEMIC WORKFLOW END ---
+
     function renderAll() {
       renderCustomQuickLinks();
       renderSpaceSwitcher();
@@ -2110,12 +2606,23 @@
       renderCategories(space);
       renderTasks(space);
       renderNoteLog(space);
+      renderAssessments(space);
+      renderStudyResources(space);
 
       document.getElementById('subjectWorkspaceContent').classList.toggle('hidden', isFocusView);
       document.getElementById('focusViewPanel').classList.toggle('hidden', !isFocusView);
       document.getElementById('subjectContextContent').classList.toggle('hidden', isFocusView);
+      document.getElementById('assessmentPanel').classList.toggle('hidden', isFocusView);
+      document.getElementById('studyResourcesPanel').classList.toggle('hidden', isFocusView);
       document.getElementById('focusSummaryPanel').classList.toggle('hidden', !isFocusView);
-      if (isFocusView) renderFocusView();
+      const showCommandCenter = isFocusView && isCommandCenter;
+      document.getElementById('focusViewHeader').classList.toggle('hidden', showCommandCenter);
+      document.getElementById('focusViewContent').classList.toggle('hidden', showCommandCenter);
+      document.getElementById('assignmentCommandCenter').classList.toggle('hidden', !showCommandCenter);
+      if (isFocusView) {
+        if (showCommandCenter) renderAssignmentCommandCenter();
+        else renderFocusView();
+      }
     }
 
     function renderCustomQuickLinks() {
@@ -2304,7 +2811,12 @@
     function renderSpaceHeader(space) {
       const idx = state.spaces.findIndex((s) => s.id === space.id) + 1;
       document.getElementById('spaceAreaBadge').textContent = `${space.areaType} · Space ${idx}/${state.spaces.length}`;
-      document.getElementById('spaceTitleDisplay').textContent = space.title;
+      document.getElementById('spaceTitleDisplay').textContent = space.courseTitle || space.title;
+      document.getElementById('subjectMetadataDisplay').textContent = [
+        space.courseCode,
+        space.semester,
+        space.lifecycleStatus
+      ].filter(Boolean).join(' · ');
       document.getElementById('activeSubjectAccent').className = `h-2.5 w-2.5 shrink-0 rounded-full ${getSubjectAccent(space.accentColor).dot}`;
       document.getElementById('spaceNotesDisplay').textContent =
         space.notes || 'No overview notes yet. Click Edit to add scope or guidelines.';
@@ -2521,6 +3033,10 @@
     function renderCategories(space) {
       const listEl = document.getElementById('categoriesList');
       document.getElementById('categoryCountBadge').textContent = space.categories.length;
+      const revisedCount = space.categories.filter((category) => category.revisionStatus === 'Revised').length;
+      const revisionProgress = space.categories.length ? Math.round((revisedCount / space.categories.length) * 100) : 0;
+      document.getElementById('revisionProgressText').textContent = `${revisedCount} / ${space.categories.length} revised`;
+      document.getElementById('revisionProgressBar').style.width = `${revisionProgress}%`;
 
       if (!space.categories.length) {
         listEl.innerHTML = `
@@ -2614,6 +3130,13 @@
                 </div>
               </div>
 
+              <div class="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2 dark:border-[#2a2642]/90">
+                <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Revision</span>
+                <select data-revision-category-id="${escapeHtml(cat.id)}" aria-label="Revision status for ${escapeHtml(cat.name)}" class="max-w-36 rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-700 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#18152b] dark:text-slate-200">
+                  ${['Not Started', 'In Progress', 'Revised'].map((status) => `<option value="${status}" ${normalizeRevisionStatus(cat.revisionStatus) === status ? 'selected' : ''}>${status}</option>`).join('')}
+                </select>
+              </div>
+
               ${
                 cat.notes
                   ? `<p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(cat.notes)}</p>`
@@ -2678,6 +3201,8 @@
           task.status,
           task.priority,
           task.dueDate,
+          task.isGroupWork ? 'group work' : '',
+          ...normalizeGroupMembers(task.groupMembers),
           category?.name,
           ...(Array.isArray(task.steps) ? task.steps.map((step) => step.text) : [])
         ].filter(Boolean).join(' ').toLowerCase();
@@ -2738,6 +3263,7 @@
           const calendarUrl = buildOutlookCalendarUrl(task, space);
           const safeResourceUrl = sanitizeHttpUrl(task.resourceUrl);
           const safeCanvaUrl = sanitizeHttpUrl(task.canvaUrl);
+          const groupMembers = normalizeGroupMembers(task.groupMembers);
 
           const stepsHtml = steps.length
             ? `<div class="bg-slate-50 dark:bg-[#131122] rounded-xl p-3 border border-slate-200/80 dark:border-[#2a2642] space-y-1">
@@ -2788,10 +3314,12 @@
                     }
                     ${isPinned ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300">Pinned</span>' : ''}
                     ${isArchived ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 dark:bg-[#201d36] text-slate-600 dark:text-slate-300">Archived</span>' : ''}
+                    ${task.isGroupWork ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border border-indigo-500/25 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">Group Work</span>' : ''}
                   </div>
                   <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 ${task.status === 'Done' ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
                     ${escapeHtml(task.title)}
                   </h3>
+                  ${task.isGroupWork && groupMembers.length ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">With ${escapeHtml(groupMembers.join(', '))}</p>` : ''}
                 </div>
 
                 <div class="flex flex-wrap items-center justify-end gap-1.5 self-start shrink-0">
@@ -3013,6 +3541,7 @@
     function switchSpace(spaceId) {
       if (!state.spaces.some((s) => s.id === spaceId)) return;
       isFocusView = false;
+      isCommandCenter = false;
       state.activeSpaceId = spaceId;
       state.filters.categoryId = 'ALL';
       state.filters.logCategoryId = 'ALL';
@@ -3396,6 +3925,11 @@
 
 // --- QUICK PASTE SUBJECTS START ---
     let spaceCreateMode = 'single';
+    const quickPasteSelections = new Map();
+
+    function getQuickPasteSelectionKey(title) {
+      return String(title || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
 
     function parseQuickPasteSubjects() {
       const existingTitles = new Set(
@@ -3430,21 +3964,44 @@
       document.getElementById('quickPasteValidCount').textContent = String(titles.length);
       document.getElementById('quickPasteDuplicateCount').textContent = String(duplicates.length);
 
-      const renderList = (listId, entries, emptyLabel) => {
-        const list = document.getElementById(listId);
-        list.replaceChildren();
-        (entries.length ? entries : [emptyLabel]).forEach((entry) => {
-          const item = document.createElement('li');
-          item.textContent = entry;
-          list.appendChild(item);
-        });
-      };
-      renderList('quickPasteValidPreview', titles, 'No subjects to create yet.');
-      renderList('quickPasteDuplicatePreview', duplicates, 'None');
+      const validPreview = document.getElementById('quickPasteValidPreview');
+      validPreview.replaceChildren();
+      titles.forEach((title, index) => {
+        const key = getQuickPasteSelectionKey(title);
+        if (!quickPasteSelections.has(key)) quickPasteSelections.set(key, true);
+        const item = document.createElement('li');
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = quickPasteSelections.get(key);
+        checkbox.dataset.quickPasteIndex = String(index);
+        checkbox.className = 'mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer accent-violet-500';
+        const titleText = document.createElement('span');
+        titleText.textContent = title;
+        label.className = 'flex cursor-pointer items-start gap-2';
+        label.append(checkbox, titleText);
+        item.appendChild(label);
+        validPreview.appendChild(item);
+      });
+      if (!titles.length) {
+        const emptyItem = document.createElement('li');
+        emptyItem.textContent = 'No subjects to create yet.';
+        validPreview.appendChild(emptyItem);
+      }
 
+      const duplicatePreview = document.getElementById('quickPasteDuplicatePreview');
+      duplicatePreview.replaceChildren();
+      (duplicates.length ? duplicates : ['None']).forEach((title) => {
+        const item = document.createElement('li');
+        item.textContent = title;
+        duplicatePreview.appendChild(item);
+      });
+
+      const selectedCount = titles.filter((title) => quickPasteSelections.get(getQuickPasteSelectionKey(title))).length;
+      document.getElementById('quickPasteSelectedCount').textContent = String(selectedCount);
       const submitButton = document.getElementById('spaceSubmitButton');
-      submitButton.textContent = `Create ${titles.length} Subject${titles.length === 1 ? '' : 's'}`;
-      submitButton.disabled = titles.length === 0;
+      submitButton.textContent = `Create ${selectedCount} Subject${selectedCount === 1 ? '' : 's'}`;
+      submitButton.disabled = selectedCount === 0;
     }
 
     function setSpaceCreateMode(mode) {
@@ -3512,9 +4069,16 @@
       document.getElementById('spaceCanvaUrlInput').value = '';
       document.getElementById('spaceNotesInput').value = '';
       document.querySelector('input[name="subjectAccentColor"][value="violet"]').checked = true;
+      document.getElementById('spaceSemesterInput').value = '';
+      document.getElementById('spaceLifecycleStatusInput').value = 'Active';
       document.getElementById('quickPasteSubjectsInput').value = '';
       document.getElementById('quickPasteTargetDateInput').value = '';
       document.getElementById('quickPasteAccentInput').value = 'violet';
+      document.getElementById('quickPasteSemesterInput').value = '';
+      document.getElementById('quickPasteCustomSemesterInput').value = '';
+      document.getElementById('quickPasteCustomSemesterInput').classList.add('hidden');
+      quickPasteSelections.clear();
+      renderCourseMetadataPreview('');
       setSpaceCreateMode('single');
       openModal('spaceModal');
       document.getElementById('spaceTitleInput').focus();
@@ -3532,6 +4096,9 @@
       document.getElementById('spaceDriveUrlInput').value = space.driveUrl || '';
       document.getElementById('spaceCanvaUrlInput').value = space.canvaUrl || '';
       document.getElementById('spaceNotesInput').value = space.notes || '';
+      document.getElementById('spaceSemesterInput').value = space.semester || '';
+      document.getElementById('spaceLifecycleStatusInput').value = space.lifecycleStatus || 'Active';
+      renderCourseMetadataPreview(space.title);
       const accentColor = normalizeSubjectAccent(space.accentColor);
       const accentInput = document.querySelector(`input[name="subjectAccentColor"][value="${accentColor}"]`);
       if (accentInput) accentInput.checked = true;
@@ -3616,6 +4183,8 @@
       document.getElementById('taskDueDateInput').value = '';
       document.getElementById('taskResourceUrlInput').value = '';
       document.getElementById('taskCanvaUrlInput').value = '';
+      document.getElementById('taskGroupWorkInput').checked = false;
+      document.getElementById('taskGroupMembersInput').value = '';
       document.getElementById('taskInstructionsInput').value = '';
       document.getElementById('taskStepsInput').value = '';
       openModal('taskModal');
@@ -3638,6 +4207,8 @@
       document.getElementById('taskDueDateInput').value = task.dueDate || '';
       document.getElementById('taskResourceUrlInput').value = task.resourceUrl || '';
       document.getElementById('taskCanvaUrlInput').value = task.canvaUrl || '';
+      document.getElementById('taskGroupWorkInput').checked = task.isGroupWork === true;
+      document.getElementById('taskGroupMembersInput').value = normalizeGroupMembers(task.groupMembers).join(', ');
       document.getElementById('taskInstructionsInput').value = task.instructions || '';
       document.getElementById('taskStepsInput').value = (task.steps || []).map((s) => s.text).join('\n');
       openModal('taskModal');
@@ -3690,7 +4261,17 @@
       });
       document.getElementById('focusViewBtn').addEventListener('click', () => {
         isFocusView = true;
+        isCommandCenter = false;
         renderAll();
+      });
+      document.getElementById('commandCenterBtn').addEventListener('click', () => {
+        isFocusView = true;
+        isCommandCenter = true;
+        renderAll();
+      });
+      document.getElementById('commandCenterFilter').addEventListener('change', (event) => {
+        commandCenterFilter = event.target.value;
+        renderAssignmentCommandCenter();
       });
       document.getElementById('sidebarAddSubjectBtn').addEventListener('click', openNewSpaceModal);
       document.getElementById('sidebarSubjectsList').addEventListener('click', (event) => {
@@ -3808,17 +4389,191 @@
       document.getElementById('singleSubjectModeBtn').addEventListener('click', () => setSpaceCreateMode('single'));
       document.getElementById('quickPasteModeBtn').addEventListener('click', () => setSpaceCreateMode('quickPaste'));
       document.getElementById('quickPasteSubjectsInput').addEventListener('input', renderQuickPastePreview);
+      document.getElementById('quickPasteValidPreview').addEventListener('change', (event) => {
+        const checkbox = event.target.closest('input[data-quick-paste-index]');
+        if (!checkbox) return;
+        const title = parseQuickPasteSubjects().titles[Number(checkbox.dataset.quickPasteIndex)];
+        if (!title) return;
+        quickPasteSelections.set(getQuickPasteSelectionKey(title), checkbox.checked);
+        renderQuickPastePreview();
+      });
+      document.getElementById('quickPasteSemesterInput').addEventListener('change', (event) => {
+        document.getElementById('quickPasteCustomSemesterInput').classList.toggle('hidden', event.target.value !== 'CUSTOM');
+      });
+      document.getElementById('spaceTitleInput').addEventListener('input', (event) => renderCourseMetadataPreview(event.target.value));
+
+      document.getElementById('categoriesList').addEventListener('change', (event) => {
+        const select = event.target.closest('select[data-revision-category-id]');
+        const space = getActiveSpace();
+        const category = space?.categories.find((item) => item.id === select?.dataset.revisionCategoryId);
+        if (!category || !select) return;
+        category.revisionStatus = normalizeRevisionStatus(select.value);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('assessmentPanel').addEventListener('click', (event) => {
+        const editButton = event.target.closest('[data-assessment-edit]');
+        const deleteButton = event.target.closest('[data-assessment-delete]');
+        if (editButton) openAssessmentEditor(editButton.dataset.assessmentEdit);
+        if (deleteButton) deleteAssessment(deleteButton.dataset.assessmentDelete);
+      });
+      document.getElementById('assessmentPanel').addEventListener('change', (event) => {
+        const checkbox = event.target.closest('input[data-assessment-toggle]');
+        if (checkbox) toggleAssessmentCompleted(checkbox.dataset.assessmentToggle);
+      });
+      document.getElementById('assessmentForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const space = getActiveSpace();
+        if (!space) return;
+
+        const id = document.getElementById('assessmentIdInput').value;
+        const title = document.getElementById('assessmentTitleInput').value.trim();
+        const weightInput = document.getElementById('assessmentWeightInput').value;
+        const weight = Number(weightInput);
+        const maxScoreInput = document.getElementById('assessmentMaxScoreInput').value;
+        const maxScore = Number(maxScoreInput);
+        const scoreInput = document.getElementById('assessmentScoreInput').value.trim();
+        const score = scoreInput === '' ? null : Number(scoreInput);
+        if (!title || !weightInput.trim() || !Number.isFinite(weight) || weight < 0 || weight > 100) {
+          showToast('Enter an assessment title and a weight from 0 to 100%.', 'error');
+          return;
+        }
+        if (!Number.isFinite(maxScore) || maxScore <= 0 ||
+          (score !== null && (!Number.isFinite(score) || score < 0 || score > maxScore))) {
+          showToast('Score must be between zero and the maximum score.', 'error');
+          return;
+        }
+        const weightAlreadyAssigned = space.assessments
+          .filter((assessment) => assessment.id !== id)
+          .reduce((sum, assessment) => sum + assessment.weight, 0);
+        if (weightAlreadyAssigned + weight > 100.0001) {
+          showToast('Assessment weights cannot total more than 100%.', 'error');
+          return;
+        }
+
+        const assessmentData = {
+          title,
+          weight,
+          score,
+          maxScore,
+          dueDate: document.getElementById('assessmentDueDateInput').value,
+          isGroupWork: document.getElementById('assessmentGroupWorkInput').checked,
+          groupMembers: normalizeGroupMembers(document.getElementById('assessmentGroupMembersInput').value)
+        };
+        if (id) {
+          const existing = space.assessments.find((assessment) => assessment.id === id);
+          if (!existing) {
+            showToast('This assessment is no longer available.', 'error');
+            resetAssessmentForm();
+            return;
+          }
+          Object.assign(existing, assessmentData);
+          showToast('Assessment updated');
+        } else {
+          space.assessments.push({
+            id: `assessment-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            ...assessmentData,
+            completed: false
+          });
+          showToast('Assessment added');
+        }
+        saveState();
+        resetAssessmentForm();
+        document.getElementById('assessmentFormDetails').open = false;
+        renderAll();
+      });
+      document.getElementById('cancelAssessmentEditBtn').addEventListener('click', () => {
+        resetAssessmentForm();
+      });
+      document.getElementById('targetGradeInput').addEventListener('change', (event) => {
+        const space = getActiveSpace();
+        const target = Number(event.target.value);
+        if (!space || !Number.isFinite(target) || target < 0 || target > 100) {
+          event.target.value = String(getActiveSpace()?.targetGrade ?? 70);
+          showToast('Target grade must be between 0 and 100%.', 'error');
+          return;
+        }
+        space.targetGrade = target;
+        saveState();
+        renderAssessments(space);
+      });
+
+      document.getElementById('studyScratchpadInput').addEventListener('input', (event) => {
+        const space = getActiveSpace();
+        if (!space) return;
+        space.scratchpad = event.target.value;
+        scheduleScratchpadSave();
+      });
+      document.getElementById('studyScratchpadInput').addEventListener('blur', () => {
+        const space = getActiveSpace();
+        if (!space) return;
+        window.clearTimeout(scratchpadSaveTimer);
+        saveState();
+        document.getElementById('studyScratchpadStatus').textContent = 'Saved';
+      });
+      document.getElementById('referenceForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const space = getActiveSpace();
+        if (!space) return;
+        const label = document.getElementById('referenceLabelInput').value.trim();
+        const rawUrl = document.getElementById('referenceUrlInput').value.trim();
+        const url = sanitizeHttpUrl(rawUrl);
+        if (!label || !url) {
+          showToast('Reference links must have a name and a valid http or https URL.', 'error');
+          return;
+        }
+        space.references.push({ id: `reference-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, label, url });
+        saveState();
+        event.target.reset();
+        renderStudyResources(space);
+        showToast('Reference link saved');
+      });
+      document.getElementById('referencesList').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-reference-delete]');
+        const space = getActiveSpace();
+        if (!button || !space) return;
+        space.references = space.references.filter((reference) => reference.id !== button.dataset.referenceDelete);
+        saveState();
+        renderStudyResources(space);
+        showToast('Reference link removed');
+      });
+
+      document.getElementById('assignmentCommandCenterList').addEventListener('change', (event) => {
+        const checkbox = event.target.closest('input[data-command-complete]');
+        if (!checkbox) return;
+        if (checkbox.dataset.commandComplete === 'task') {
+          updateTaskStatus(checkbox.dataset.commandId, 'Done', checkbox.dataset.commandSpace);
+        } else {
+          toggleAssessmentCompleted(checkbox.dataset.commandId, checkbox.dataset.commandSpace);
+        }
+      });
+      document.getElementById('commandCenterFilter').addEventListener('change', renderAssignmentCommandCenter);
+      document.getElementById('assignmentCommandCenterList').addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-command-edit]');
+        if (!button) return;
+        if (button.dataset.commandEdit === 'task') {
+          openEditTaskModal(button.dataset.commandId, button.dataset.commandSpace);
+        } else {
+          openAssessmentEditor(button.dataset.commandId, button.dataset.commandSpace);
+        }
+      });
 
       document.getElementById('spaceForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const editId = document.getElementById('spaceEditIdInput').value;
         if (!editId && spaceCreateMode === 'quickPaste') {
           const { titles, duplicates } = parseQuickPasteSubjects();
-          if (!titles.length) return;
+          const selectedTitles = titles.filter((title) => quickPasteSelections.get(getQuickPasteSelectionKey(title)) === true);
+          if (!selectedTitles.length) return;
 
           const targetDate = document.getElementById('quickPasteTargetDateInput').value;
           const accentColor = normalizeSubjectAccent(document.getElementById('quickPasteAccentInput').value);
-          const createdSpaces = titles.map((title) => createBlankSpace({ title, targetDate, accentColor }));
+          const semesterSelect = document.getElementById('quickPasteSemesterInput').value;
+          const semester = semesterSelect === 'CUSTOM'
+            ? document.getElementById('quickPasteCustomSemesterInput').value.trim()
+            : semesterSelect;
+          const createdSpaces = selectedTitles.map((title) => createBlankSpace({ title, targetDate, accentColor, semester }));
           state.spaces.push(...createdSpaces);
           state.activeSpaceId = createdSpaces[createdSpaces.length - 1].id;
           isFocusView = false;
@@ -3831,13 +4586,20 @@
           const skippedMessage = duplicates.length
             ? `; skipped ${duplicates.length} duplicate${duplicates.length === 1 ? '' : 's'}`
             : '';
-          showToast(`Created ${createdSpaces.length} subject${createdSpaces.length === 1 ? '' : 's'}${skippedMessage}`);
+          const unselectedCount = titles.length - selectedTitles.length;
+          const unselectedMessage = unselectedCount
+            ? `; left ${unselectedCount} unselected`
+            : '';
+          showToast(`Created ${createdSpaces.length} subject${createdSpaces.length === 1 ? '' : 's'}${skippedMessage}${unselectedMessage}`);
           return;
         }
 
         const title = document.getElementById('spaceTitleInput').value.trim();
+        const courseMetadata = parseCourseMetadata(title);
         const areaType = document.getElementById('spaceAreaTypeInput').value;
         const targetDate = document.getElementById('spaceTargetDateInput').value;
+        const semester = document.getElementById('spaceSemesterInput').value.trim();
+        const lifecycleStatus = document.getElementById('spaceLifecycleStatusInput').value;
         const teamsUrl = sanitizeHttpUrl(document.getElementById('spaceTeamsUrlInput').value);
         const driveUrl = sanitizeHttpUrl(document.getElementById('spaceDriveUrlInput').value);
         const rawCanvaUrl = document.getElementById('spaceCanvaUrlInput').value.trim();
@@ -3854,8 +4616,12 @@
           const target = state.spaces.find((s) => s.id === editId);
           if (target) {
             target.title = title;
+            target.courseCode = courseMetadata.courseCode;
+            target.courseTitle = courseMetadata.courseTitle;
             target.areaType = areaType;
             target.targetDate = targetDate;
+            target.semester = semester;
+            target.lifecycleStatus = lifecycleStatus === 'Archived' ? 'Archived' : 'Active';
             target.teamsUrl = teamsUrl;
             target.driveUrl = driveUrl;
             target.canvaUrl = canvaUrl;
@@ -3864,7 +4630,7 @@
           }
           showToast('Space updated');
         } else {
-          const created = createBlankSpace({ title, areaType, targetDate, notes, teamsUrl, driveUrl, canvaUrl, accentColor });
+          const created = createBlankSpace({ title, areaType, targetDate, notes, teamsUrl, driveUrl, canvaUrl, accentColor, semester, lifecycleStatus });
           state.spaces.push(created);
           state.activeSpaceId = created.id;
           isFocusView = false;
@@ -3916,6 +4682,7 @@
             name,
             focus,
             notes,
+            revisionStatus: 'Not Started',
             steps: lines.map((text, idx) => ({
               id: `cstep-${newId}-${idx}`,
               text,
@@ -3950,6 +4717,8 @@
         const resourceUrl = sanitizeHttpUrl(document.getElementById('taskResourceUrlInput').value);
         const rawCanvaUrl = document.getElementById('taskCanvaUrlInput').value.trim();
         const canvaUrl = sanitizeHttpUrl(rawCanvaUrl);
+        const isGroupWork = document.getElementById('taskGroupWorkInput').checked;
+        const groupMembers = normalizeGroupMembers(document.getElementById('taskGroupMembersInput').value);
         const instructions = document.getElementById('taskInstructionsInput').value.trim();
         const lines = document
           .getElementById('taskStepsInput')
@@ -3974,6 +4743,8 @@
             existing.dueDate = dueDate;
             existing.resourceUrl = resourceUrl;
             existing.canvaUrl = canvaUrl;
+            existing.isGroupWork = isGroupWork;
+            existing.groupMembers = groupMembers;
             existing.instructions = instructions;
             existing.steps = lines.map((text, idx) => ({
               id: `tstep-${id}-${idx}-${Date.now()}`,
@@ -3993,6 +4764,8 @@
             dueDate,
             resourceUrl,
             canvaUrl,
+            isGroupWork,
+            groupMembers,
             instructions,
 // --- SEARCH PIN ARCHIVE START ---
             pinned: false,

@@ -15,9 +15,11 @@ export function isValidWorkspaceBackup(candidate) {
   return candidate.spaces.every((space) => {
     if (!isRecord(space)) return false;
     if (space.title !== undefined && space.title !== null && typeof space.title !== "string") return false;
-    for (const key of ["categories", "tasks", "logs"]) {
+    for (const key of ["categories", "tasks", "logs", "assessments", "references"]) {
       if (space[key] !== undefined && !Array.isArray(space[key])) return false;
     }
+    if (!(space.assessments || []).every(isRecord)) return false;
+    if (!(space.references || []).every(isRecord)) return false;
     if (!(space.categories || []).every((category) => (
       isRecord(category) &&
       (category.steps === undefined || (
@@ -77,7 +79,15 @@ export function initializeBackupUi(app) {
         const spaces = app.normalizeWorkspaceOrganizationFlags(candidate.spaces.map((space) => ({
           id: space.id || ("space-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
           title: String(space.title || "Untitled Space").trim(),
+          courseCode: String(space.courseCode || ""),
+          courseTitle: String(space.courseTitle || ""),
           areaType: String(space.areaType || "Coursework"),
+          semester: String(space.semester || ""),
+          lifecycleStatus: space.lifecycleStatus === "Archived" ? "Archived" : "Active",
+          targetGrade: space.targetGrade,
+          assessments: Array.isArray(space.assessments) ? space.assessments : [],
+          scratchpad: String(space.scratchpad || ""),
+          references: app.normalizeCustomLinks(space.references),
           targetDate: space.targetDate || "",
           notes: String(space.notes || "").trim(),
           teamsUrl: app.sanitizeHttpUrl(space.teamsUrl || ""),
@@ -156,6 +166,11 @@ export function initializeBackupUi(app) {
     state.spaces.forEach((space) => {
       lines.push(`## ${escapeMarkdown(space.title || "Untitled Space")}`, "");
       lines.push(`- Area: ${escapeMarkdown(space.areaType || "Coursework")}`);
+      if (space.courseCode) lines.push(`- Course code: ${escapeMarkdown(space.courseCode)}`);
+      if (space.courseTitle) lines.push(`- Course title: ${escapeMarkdown(space.courseTitle)}`);
+      if (space.semester) lines.push(`- Semester: ${escapeMarkdown(space.semester)}`);
+      if (space.lifecycleStatus) lines.push(`- Status: ${escapeMarkdown(space.lifecycleStatus)}`);
+      if (Number.isFinite(Number(space.targetGrade))) lines.push(`- Target grade: ${escapeMarkdown(space.targetGrade)}%`);
       if (space.createdAt) lines.push(`- Created: ${escapeMarkdown(formatExportTimestamp(space.createdAt))}`);
       if (space.targetDate) lines.push(`- Target date: ${escapeMarkdown(space.targetDate)}`);
       if (space.canvaUrl) lines.push(`- Canva presentation: ${escapeMarkdown(space.canvaUrl)}`);
@@ -163,6 +178,27 @@ export function initializeBackupUi(app) {
 
       if (space.notes) {
         lines.push("### Notes", "", escapeMarkdown(space.notes), "");
+      }
+      if (space.scratchpad) {
+        lines.push("### Study scratchpad", "", escapeMarkdown(space.scratchpad), "");
+      }
+
+      const assessments = Array.isArray(space.assessments) ? space.assessments : [];
+      lines.push("### Assessments", "");
+      if (!assessments.length) {
+        lines.push("_No assessments._", "");
+      } else {
+        assessments.forEach((assessment) => {
+          const score = assessment.score === null || assessment.score === undefined
+            ? "Not graded"
+            : `${assessment.score}/${assessment.maxScore || 100}`;
+          const due = assessment.dueDate ? ` · Due: ${escapeMarkdown(assessment.dueDate)}` : "";
+          lines.push(`- [${assessment.completed ? "x" : " "}] **${escapeMarkdown(assessment.title || "Untitled assessment")}** · ${escapeMarkdown(assessment.weight || 0)}% · ${escapeMarkdown(score)}${due}`);
+          if (assessment.isGroupWork && assessment.groupMembers?.length) {
+            lines.push(`  - Group members: ${escapeMarkdown(assessment.groupMembers.join(", "))}`);
+          }
+        });
+        lines.push("");
       }
 
       const tasks = Array.isArray(space.tasks) ? space.tasks : [];
@@ -176,6 +212,7 @@ export function initializeBackupUi(app) {
           if (task.status) summary += ` — ${escapeMarkdown(task.status)}`;
           if (task.priority) summary += ` · Priority: ${escapeMarkdown(task.priority)}`;
           if (task.dueDate) summary += ` · Due: ${escapeMarkdown(task.dueDate)}`;
+          if (task.isGroupWork) summary += ` · Group Work${task.groupMembers?.length ? `: ${escapeMarkdown(task.groupMembers.join(", "))}` : ""}`;
           lines.push(summary);
           if (task.createdAt) lines.push(`  - Created: ${escapeMarkdown(formatExportTimestamp(task.createdAt))}`);
           if (task.instructions) lines.push(`  - Notes: ${escapeMarkdown(task.instructions)}`);
@@ -195,6 +232,7 @@ export function initializeBackupUi(app) {
         categories.forEach((category) => {
           lines.push(`#### ${escapeMarkdown(category.name || "Untitled category")}`);
           if (category.focus) lines.push(`Focus: ${escapeMarkdown(category.focus)}`, "");
+          lines.push(`Revision status: ${escapeMarkdown(category.revisionStatus || "Not Started")}`);
           if (category.notes) lines.push(escapeMarkdown(category.notes), "");
           (Array.isArray(category.steps) ? category.steps : []).forEach((step) => {
             lines.push(`- [${step.done ? "x" : " "}] ${escapeMarkdown(step.text || "Untitled item")}`);
@@ -212,6 +250,15 @@ export function initializeBackupUi(app) {
           const timestamp = formatExportTimestamp(entry.timestamp) || "Timestamp unavailable";
           const type = entry.type ? ` **${escapeMarkdown(entry.type)}**` : "";
           lines.push(`- ${escapeMarkdown(timestamp)}${type}: ${escapeMarkdown(entry.message || "")}`);
+        });
+        lines.push("");
+      }
+
+      const references = Array.isArray(space.references) ? space.references : [];
+      if (references.length) {
+        lines.push("### Saved references", "");
+        references.forEach((reference) => {
+          lines.push(`- [${escapeMarkdown(reference.label || "Reference")}](${reference.url})`);
         });
         lines.push("");
       }
