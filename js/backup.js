@@ -193,7 +193,7 @@ export function initializeBackupUi(app) {
             ? "Not graded"
             : `${assessment.score}/${assessment.maxScore || 100}`;
           const due = assessment.dueDate ? ` · Due: ${escapeMarkdown(assessment.dueDate)}` : "";
-          lines.push(`- [${assessment.completed ? "x" : " "}] **${escapeMarkdown(assessment.title || "Untitled assessment")}** · ${escapeMarkdown(assessment.weight || 0)}% · ${escapeMarkdown(score)}${due}`);
+          lines.push(`- [${assessment.completed ? "x" : " "}] **${escapeMarkdown(assessment.title || "Untitled assessment")}** · ${escapeMarkdown(assessment.category || "Assignment")} · ${escapeMarkdown(assessment.weight || 0)}% · ${escapeMarkdown(score)}${due}`);
           if (assessment.isGroupWork && assessment.groupMembers?.length) {
             lines.push(`  - Group members: ${escapeMarkdown(assessment.groupMembers.join(", "))}`);
           }

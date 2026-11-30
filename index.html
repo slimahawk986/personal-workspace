@@ -639,14 +639,30 @@
                 </select>
               </div>
             </header>
+            <details id="commandCenterTaskDetails" class="rounded-xl border border-slate-200/80 bg-white dark:border-[#2a2642] dark:bg-[#18152b]">
+              <summary class="cursor-pointer px-3 py-2 text-xs font-semibold text-violet-700 dark:text-violet-300">+ Quick add task</summary>
+              <form id="commandCenterTaskForm" class="grid grid-cols-1 gap-2 border-t border-slate-200 p-3 dark:border-[#2a2642] sm:grid-cols-2 xl:grid-cols-4">
+                <input id="commandCenterTaskTitleInput" type="text" required maxlength="160" aria-label="Task title" placeholder="Task title"
+                  class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+                <select id="commandCenterTaskSubjectInput" required aria-label="Task subject"
+                  class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100"></select>
+                <input id="commandCenterTaskDueDateInput" type="date" required aria-label="Task due date"
+                  class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+                <button id="commandCenterTaskSubmitBtn" type="submit" class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-700 dark:bg-violet-500 dark:text-slate-950">Add task</button>
+              </form>
+            </details>
             <div id="assignmentCommandCenterList" class="space-y-2"></div>
           </section>
         </section>
       </div>
 
       <aside id="workspaceContextPane" class="min-w-0 space-y-3 lg:col-span-2 xl:col-span-1">
+        <div id="subjectDetailTabs" class="grid grid-cols-2 rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-[#2a2642] dark:bg-[#131122]" role="tablist" aria-label="Subject details">
+          <button id="assessmentViewTab" type="button" role="tab" aria-selected="true" aria-controls="assessmentPanel" data-subject-detail-tab="grade" class="rounded-md px-2 py-2 text-[11px] font-semibold transition">Assessment &amp; Grade</button>
+          <button id="studyRevisionViewTab" type="button" role="tab" aria-selected="false" aria-controls="studyResourcesPanel" data-subject-detail-tab="study" class="rounded-md px-2 py-2 text-[11px] font-semibold transition">Study &amp; Revision</button>
+        </div>
         <div id="subjectContextContent" class="min-w-0 space-y-3"></div>
-        <section id="assessmentPanel" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
+        <section id="assessmentPanel" role="tabpanel" aria-labelledby="assessmentViewTab" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Assessments &amp; Grade</h2>
@@ -656,8 +672,18 @@
           </div>
           <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-[#2a2642] dark:bg-[#131122]">
             <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="text-slate-500 dark:text-slate-400">Running weighted grade</span>
+              <span class="text-slate-500 dark:text-slate-400">Current standing</span>
               <strong id="runningWeightedGrade" class="text-slate-900 dark:text-slate-100">—</strong>
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-md bg-white px-2 py-1.5 dark:bg-[#18152b]">
+                <span class="block text-slate-500 dark:text-slate-400">Graded weight</span>
+                <strong id="gradedWeightSummary" class="mt-0.5 block text-slate-800 dark:text-slate-200">0%</strong>
+              </div>
+              <div class="rounded-md bg-white px-2 py-1.5 dark:bg-[#18152b]">
+                <span class="block text-slate-500 dark:text-slate-400">Remaining weight</span>
+                <strong id="remainingWeightSummary" class="mt-0.5 block text-slate-800 dark:text-slate-200">100%</strong>
+              </div>
             </div>
             <div class="mt-2 flex items-center justify-between gap-2">
               <label for="targetGradeInput" class="text-xs text-slate-500 dark:text-slate-400">Target grade</label>
@@ -679,6 +705,17 @@
                   class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
               </div>
               <div class="grid grid-cols-2 gap-2">
+                <div class="col-span-2">
+                  <label for="assessmentCategoryInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Category</label>
+                  <select id="assessmentCategoryInput" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100">
+                    <option value="Assignment" selected>Assignment</option>
+                    <option value="Quiz">Quiz</option>
+                    <option value="Lab">Lab</option>
+                    <option value="Midterm">Midterm</option>
+                    <option value="Final">Final</option>
+                    <option value="Project">Project</option>
+                  </select>
+                </div>
                 <div>
                   <label for="assessmentWeightInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Weight (%)</label>
                   <input id="assessmentWeightInput" type="number" required min="0" max="100" step="0.1" placeholder="20"
@@ -713,10 +750,10 @@
             </form>
           </details>
         </section>
-        <section id="studyResourcesPanel" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
+        <section id="studyResourcesPanel" role="tabpanel" aria-labelledby="studyRevisionViewTab" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Study Notes &amp; References</h2>
-            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Scratchpad and saved links for this subject.</p>
+            <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Study &amp; Revision</h2>
+            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Revision topics, scratchpad and saved links for this subject.</p>
           </div>
           <div>
             <label for="studyScratchpadInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Quick notes</label>
@@ -803,6 +840,9 @@
             </div>
             <button id="editCurrentSpaceBtn" type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-violet-700 dark:border-[#37314f] dark:text-slate-200 dark:hover:bg-[#25213c] dark:hover:text-violet-300">
               Edit
+            </button>
+            <button id="subjectLifecycleToggleBtn" type="button" aria-pressed="true" class="rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20">
+              Archive subject
             </button>
           </div>
         </div>
@@ -1240,17 +1280,17 @@
           </div>
           <div id="quickPastePreview" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 dark:border-[#2a2642] dark:bg-[#131122]/70" aria-live="polite">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <p class="font-semibold text-slate-800 dark:text-slate-200"><span id="quickPasteValidCount">0</span> subjects ready</p>
+              <p class="font-semibold text-slate-800 dark:text-slate-200"><span id="quickPasteValidCount">0</span> unique subjects detected</p>
               <p class="text-violet-700 dark:text-violet-300"><span id="quickPasteSelectedCount">0</span> selected</p>
-              <p class="text-amber-700 dark:text-amber-300"><span id="quickPasteDuplicateCount">0</span> duplicates skipped</p>
+              <p class="text-amber-700 dark:text-amber-300"><span id="quickPasteDuplicateCount">0</span> possible duplicates</p>
             </div>
             <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Will create</p>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Unique subjects</p>
                 <ul id="quickPasteValidPreview" class="mt-1 max-h-24 space-y-1 overflow-y-auto text-xs text-slate-700 dark:text-slate-300"></ul>
               </div>
               <div>
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Skipped duplicates</p>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">Detected duplicates (unchecked by default)</p>
                 <ul id="quickPasteDuplicatePreview" class="mt-1 max-h-24 space-y-1 overflow-y-auto text-xs text-slate-600 dark:text-slate-400"></ul>
               </div>
             </div>
@@ -1775,6 +1815,17 @@
       return ['Not Started', 'In Progress', 'Revised'].includes(value) ? value : 'Not Started';
     }
 
+    function nextRevisionStatus(value) {
+      const statuses = ['Not Started', 'In Progress', 'Revised'];
+      return statuses[(statuses.indexOf(normalizeRevisionStatus(value)) + 1) % statuses.length];
+    }
+
+    function normalizeAssessmentCategory(value) {
+      return ['Quiz', 'Assignment', 'Lab', 'Midterm', 'Final', 'Project'].includes(value)
+        ? value
+        : 'Assignment';
+    }
+
     function normalizeAssessments(items) {
       return normalizeWorkspaceRecords(items).map((assessment, index) => {
         const maxScoreValue = Number(assessment.maxScore);
@@ -1789,6 +1840,7 @@
           ...assessment,
           id: String(assessment.id || `assessment-${index + 1}`),
           title: String(assessment.title || 'Untitled Assessment').trim(),
+          category: normalizeAssessmentCategory(assessment.category),
           weight,
           score,
           maxScore,
@@ -1902,6 +1954,7 @@
     }
 
     let isFocusView = false;
+    let currentSubjectDetailTab = 'grade';
     let isCommandCenter = false;
     let commandCenterFilter = 'ALL';
     let state = loadState();
@@ -2352,8 +2405,8 @@
 // --- SUBJECT FOCUS VIEW END ---
 
 // --- ACADEMIC WORKFLOW START ---
-    function calculateSubjectGrade(space) {
-      const assessments = normalizeAssessments(space.assessments);
+    function calculateSubjectGrade(space, sourceAssessments = space.assessments, targetGrade = space.targetGrade) {
+      const assessments = normalizeAssessments(sourceAssessments);
       const graded = assessments.filter((assessment) => assessment.score !== null && assessment.weight > 0);
       const gradedWeight = graded.reduce((sum, assessment) => sum + assessment.weight, 0);
       const weightedPoints = graded.reduce(
@@ -2361,29 +2414,29 @@
         0
       );
       const remainingWeight = Math.max(0, 100 - gradedWeight);
+      const target = Number.isFinite(Number(targetGrade)) ? Number(targetGrade) : 70;
       return {
         running: gradedWeight ? weightedPoints / gradedWeight : null,
         gradedWeight,
         weightedPoints,
         remainingWeight,
         needed: remainingWeight
-          ? ((Number.isFinite(Number(space.targetGrade)) ? Number(space.targetGrade) : 70) * 100 - weightedPoints) / remainingWeight
+          ? (target * 100 - weightedPoints) / remainingWeight
           : null
       };
     }
 
-    function renderAssessments(space) {
-      const assessments = normalizeAssessments(space.assessments);
-      const grade = calculateSubjectGrade(space);
+    function renderAssessmentGradeSummary(space, assessments = space.assessments, targetGrade = space.targetGrade) {
+      const grade = calculateSubjectGrade(space, assessments, targetGrade);
       const formatPercent = (value) => `${Number(value).toFixed(1).replace(/\.0$/, '')}%`;
-      document.getElementById('assessmentCountBadge').textContent = String(assessments.length);
-      document.getElementById('targetGradeInput').value = String(space.targetGrade);
       document.getElementById('runningWeightedGrade').textContent =
         grade.running === null ? '—' : formatPercent(grade.running);
+      document.getElementById('gradedWeightSummary').textContent = formatPercent(grade.gradedWeight);
+      document.getElementById('remainingWeightSummary').textContent = formatPercent(grade.remainingWeight);
 
       const scoreNeeded = document.getElementById('scoreNeededForTarget');
       if (grade.remainingWeight === 0) {
-        scoreNeeded.textContent = grade.weightedPoints >= Number(space.targetGrade) * 100
+        scoreNeeded.textContent = grade.weightedPoints >= Number(targetGrade) * 100
           ? 'Target grade secured with recorded assessments.'
           : 'Target grade is not reachable with no course weight remaining.';
       } else if (grade.needed <= 0) {
@@ -2393,6 +2446,51 @@
       } else {
         scoreNeeded.textContent = `Need ${formatPercent(grade.needed)} average on the remaining ${grade.remainingWeight.toFixed(1).replace(/\.0$/, '')}% of the course.`;
       }
+    }
+
+    function previewAssessmentGrade() {
+      const space = getActiveSpace();
+      if (!space) return;
+
+      const id = document.getElementById('assessmentIdInput').value;
+      const assessments = space.assessments.filter((assessment) => assessment.id !== id);
+      const weightValue = document.getElementById('assessmentWeightInput').value.trim();
+      const maxScore = Number(document.getElementById('assessmentMaxScoreInput').value);
+      const scoreValue = document.getElementById('assessmentScoreInput').value.trim();
+      const weight = Number(weightValue);
+      const score = scoreValue === '' ? null : Number(scoreValue);
+      if (
+        weightValue &&
+        Number.isFinite(weight) &&
+        weight >= 0 &&
+        weight <= 100 &&
+        Number.isFinite(maxScore) &&
+        maxScore > 0 &&
+        (score === null || (Number.isFinite(score) && score >= 0 && score <= maxScore))
+      ) {
+        assessments.push({
+          id: id || 'assessment-preview',
+          title: document.getElementById('assessmentTitleInput').value,
+          category: document.getElementById('assessmentCategoryInput').value,
+          weight,
+          score,
+          maxScore,
+          dueDate: document.getElementById('assessmentDueDateInput').value
+        });
+      }
+      const targetValue = document.getElementById('targetGradeInput').value.trim();
+      const targetGrade = targetValue && Number.isFinite(Number(targetValue))
+        ? Number(targetValue)
+        : space.targetGrade;
+      renderAssessmentGradeSummary(space, assessments, targetGrade);
+    }
+
+    function renderAssessments(space) {
+      const assessments = normalizeAssessments(space.assessments);
+      const formatPercent = (value) => `${Number(value).toFixed(1).replace(/\.0$/, '')}%`;
+      document.getElementById('assessmentCountBadge').textContent = String(assessments.length);
+      document.getElementById('targetGradeInput').value = String(space.targetGrade);
+      renderAssessmentGradeSummary(space);
 
       const list = document.getElementById('assessmentsList');
       list.innerHTML = assessments.length
@@ -2410,7 +2508,7 @@
                   <input type="checkbox" data-assessment-toggle="${escapeHtml(assessment.id)}" ${assessment.completed ? 'checked' : ''} aria-label="Mark ${escapeHtml(assessment.title)} complete" class="mt-0.5 h-3.5 w-3.5 shrink-0 accent-violet-500" />
                   <div class="min-w-0 flex-1">
                     <p class="break-words text-xs font-semibold ${assessment.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(assessment.title)}</p>
-                    <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(scoreText)} · ${assessment.weight}% weight${assessment.dueDate ? ` · ${escapeHtml(formatDateReadable(assessment.dueDate))}` : ''}</p>
+                    <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(assessment.category)} · ${escapeHtml(scoreText)} · ${assessment.weight}% weight${assessment.dueDate ? ` · ${escapeHtml(formatDateReadable(assessment.dueDate))}` : ''}</p>
                     <div class="mt-1 flex flex-wrap items-center gap-1.5">
                       ${urgency ? `<span class="rounded border px-1.5 py-0.5 text-[9px] font-semibold ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
                       ${assessment.isGroupWork ? '<span class="rounded border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-700 dark:text-indigo-300">Group Work</span>' : ''}
@@ -2454,6 +2552,26 @@
       }, 450);
     }
 
+    function renderSubjectDetailTabs() {
+      document.querySelectorAll('[data-subject-detail-tab]').forEach((button) => {
+        const selected = button.dataset.subjectDetailTab === currentSubjectDetailTab;
+        button.setAttribute('aria-selected', String(selected));
+        button.className = `rounded-md px-2 py-2 text-[11px] font-semibold transition ${
+          selected
+            ? 'bg-white text-violet-700 shadow-sm dark:bg-[#201d36] dark:text-violet-200'
+            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+        }`;
+      });
+    }
+
+    function setSubjectDetailTab(tab) {
+      currentSubjectDetailTab = tab === 'study' ? 'study' : 'grade';
+      if (currentSubjectDetailTab === 'study') {
+        document.getElementById('categoriesDetails').open = true;
+      }
+      renderAll();
+    }
+
     function getAssignmentCommandEntries() {
       return state.spaces.flatMap((space) => {
         if (space.lifecycleStatus === 'Archived') return [];
@@ -2473,6 +2591,16 @@
     function renderAssignmentCommandCenter() {
       const filter = document.getElementById('commandCenterFilter');
       commandCenterFilter = filter.value;
+      const subjectSelect = document.getElementById('commandCenterTaskSubjectInput');
+      const previousSubjectId = subjectSelect.value;
+      const activeSpaces = state.spaces.filter((space) => space.lifecycleStatus !== 'Archived');
+      subjectSelect.innerHTML = activeSpaces.length
+        ? activeSpaces.map((space) => `<option value="${escapeHtml(space.id)}">${escapeHtml(space.courseCode ? `${space.courseCode} · ${space.courseTitle || space.title}` : space.title)}</option>`).join('')
+        : '<option value="">No active subjects</option>';
+      if (activeSpaces.some((space) => space.id === previousSubjectId)) {
+        subjectSelect.value = previousSubjectId;
+      }
+      document.getElementById('commandCenterTaskSubmitBtn').disabled = activeSpaces.length === 0;
       const entries = getAssignmentCommandEntries().filter(({ item }) =>
         commandCenterFilter !== 'GROUP' || item.isGroupWork === true
       );
@@ -2487,6 +2615,7 @@
         const urgency = getUrgencyBadge(item.dueDate, item.status || 'To Do');
         const members = item.isGroupWork ? normalizeGroupMembers(item.groupMembers) : [];
         const kindLabel = kind === 'assessment' ? 'Assessment' : 'Task';
+        const categoryLabel = kind === 'assessment' ? normalizeAssessmentCategory(item.category) : '';
         const scoreLabel = kind === 'assessment' && item.score !== null
           ? `${item.score}/${item.maxScore}`
           : '';
@@ -2496,6 +2625,7 @@
             <div class="min-w-0 flex-1">
               <div class="mb-1.5 flex flex-wrap items-center gap-1.5">
                 <span class="rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${kind === 'assessment' ? 'border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-300' : 'border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300'}">${kindLabel}</span>
+                ${categoryLabel ? `<span class="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:border-[#37314f] dark:bg-[#201d36] dark:text-slate-300">${escapeHtml(categoryLabel)}</span>` : ''}
                 ${urgency ? `<span class="rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : '<span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-[#201d36] dark:text-slate-400">No due date</span>'}
                 ${item.isGroupWork ? '<span class="rounded-md border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">Group Work</span>' : ''}
                 ${scoreLabel ? `<span class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(scoreLabel)}</span>` : ''}
@@ -2518,9 +2648,11 @@
     function resetAssessmentForm() {
       document.getElementById('assessmentForm').reset();
       document.getElementById('assessmentIdInput').value = '';
+      document.getElementById('assessmentCategoryInput').value = 'Assignment';
       document.getElementById('assessmentMaxScoreInput').value = '100';
       document.getElementById('assessmentSubmitBtn').textContent = 'Add Assessment';
       document.getElementById('cancelAssessmentEditBtn').classList.add('hidden');
+      previewAssessmentGrade();
     }
 
     function openAssessmentEditor(assessmentId, spaceId = state.activeSpaceId) {
@@ -2528,9 +2660,14 @@
       const assessment = space?.assessments.find((item) => item.id === assessmentId);
       if (!space || !assessment) return;
       if (state.activeSpaceId !== space.id || isFocusView) switchSpace(space.id);
+      if (currentSubjectDetailTab !== 'grade') {
+        currentSubjectDetailTab = 'grade';
+        renderAll();
+      }
       document.getElementById('assessmentFormDetails').open = true;
       document.getElementById('assessmentIdInput').value = assessment.id;
       document.getElementById('assessmentTitleInput').value = assessment.title;
+      document.getElementById('assessmentCategoryInput').value = normalizeAssessmentCategory(assessment.category);
       document.getElementById('assessmentWeightInput').value = String(assessment.weight);
       document.getElementById('assessmentScoreInput').value = assessment.score === null ? '' : String(assessment.score);
       document.getElementById('assessmentMaxScoreInput').value = String(assessment.maxScore);
@@ -2539,6 +2676,7 @@
       document.getElementById('assessmentGroupMembersInput').value = assessment.groupMembers.join(', ');
       document.getElementById('assessmentSubmitBtn').textContent = 'Update Assessment';
       document.getElementById('cancelAssessmentEditBtn').classList.remove('hidden');
+      previewAssessmentGrade();
     }
 
     function toggleAssessmentCompleted(assessmentId, spaceId = state.activeSpaceId) {
@@ -2571,6 +2709,7 @@
       renderCustomQuickLinks();
       renderSpaceSwitcher();
       renderSubjectSidebar();
+      renderSubjectDetailTabs();
       const space = getActiveSpace();
       const emptyEl = document.getElementById('noSpacesEmptyState');
       const activeEl = document.getElementById('activeWorkspace');
@@ -2612,8 +2751,10 @@
       document.getElementById('subjectWorkspaceContent').classList.toggle('hidden', isFocusView);
       document.getElementById('focusViewPanel').classList.toggle('hidden', !isFocusView);
       document.getElementById('subjectContextContent').classList.toggle('hidden', isFocusView);
-      document.getElementById('assessmentPanel').classList.toggle('hidden', isFocusView);
-      document.getElementById('studyResourcesPanel').classList.toggle('hidden', isFocusView);
+      document.getElementById('subjectDetailTabs').classList.toggle('hidden', isFocusView);
+      document.getElementById('categoriesDetails').classList.toggle('hidden', currentSubjectDetailTab !== 'study');
+      document.getElementById('assessmentPanel').classList.toggle('hidden', isFocusView || currentSubjectDetailTab !== 'grade');
+      document.getElementById('studyResourcesPanel').classList.toggle('hidden', isFocusView || currentSubjectDetailTab !== 'study');
       document.getElementById('focusSummaryPanel').classList.toggle('hidden', !isFocusView);
       const showCommandCenter = isFocusView && isCommandCenter;
       document.getElementById('focusViewHeader').classList.toggle('hidden', showCommandCenter);
@@ -2810,6 +2951,7 @@
 
     function renderSpaceHeader(space) {
       const idx = state.spaces.findIndex((s) => s.id === space.id) + 1;
+      const isActive = space.lifecycleStatus !== 'Archived';
       document.getElementById('spaceAreaBadge').textContent = `${space.areaType} · Space ${idx}/${state.spaces.length}`;
       document.getElementById('spaceTitleDisplay').textContent = space.courseTitle || space.title;
       document.getElementById('subjectMetadataDisplay').textContent = [
@@ -2820,6 +2962,14 @@
       document.getElementById('activeSubjectAccent').className = `h-2.5 w-2.5 shrink-0 rounded-full ${getSubjectAccent(space.accentColor).dot}`;
       document.getElementById('spaceNotesDisplay').textContent =
         space.notes || 'No overview notes yet. Click Edit to add scope or guidelines.';
+      const lifecycleButton = document.getElementById('subjectLifecycleToggleBtn');
+      lifecycleButton.textContent = isActive ? 'Archive subject' : 'Restore subject';
+      lifecycleButton.setAttribute('aria-pressed', String(isActive));
+      lifecycleButton.className = `rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+        isActive
+          ? 'border-amber-300/70 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20'
+          : 'border-emerald-300/70 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20'
+      }`;
 
       const linksBar = document.getElementById('spaceLinksBar');
       const linkButtons = [];
@@ -3058,6 +3208,12 @@
       listEl.innerHTML = space.categories
         .map((cat) => {
           const isFiltered = state.filters.categoryId === cat.id;
+          const revisionStatus = normalizeRevisionStatus(cat.revisionStatus);
+          const revisionStatusStyle = revisionStatus === 'Revised'
+            ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+            : revisionStatus === 'In Progress'
+              ? 'border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+              : 'border-slate-200 bg-white text-slate-600 dark:border-[#37314f] dark:bg-[#18152b] dark:text-slate-300';
 // --- SEARCH PIN ARCHIVE START ---
           const catTasks = space.tasks.filter((t) => t.categoryId === cat.id && t.archived !== true);
 // --- SEARCH PIN ARCHIVE END ---
@@ -3132,9 +3288,7 @@
 
               <div class="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2 dark:border-[#2a2642]/90">
                 <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Revision</span>
-                <select data-revision-category-id="${escapeHtml(cat.id)}" aria-label="Revision status for ${escapeHtml(cat.name)}" class="max-w-36 rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-700 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#18152b] dark:text-slate-200">
-                  ${['Not Started', 'In Progress', 'Revised'].map((status) => `<option value="${status}" ${normalizeRevisionStatus(cat.revisionStatus) === status ? 'selected' : ''}>${status}</option>`).join('')}
-                </select>
+                <button type="button" data-revision-cycle="${escapeHtml(cat.id)}" aria-label="Revision status for ${escapeHtml(cat.name)}: ${revisionStatus}. Click to cycle status." title="Click to cycle revision status" class="max-w-36 rounded-md border px-2 py-1 text-[10px] font-semibold transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-violet-500/40 ${revisionStatusStyle}">${revisionStatus}</button>
               </div>
 
               ${
@@ -3927,17 +4081,18 @@
     let spaceCreateMode = 'single';
     const quickPasteSelections = new Map();
 
-    function getQuickPasteSelectionKey(title) {
-      return String(title || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    function getQuickPasteSelectionKey(title, occurrence) {
+      const normalizedTitle = String(title || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      return JSON.stringify([normalizedTitle, occurrence]);
     }
 
     function parseQuickPasteSubjects() {
       const existingTitles = new Set(
         state.spaces.map((space) => String(space.title || '').trim().replace(/\s+/g, ' ').toLowerCase())
       );
-      const seenTitles = new Set(existingTitles);
-      const titles = [];
-      const duplicates = [];
+      const seenTitles = new Set();
+      const titleOccurrences = new Map();
+      const entries = [];
 
       document.getElementById('quickPasteSubjectsInput').value.split(/\r?\n/).forEach((line) => {
         const title = line
@@ -3948,42 +4103,60 @@
         if (!title) return;
 
         const normalizedTitle = title.toLowerCase();
-        if (seenTitles.has(normalizedTitle)) {
-          duplicates.push(title);
-          return;
-        }
+        const occurrence = titleOccurrences.get(normalizedTitle) || 0;
+        titleOccurrences.set(normalizedTitle, occurrence + 1);
+        const alreadyExists = existingTitles.has(normalizedTitle);
+        const repeatedInPaste = seenTitles.has(normalizedTitle);
         seenTitles.add(normalizedTitle);
-        titles.push(title);
+        entries.push({
+          title,
+          key: getQuickPasteSelectionKey(title, occurrence),
+          isDuplicate: alreadyExists || repeatedInPaste,
+          duplicateReason: alreadyExists ? 'Already in workspace' : repeatedInPaste ? 'Repeated in paste' : ''
+        });
       });
 
-      return { titles, duplicates };
+      return {
+        entries,
+        uniqueEntries: entries.filter((entry) => !entry.isDuplicate),
+        duplicateEntries: entries.filter((entry) => entry.isDuplicate)
+      };
     }
 
     function renderQuickPastePreview() {
-      const { titles, duplicates } = parseQuickPasteSubjects();
-      document.getElementById('quickPasteValidCount').textContent = String(titles.length);
-      document.getElementById('quickPasteDuplicateCount').textContent = String(duplicates.length);
+      const { uniqueEntries, duplicateEntries } = parseQuickPasteSubjects();
+      document.getElementById('quickPasteValidCount').textContent = String(uniqueEntries.length);
+      document.getElementById('quickPasteDuplicateCount').textContent = String(duplicateEntries.length);
 
-      const validPreview = document.getElementById('quickPasteValidPreview');
-      validPreview.replaceChildren();
-      titles.forEach((title, index) => {
-        const key = getQuickPasteSelectionKey(title);
-        if (!quickPasteSelections.has(key)) quickPasteSelections.set(key, true);
+      const renderEntry = (entry) => {
+        if (!quickPasteSelections.has(entry.key)) {
+          quickPasteSelections.set(entry.key, !entry.isDuplicate);
+        }
         const item = document.createElement('li');
         const label = document.createElement('label');
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
-        checkbox.checked = quickPasteSelections.get(key);
-        checkbox.dataset.quickPasteIndex = String(index);
+        checkbox.checked = quickPasteSelections.get(entry.key) === true;
+        checkbox.dataset.quickPasteKey = entry.key;
         checkbox.className = 'mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer accent-violet-500';
         const titleText = document.createElement('span');
-        titleText.textContent = title;
+        titleText.textContent = entry.title;
         label.className = 'flex cursor-pointer items-start gap-2';
         label.append(checkbox, titleText);
+        if (entry.duplicateReason) {
+          const reason = document.createElement('span');
+          reason.className = 'ml-1 rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:text-amber-300';
+          reason.textContent = entry.duplicateReason;
+          label.appendChild(reason);
+        }
         item.appendChild(label);
-        validPreview.appendChild(item);
-      });
-      if (!titles.length) {
+        return item;
+      };
+
+      const validPreview = document.getElementById('quickPasteValidPreview');
+      validPreview.replaceChildren();
+      uniqueEntries.forEach((entry) => validPreview.appendChild(renderEntry(entry)));
+      if (!uniqueEntries.length) {
         const emptyItem = document.createElement('li');
         emptyItem.textContent = 'No subjects to create yet.';
         validPreview.appendChild(emptyItem);
@@ -3991,13 +4164,17 @@
 
       const duplicatePreview = document.getElementById('quickPasteDuplicatePreview');
       duplicatePreview.replaceChildren();
-      (duplicates.length ? duplicates : ['None']).forEach((title) => {
-        const item = document.createElement('li');
-        item.textContent = title;
-        duplicatePreview.appendChild(item);
+      duplicateEntries.forEach((entry) => {
+        duplicatePreview.appendChild(renderEntry(entry));
       });
+      if (!duplicateEntries.length) {
+        const item = document.createElement('li');
+        item.textContent = 'No duplicates found.';
+        duplicatePreview.appendChild(item);
+      }
 
-      const selectedCount = titles.filter((title) => quickPasteSelections.get(getQuickPasteSelectionKey(title))).length;
+      const selectedCount = [...uniqueEntries, ...duplicateEntries]
+        .filter((entry) => quickPasteSelections.get(entry.key) === true).length;
       document.getElementById('quickPasteSelectedCount').textContent = String(selectedCount);
       const submitButton = document.getElementById('spaceSubmitButton');
       submitButton.textContent = `Create ${selectedCount} Subject${selectedCount === 1 ? '' : 's'}`;
@@ -4273,6 +4450,10 @@
         commandCenterFilter = event.target.value;
         renderAssignmentCommandCenter();
       });
+      document.getElementById('subjectDetailTabs').addEventListener('click', (event) => {
+        const tab = event.target.closest('[data-subject-detail-tab]');
+        if (tab) setSubjectDetailTab(tab.dataset.subjectDetailTab);
+      });
       document.getElementById('sidebarAddSubjectBtn').addEventListener('click', openNewSpaceModal);
       document.getElementById('sidebarSubjectsList').addEventListener('click', (event) => {
         const subjectButton = event.target.closest('button[data-sidebar-subject-id]');
@@ -4310,6 +4491,14 @@
       document.getElementById('emptyCreateSpaceBtn').addEventListener('click', openNewSpaceModal);
       document.getElementById('editCurrentSpaceBtn').addEventListener('click', () => openEditCurrentSpaceModal());
       document.getElementById('deleteCurrentSpaceBtn').addEventListener('click', () => deleteCurrentSpace());
+      document.getElementById('subjectLifecycleToggleBtn').addEventListener('click', () => {
+        const space = getActiveSpace();
+        if (!space) return;
+        space.lifecycleStatus = space.lifecycleStatus === 'Archived' ? 'Active' : 'Archived';
+        saveState();
+        renderAll();
+        showToast(space.lifecycleStatus === 'Archived' ? 'Subject archived' : 'Subject restored');
+      });
 
       document.getElementById('openAddCategoryMenuBtn').addEventListener('click', openAddCategoryModal);
       document.getElementById('inlineAddCategoryBtn').addEventListener('click', openAddCategoryModal);
@@ -4389,12 +4578,10 @@
       document.getElementById('singleSubjectModeBtn').addEventListener('click', () => setSpaceCreateMode('single'));
       document.getElementById('quickPasteModeBtn').addEventListener('click', () => setSpaceCreateMode('quickPaste'));
       document.getElementById('quickPasteSubjectsInput').addEventListener('input', renderQuickPastePreview);
-      document.getElementById('quickPasteValidPreview').addEventListener('change', (event) => {
-        const checkbox = event.target.closest('input[data-quick-paste-index]');
+      document.getElementById('quickPastePreview').addEventListener('change', (event) => {
+        const checkbox = event.target.closest('input[data-quick-paste-key]');
         if (!checkbox) return;
-        const title = parseQuickPasteSubjects().titles[Number(checkbox.dataset.quickPasteIndex)];
-        if (!title) return;
-        quickPasteSelections.set(getQuickPasteSelectionKey(title), checkbox.checked);
+        quickPasteSelections.set(checkbox.dataset.quickPasteKey, checkbox.checked);
         renderQuickPastePreview();
       });
       document.getElementById('quickPasteSemesterInput').addEventListener('change', (event) => {
@@ -4402,12 +4589,12 @@
       });
       document.getElementById('spaceTitleInput').addEventListener('input', (event) => renderCourseMetadataPreview(event.target.value));
 
-      document.getElementById('categoriesList').addEventListener('change', (event) => {
-        const select = event.target.closest('select[data-revision-category-id]');
+      document.getElementById('categoriesList').addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-revision-cycle]');
         const space = getActiveSpace();
-        const category = space?.categories.find((item) => item.id === select?.dataset.revisionCategoryId);
-        if (!category || !select) return;
-        category.revisionStatus = normalizeRevisionStatus(select.value);
+        const category = space?.categories.find((item) => item.id === button?.dataset.revisionCycle);
+        if (!category || !button) return;
+        category.revisionStatus = nextRevisionStatus(category.revisionStatus);
         saveState();
         renderAll();
       });
@@ -4454,6 +4641,7 @@
 
         const assessmentData = {
           title,
+          category: normalizeAssessmentCategory(document.getElementById('assessmentCategoryInput').value),
           weight,
           score,
           maxScore,
@@ -4483,9 +4671,12 @@
         document.getElementById('assessmentFormDetails').open = false;
         renderAll();
       });
+      document.getElementById('assessmentForm').addEventListener('input', previewAssessmentGrade);
+      document.getElementById('assessmentForm').addEventListener('change', previewAssessmentGrade);
       document.getElementById('cancelAssessmentEditBtn').addEventListener('click', () => {
         resetAssessmentForm();
       });
+      document.getElementById('targetGradeInput').addEventListener('input', previewAssessmentGrade);
       document.getElementById('targetGradeInput').addEventListener('change', (event) => {
         const space = getActiveSpace();
         const target = Number(event.target.value);
@@ -4548,6 +4739,40 @@
           toggleAssessmentCompleted(checkbox.dataset.commandId, checkbox.dataset.commandSpace);
         }
       });
+      document.getElementById('commandCenterTaskForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const titleInput = document.getElementById('commandCenterTaskTitleInput');
+        const space = state.spaces.find((item) => item.id === document.getElementById('commandCenterTaskSubjectInput').value);
+        const dueDate = document.getElementById('commandCenterTaskDueDateInput').value;
+        const title = titleInput.value.trim();
+        if (!space || space.lifecycleStatus === 'Archived' || !title || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+          showToast('Choose an active subject, task title, and valid due date.', 'error');
+          return;
+        }
+
+        const id = `tsk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        space.tasks.unshift({
+          id,
+          title,
+          categoryId: '',
+          status: 'To Do',
+          priority: 'Medium',
+          dueDate,
+          resourceUrl: '',
+          canvaUrl: '',
+          isGroupWork: false,
+          groupMembers: [],
+          instructions: '',
+          pinned: false,
+          archived: false,
+          steps: []
+        });
+        saveState();
+        event.target.reset();
+        document.getElementById('commandCenterTaskDetails').open = false;
+        renderAll();
+        showToast('Task added to the deadline list');
+      });
       document.getElementById('commandCenterFilter').addEventListener('change', renderAssignmentCommandCenter);
       document.getElementById('assignmentCommandCenterList').addEventListener('click', (event) => {
         const button = event.target.closest('button[data-command-edit]');
@@ -4563,9 +4788,9 @@
         e.preventDefault();
         const editId = document.getElementById('spaceEditIdInput').value;
         if (!editId && spaceCreateMode === 'quickPaste') {
-          const { titles, duplicates } = parseQuickPasteSubjects();
-          const selectedTitles = titles.filter((title) => quickPasteSelections.get(getQuickPasteSelectionKey(title)) === true);
-          if (!selectedTitles.length) return;
+          const { entries, uniqueEntries, duplicateEntries } = parseQuickPasteSubjects();
+          const selectedEntries = entries.filter((entry) => quickPasteSelections.get(entry.key) === true);
+          if (!selectedEntries.length) return;
 
           const targetDate = document.getElementById('quickPasteTargetDateInput').value;
           const accentColor = normalizeSubjectAccent(document.getElementById('quickPasteAccentInput').value);
@@ -4573,7 +4798,7 @@
           const semester = semesterSelect === 'CUSTOM'
             ? document.getElementById('quickPasteCustomSemesterInput').value.trim()
             : semesterSelect;
-          const createdSpaces = selectedTitles.map((title) => createBlankSpace({ title, targetDate, accentColor, semester }));
+          const createdSpaces = selectedEntries.map(({ title }) => createBlankSpace({ title, targetDate, accentColor, semester }));
           state.spaces.push(...createdSpaces);
           state.activeSpaceId = createdSpaces[createdSpaces.length - 1].id;
           isFocusView = false;
@@ -4583,12 +4808,13 @@
           saveState();
           closeModal('spaceModal');
           renderAll();
-          const skippedMessage = duplicates.length
-            ? `; skipped ${duplicates.length} duplicate${duplicates.length === 1 ? '' : 's'}`
+          const skippedDuplicateCount = duplicateEntries.filter((entry) => quickPasteSelections.get(entry.key) !== true).length;
+          const skippedMessage = skippedDuplicateCount
+            ? `; left ${skippedDuplicateCount} duplicate${skippedDuplicateCount === 1 ? '' : 's'} unchecked`
             : '';
-          const unselectedCount = titles.length - selectedTitles.length;
-          const unselectedMessage = unselectedCount
-            ? `; left ${unselectedCount} unselected`
+          const unselectedUniqueCount = uniqueEntries.filter((entry) => quickPasteSelections.get(entry.key) !== true).length;
+          const unselectedMessage = unselectedUniqueCount
+            ? `; ${unselectedUniqueCount} unique subject${unselectedUniqueCount === 1 ? '' : 's'} not selected`
             : '';
           showToast(`Created ${createdSpaces.length} subject${createdSpaces.length === 1 ? '' : 's'}${skippedMessage}${unselectedMessage}`);
           return;
