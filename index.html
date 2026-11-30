@@ -928,6 +928,20 @@
       <form id="spaceForm" class="space-y-3.5">
         <input type="hidden" id="spaceEditIdInput" />
 
+        <div id="spaceCreateModeSwitch" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-[#2a2642] dark:bg-[#131122]" role="group" aria-label="Subject creation mode">
+          <div class="grid grid-cols-2 gap-1">
+            <button type="button" id="singleSubjectModeBtn" aria-pressed="true" aria-controls="spaceSingleSubjectFields"
+              class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white dark:text-slate-200 dark:hover:bg-[#201d36]">
+              Single Subject
+            </button>
+            <button type="button" id="quickPasteModeBtn" aria-pressed="false" aria-controls="quickPastePanel"
+              class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-white dark:text-slate-400 dark:hover:bg-[#201d36]">
+              Quick Paste
+            </button>
+          </div>
+        </div>
+
+        <div id="spaceSingleSubjectFields" class="space-y-3.5">
         <div>
           <label for="spaceTitleInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Title *</label>
           <input
@@ -1032,6 +1046,53 @@
             class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           ></textarea>
         </div>
+        </div>
+
+        <section id="quickPastePanel" class="hidden space-y-3.5" aria-labelledby="quickPasteHeading">
+          <div>
+            <h4 id="quickPasteHeading" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Add subjects from a list</h4>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Paste one subject per line. Numbered or bulleted lines are supported.</p>
+            <label for="quickPasteSubjectsInput" class="sr-only">Subject list</label>
+            <textarea id="quickPasteSubjectsInput" rows="5"
+              placeholder="Biology&#10;- Chemistry&#10;1. World History"
+              class="mt-2 w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"></textarea>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label for="quickPasteTargetDateInput" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Shared Target Date (optional)</label>
+              <input id="quickPasteTargetDateInput" type="date"
+                class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20" />
+            </div>
+            <div>
+              <label for="quickPasteAccentInput" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Default Accent Color</label>
+              <select id="quickPasteAccentInput"
+                class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20">
+                <option value="violet">Violet</option>
+                <option value="cyan">Cyan</option>
+                <option value="emerald">Emerald</option>
+                <option value="amber">Amber</option>
+                <option value="rose">Rose</option>
+                <option value="indigo">Indigo</option>
+              </select>
+            </div>
+          </div>
+          <div id="quickPastePreview" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 dark:border-[#2a2642] dark:bg-[#131122]/70" aria-live="polite">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <p class="font-semibold text-slate-800 dark:text-slate-200"><span id="quickPasteValidCount">0</span> subjects ready</p>
+              <p class="text-amber-700 dark:text-amber-300"><span id="quickPasteDuplicateCount">0</span> duplicates skipped</p>
+            </div>
+            <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Will create</p>
+                <ul id="quickPasteValidPreview" class="mt-1 max-h-24 space-y-1 overflow-y-auto text-xs text-slate-700 dark:text-slate-300"></ul>
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Skipped duplicates</p>
+                <ul id="quickPasteDuplicatePreview" class="mt-1 max-h-24 space-y-1 overflow-y-auto text-xs text-slate-600 dark:text-slate-400"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <div class="flex items-center justify-end gap-2 pt-2">
           <button
@@ -1042,8 +1103,9 @@
             Cancel
           </button>
           <button
+            id="spaceSubmitButton"
             type="submit"
-            class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition shadow-xs"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50 transition shadow-xs"
           >
             Save Space
           </button>
@@ -3332,6 +3394,100 @@
     }
 // --- MODAL TRANSITIONS END ---
 
+// --- QUICK PASTE SUBJECTS START ---
+    let spaceCreateMode = 'single';
+
+    function parseQuickPasteSubjects() {
+      const existingTitles = new Set(
+        state.spaces.map((space) => String(space.title || '').trim().replace(/\s+/g, ' ').toLowerCase())
+      );
+      const seenTitles = new Set(existingTitles);
+      const titles = [];
+      const duplicates = [];
+
+      document.getElementById('quickPasteSubjectsInput').value.split(/\r?\n/).forEach((line) => {
+        const title = line
+          .replace(/^\s*/, '')
+          .replace(/^(?:[-*•]\s+|\d+[.)]\s+)/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!title) return;
+
+        const normalizedTitle = title.toLowerCase();
+        if (seenTitles.has(normalizedTitle)) {
+          duplicates.push(title);
+          return;
+        }
+        seenTitles.add(normalizedTitle);
+        titles.push(title);
+      });
+
+      return { titles, duplicates };
+    }
+
+    function renderQuickPastePreview() {
+      const { titles, duplicates } = parseQuickPasteSubjects();
+      document.getElementById('quickPasteValidCount').textContent = String(titles.length);
+      document.getElementById('quickPasteDuplicateCount').textContent = String(duplicates.length);
+
+      const renderList = (listId, entries, emptyLabel) => {
+        const list = document.getElementById(listId);
+        list.replaceChildren();
+        (entries.length ? entries : [emptyLabel]).forEach((entry) => {
+          const item = document.createElement('li');
+          item.textContent = entry;
+          list.appendChild(item);
+        });
+      };
+      renderList('quickPasteValidPreview', titles, 'No subjects to create yet.');
+      renderList('quickPasteDuplicatePreview', duplicates, 'None');
+
+      const submitButton = document.getElementById('spaceSubmitButton');
+      submitButton.textContent = `Create ${titles.length} Subject${titles.length === 1 ? '' : 's'}`;
+      submitButton.disabled = titles.length === 0;
+    }
+
+    function setSpaceCreateMode(mode) {
+      spaceCreateMode = mode === 'quickPaste' ? 'quickPaste' : 'single';
+      const quickPaste = spaceCreateMode === 'quickPaste';
+      const editing = Boolean(document.getElementById('spaceEditIdInput').value);
+      const modeSwitch = document.getElementById('spaceCreateModeSwitch');
+      const singleFields = document.getElementById('spaceSingleSubjectFields');
+      const quickPastePanel = document.getElementById('quickPastePanel');
+      const singleButton = document.getElementById('singleSubjectModeBtn');
+      const quickButton = document.getElementById('quickPasteModeBtn');
+
+      modeSwitch.classList.toggle('hidden', editing);
+      singleFields.classList.toggle('hidden', quickPaste);
+      singleFields.querySelectorAll('input, select, textarea').forEach((field) => {
+        field.disabled = quickPaste;
+      });
+      document.getElementById('spaceTitleInput').required = !quickPaste;
+      quickPastePanel.classList.toggle('hidden', !quickPaste);
+
+      singleButton.setAttribute('aria-pressed', String(!quickPaste));
+      quickButton.setAttribute('aria-pressed', String(quickPaste));
+      singleButton.className = `rounded-lg px-3 py-2 text-sm font-semibold transition ${
+        quickPaste
+          ? 'text-slate-500 hover:bg-white dark:text-slate-400 dark:hover:bg-[#201d36]'
+          : 'bg-white text-slate-800 shadow-sm dark:bg-[#201d36] dark:text-slate-100'
+      }`;
+      quickButton.className = `rounded-lg px-3 py-2 text-sm font-semibold transition ${
+        quickPaste
+          ? 'bg-white text-slate-800 shadow-sm dark:bg-[#201d36] dark:text-slate-100'
+          : 'text-slate-500 hover:bg-white dark:text-slate-400 dark:hover:bg-[#201d36]'
+      }`;
+
+      const submitButton = document.getElementById('spaceSubmitButton');
+      if (quickPaste) {
+        renderQuickPastePreview();
+      } else {
+        submitButton.textContent = 'Save Space';
+        submitButton.disabled = false;
+      }
+    }
+// --- QUICK PASTE SUBJECTS END ---
+
     function openConfirmModal(title, message, onProceed) {
       const titleEl = document.getElementById('confirmModalTitle');
       const messageEl = document.getElementById('confirmModalMessage');
@@ -3356,6 +3512,10 @@
       document.getElementById('spaceCanvaUrlInput').value = '';
       document.getElementById('spaceNotesInput').value = '';
       document.querySelector('input[name="subjectAccentColor"][value="violet"]').checked = true;
+      document.getElementById('quickPasteSubjectsInput').value = '';
+      document.getElementById('quickPasteTargetDateInput').value = '';
+      document.getElementById('quickPasteAccentInput').value = 'violet';
+      setSpaceCreateMode('single');
       openModal('spaceModal');
       document.getElementById('spaceTitleInput').focus();
     }
@@ -3375,6 +3535,7 @@
       const accentColor = normalizeSubjectAccent(space.accentColor);
       const accentInput = document.querySelector(`input[name="subjectAccentColor"][value="${accentColor}"]`);
       if (accentInput) accentInput.checked = true;
+      setSpaceCreateMode('single');
       openModal('spaceModal');
       document.getElementById('spaceTitleInput').focus();
     }
@@ -3616,9 +3777,36 @@
         });
       });
 
+      document.getElementById('singleSubjectModeBtn').addEventListener('click', () => setSpaceCreateMode('single'));
+      document.getElementById('quickPasteModeBtn').addEventListener('click', () => setSpaceCreateMode('quickPaste'));
+      document.getElementById('quickPasteSubjectsInput').addEventListener('input', renderQuickPastePreview);
+
       document.getElementById('spaceForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const editId = document.getElementById('spaceEditIdInput').value;
+        if (!editId && spaceCreateMode === 'quickPaste') {
+          const { titles, duplicates } = parseQuickPasteSubjects();
+          if (!titles.length) return;
+
+          const targetDate = document.getElementById('quickPasteTargetDateInput').value;
+          const accentColor = normalizeSubjectAccent(document.getElementById('quickPasteAccentInput').value);
+          const createdSpaces = titles.map((title) => createBlankSpace({ title, targetDate, accentColor }));
+          state.spaces.push(...createdSpaces);
+          state.activeSpaceId = createdSpaces[createdSpaces.length - 1].id;
+          isFocusView = false;
+          state.filters.categoryId = 'ALL';
+          state.filters.logCategoryId = 'ALL';
+
+          saveState();
+          closeModal('spaceModal');
+          renderAll();
+          const skippedMessage = duplicates.length
+            ? `; skipped ${duplicates.length} duplicate${duplicates.length === 1 ? '' : 's'}`
+            : '';
+          showToast(`Created ${createdSpaces.length} subject${createdSpaces.length === 1 ? '' : 's'}${skippedMessage}`);
+          return;
+        }
+
         const title = document.getElementById('spaceTitleInput').value.trim();
         const areaType = document.getElementById('spaceAreaTypeInput').value;
         const targetDate = document.getElementById('spaceTargetDateInput').value;
