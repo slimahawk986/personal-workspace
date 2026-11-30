@@ -97,7 +97,7 @@ export function createFirestoreDataLayer({ db, auth, app }) {
     };
   }
 
-  function buildCollectionData(workspace) {
+  function buildCollectionData(workspace, uid) {
     const normalized = normalizeWorkspace(workspace);
     const desired = Object.fromEntries(COLLECTION_NAMES.map((name) => [name, new Map()]));
     const put = (collectionName, key, data) => {
@@ -117,7 +117,13 @@ export function createFirestoreDataLayer({ db, auth, app }) {
 
       space.assessments.forEach((assessment, index) => {
         const id = String(assessment.id || `${subjectId}-assessment-${index + 1}`);
-        put("assessments", `${subjectId}::${id}`, { ...assessment, id, subjectId, sortOrder: index });
+        put("assessments", `${subjectId}::${id}`, {
+          ...assessment,
+          id,
+          subjectId,
+          userId: uid,
+          sortOrder: index
+        });
       });
       space.tasks.forEach((task, index) => {
         const id = String(task.id || `${subjectId}-task-${index + 1}`);
@@ -370,7 +376,7 @@ export function createFirestoreDataLayer({ db, auth, app }) {
     if (!uid || auth.currentUser?.uid !== uid) {
       throw new Error("Cannot save workspace data for a user who is not signed in.");
     }
-    const { normalized, desired } = buildCollectionData(workspace);
+    const { normalized, desired } = buildCollectionData(workspace, uid);
     const existing = cachedUid === uid ? cachedSnapshots : null;
 
     const operations = [];
@@ -510,7 +516,10 @@ export function createFirestoreDataLayer({ db, auth, app }) {
     for (const name of COLLECTION_NAMES) {
       const collectionRef = collection(db, "users", uid, name);
       for (const item of snapshot.collections[name]) {
-        operations.push({ ref: doc(collectionRef, item.id), data: item.data });
+        const data = name === "assessments"
+          ? { ...item.data, userId: uid }
+          : item.data;
+        operations.push({ ref: doc(collectionRef, item.id), data });
       }
     }
 
