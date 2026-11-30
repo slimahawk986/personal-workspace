@@ -1,6 +1,6 @@
 {
-  "name": "Personal Workspace",
-  "short_name": "Workspace",
+  "name": "Nexus Workspace",
+  "short_name": "Nexus",
   "description": "Organize subjects, course projects, tasks, and notes.",
   "start_url": "./index.html",
   "scope": "./",

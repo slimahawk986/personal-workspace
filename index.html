@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Personal Workspace — Calm Work &amp; Project Organizer</title>
+  <title>Nexus Workspace — Calm Work &amp; Project Organizer</title>
   <meta name="theme-color" content="#0b0a14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -115,7 +115,7 @@
 <div id="authGateModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4">
   <div class="bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200 dark:border-[#2a2642] max-w-md w-full p-6 shadow-float space-y-4">
     <div class="space-y-1">
-      <h2 class="text-xl font-extrabold text-slate-900 dark:text-slate-100">Personal Workspace</h2>
+      <h2 class="text-xl font-extrabold text-slate-900 dark:text-slate-100">Nexus Workspace</h2>
       <p id="authModeSubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
         Sign in to your account or create a new one to continue.
       </p>
@@ -242,7 +242,7 @@
           </div>
 
           <div class="shrink-0 mr-1">
-            <div class="font-bold text-sm tracking-tight text-slate-900 dark:text-slate-100 leading-tight">Workspace</div>
+            <div class="font-bold text-sm tracking-tight text-slate-900 dark:text-slate-100 leading-tight">Nexus Workspace</div>
             <div class="hidden text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Personal workspace</div>
           </div>
 
@@ -543,8 +543,8 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <details class="max-w-4xl mx-auto group">
-      <summary class="cursor-pointer list-none text-xs font-medium text-slate-500 transition hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-300">
+    <details class="group w-full rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2 dark:border-[#2a2642]/90 dark:bg-[#18152b]/70">
+      <summary class="flex min-h-7 cursor-pointer list-none items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-300">
         <span class="inline-flex items-center gap-1.5">
           <svg class="h-3.5 w-3.5 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
@@ -552,7 +552,7 @@
           Quick links
         </span>
       </summary>
-      <div id="quickLinksContent" class="mt-2 rounded-xl border border-slate-200/80 bg-white p-3 dark:border-[#2a2642] dark:bg-[#18152b]"></div>
+      <div id="quickLinksContent" class="mt-2 min-w-0 border-t border-slate-200/70 pt-2 dark:border-[#2a2642]"></div>
     </details>
 
     <!-- Empty Workspace State (shown when there are 0 spaces) -->
@@ -563,7 +563,7 @@
         </svg>
       </div>
       <div class="space-y-1.5">
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">Your Personal Workspace is Empty</h1>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">Your Nexus Workspace is Empty</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
           Start with a blank slate. Create a space or project to organize categories, tasks, step-by-step checklists, due dates, progress notes, and Microsoft 365 links.
         </p>
@@ -621,8 +621,8 @@
         </section>
       </div>
 
-      <aside id="workspaceContextPane" class="min-w-0 space-y-4 lg:col-span-2 xl:col-span-1">
-        <div id="subjectContextContent" class="space-y-4"></div>
+      <aside id="workspaceContextPane" class="min-w-0 space-y-3 lg:col-span-2 xl:col-span-1">
+        <div id="subjectContextContent" class="min-w-0 space-y-3"></div>
         <section id="focusSummaryPanel" class="hidden surface-card rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
           <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Deadline summary</h2>
           <div class="mt-3 space-y-2 text-xs">
@@ -666,7 +666,7 @@
             <span id="spaceAreaBadge" class="sr-only"></span>
             <div class="flex min-w-0 items-center gap-2">
               <span id="activeSubjectAccent" class="h-2.5 w-2.5 shrink-0 rounded-full bg-violet-500" aria-hidden="true"></span>
-              <h1 id="spaceTitleDisplay" class="truncate text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"></h1>
+              <h1 id="spaceTitleDisplay" class="min-w-0 whitespace-normal break-words text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"></h1>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -691,15 +691,15 @@
           </div>
         </div>
         <details class="mt-3 border-t border-slate-100 pt-3 dark:border-[#2a2642]">
-          <summary class="cursor-pointer text-xs font-medium text-slate-500 hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-300">Overview &amp; links</summary>
+          <summary class="cursor-pointer text-xs font-medium text-slate-500 hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-300">Overview &amp; guidelines</summary>
           <p id="spaceNotesDisplay" class="mt-3 whitespace-pre-line text-xs leading-relaxed text-slate-600 dark:text-slate-400"></p>
-          <div id="spaceLinksBar" class="mt-3 flex flex-wrap items-center gap-2"></div>
         </details>
+        <div id="spaceLinksBar" class="mt-3 flex flex-wrap items-center gap-2"></div>
       </section>
 
       <div class="space-y-5">
-        <details id="categoriesDetails" class="group surface-card overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5">
+        <details id="categoriesDetails" class="group surface-card min-w-0 overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-3">
             <span class="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
               Categories &amp; Modules
               <span id="categoryCountBadge" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-[#201d36] dark:text-slate-300">0</span>
@@ -708,8 +708,8 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
             </svg>
           </summary>
-          <div class="space-y-3 border-t border-slate-100 px-4 pb-4 pt-3 dark:border-[#2a2642]">
-            <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 space-y-3 border-t border-slate-100 px-3 pb-3 pt-3 dark:border-[#2a2642]">
+            <div class="flex min-w-0 items-center justify-between gap-2">
               <p class="text-xs text-slate-500 dark:text-slate-400">Modules, topics, notes and checklists.</p>
               <button id="inlineAddCategoryBtn" type="button" class="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-950/30">+ Add</button>
             </div>
@@ -818,29 +818,29 @@
           </section>
 
           <!-- Integrated Progress & Note Log Panel -->
-          <section class="surface-card bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200/90 dark:border-[#2a2642]/90 p-4 sm:p-5 shadow-card dark:shadow-card-dark space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Progress &amp; Note Log</h2>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Capture quick progress notes, reminders, or blockers with timestamps.</p>
+          <section class="surface-card min-w-0 space-y-3 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] dark:shadow-card-dark sm:p-4">
+            <div class="flex min-w-0 items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Progress &amp; Note Log</h2>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Quick updates, notes, and reminders.</p>
               </div>
-              <span id="logCountBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 dark:bg-[#201d36] text-slate-700 dark:text-slate-300">0</span>
+              <span id="logCountBadge" class="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-[#201d36] dark:text-slate-300">0</span>
             </div>
 
-            <form id="noteLogForm" class="bg-slate-50 dark:bg-[#131122] rounded-xl p-3.5 border border-slate-200/80 dark:border-[#2a2642] space-y-2.5">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <form id="noteLogForm" class="min-w-0 space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50 p-3 dark:border-[#2a2642] dark:bg-[#131122]">
+              <div class="grid min-w-0 grid-cols-1 gap-2">
                 <div>
-                  <label for="logCategorySelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Category</label>
+                  <label for="logCategorySelect" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Category</label>
                   <select
                     id="logCategorySelect"
-                    class="w-full rounded-lg border border-slate-200 dark:border-[#37314f]/90 bg-white dark:bg-[#131122] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-violet-500 focus:outline-none"
+                    class="block w-full min-w-0 max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f]/90 dark:bg-[#131122] dark:text-slate-100"
                   ></select>
                 </div>
                 <div>
-                  <label for="logTypeSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Entry Type</label>
+                  <label for="logTypeSelect" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Entry Type</label>
                   <select
                     id="logTypeSelect"
-                    class="w-full rounded-lg border border-slate-200 dark:border-[#37314f]/90 bg-white dark:bg-[#131122] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-violet-500 focus:outline-none"
+                    class="block w-full min-w-0 max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f]/90 dark:bg-[#131122] dark:text-slate-100"
                   >
                     <option value="Progress">Progress</option>
                     <option value="Note">Note</option>
@@ -849,66 +849,63 @@
                 </div>
               </div>
 
-              <div class="flex flex-col sm:flex-row gap-2">
+              <div class="flex min-w-0 flex-col gap-2">
                 <label for="logMessageInput" class="sr-only">Note or progress update</label>
                 <input
                   id="logMessageInput"
                   type="text"
                   required
-                  placeholder="Write a quick progress update, note, or reminder..."
-                  class="flex-1 rounded-lg border border-slate-200 dark:border-[#37314f]/90 bg-white dark:bg-[#131122] px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+                  placeholder="Quick update or reminder..."
+                  class="block w-full min-w-0 max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-[#37314f]/90 dark:bg-[#131122] dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
                 <button
                   type="submit"
-                  class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-violet-400 transition shrink-0"
+                  class="inline-flex max-w-full self-end items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 dark:bg-violet-500 dark:text-slate-950 dark:hover:bg-violet-400"
                 >
                   <span>Add Entry</span>
                 </button>
               </div>
             </form>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label for="logSearchInput" class="sr-only">Search notes and activity</label>
-                <input id="logSearchInput" type="search" placeholder="Search notes and activity..."
-                  class="w-full rounded-lg border border-slate-200 dark:border-[#2a2642] bg-slate-50/80 dark:bg-[#131122]/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none" />
-              </div>
-              <div>
-                <label for="logOrganizationFilter" class="sr-only">Filter notes by archive status</label>
-                <select id="logOrganizationFilter"
-                  class="w-full rounded-lg border border-slate-200 dark:border-[#2a2642] bg-slate-50/80 dark:bg-[#131122]/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-violet-500 focus:outline-none">
-                  <option value="ALL">All active notes</option>
-                  <option value="PINNED">Pinned</option>
-                  <option value="ARCHIVED">Archived</option>
-                </select>
-              </div>
-            </div>
+            <label for="logSearchInput" class="sr-only">Search notes and activity</label>
+            <input id="logSearchInput" type="search" placeholder="Search notes..."
+              class="block w-full min-w-0 max-w-full rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2 text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none dark:border-[#2a2642] dark:bg-[#131122]/70 dark:text-slate-300" />
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label for="logFilterCategory" class="sr-only">Filter log by category</label>
-                <select
-                  id="logFilterCategory"
-                  class="w-full rounded-lg border border-slate-200 dark:border-[#2a2642] bg-slate-50/80 dark:bg-[#131122]/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-violet-500 focus:outline-none"
-                >
-                  <option value="ALL">All Categories</option>
-                </select>
+            <details class="group min-w-0 rounded-lg border border-slate-200/80 dark:border-[#2a2642]">
+              <summary class="cursor-pointer list-none px-3 py-2 text-xs font-medium text-slate-600 transition hover:text-violet-700 dark:text-slate-300 dark:hover:text-violet-300">
+                Search &amp; filter options
+              </summary>
+              <div class="grid min-w-0 grid-cols-1 gap-2 border-t border-slate-200/70 p-2 dark:border-[#2a2642]">
+                <div>
+                  <label for="logOrganizationFilter" class="sr-only">Filter notes by archive status</label>
+                  <select id="logOrganizationFilter"
+                    class="block w-full min-w-0 max-w-full rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2 text-sm font-medium text-slate-700 focus:border-violet-500 focus:outline-none dark:border-[#2a2642] dark:bg-[#131122]/70 dark:text-slate-300">
+                    <option value="ALL">All active notes</option>
+                    <option value="PINNED">Pinned</option>
+                    <option value="ARCHIVED">Archived</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="logFilterCategory" class="sr-only">Filter log by category</label>
+                  <select id="logFilterCategory"
+                    class="block w-full min-w-0 max-w-full rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2 text-sm font-medium text-slate-700 focus:border-violet-500 focus:outline-none dark:border-[#2a2642] dark:bg-[#131122]/70 dark:text-slate-300">
+                    <option value="ALL">All Categories</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="logFilterType" class="sr-only">Filter log by entry type</label>
+                  <select id="logFilterType"
+                    class="block w-full min-w-0 max-w-full rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2 text-sm font-medium text-slate-700 focus:border-violet-500 focus:outline-none dark:border-[#2a2642] dark:bg-[#131122]/70 dark:text-slate-300">
+                    <option value="ALL">All Types</option>
+                    <option value="Progress">Progress</option>
+                    <option value="Note">Note</option>
+                    <option value="Blocker">Blocker</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label for="logFilterType" class="sr-only">Filter log by entry type</label>
-                <select
-                  id="logFilterType"
-                  class="w-full rounded-lg border border-slate-200 dark:border-[#2a2642] bg-slate-50/80 dark:bg-[#131122]/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-violet-500 focus:outline-none"
-                >
-                  <option value="ALL">All Types</option>
-                  <option value="Progress">Progress</option>
-                  <option value="Note">Note</option>
-                  <option value="Blocker">Blocker</option>
-                </select>
-              </div>
-            </div>
+            </details>
 
-            <div id="noteLogList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+            <div id="noteLogList" class="min-w-0 max-h-[420px] space-y-2.5 overflow-y-auto pr-1"></div>
           </section>
         </div>
       </div>
@@ -1012,6 +1009,15 @@
               id="spaceDriveUrlInput"
               type="url"
               placeholder="https://...sharepoint.com/... or OneDrive link"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+            />
+          </div>
+          <div>
+            <label for="spaceCanvaUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Canva / Slides Link (optional)</label>
+            <input
+              id="spaceCanvaUrlInput"
+              type="url"
+              placeholder="https://www.canva.com/design/..."
               class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
@@ -1198,6 +1204,16 @@
             id="taskResourceUrlInput"
             type="url"
             placeholder="https://... (optional document, workbook, or link)"
+            class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+          />
+        </div>
+
+        <div>
+          <label for="taskCanvaUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Canva / Presentation Link (optional)</label>
+          <input
+            id="taskCanvaUrlInput"
+            type="url"
+            placeholder="https://www.canva.com/design/... (optional)"
             class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           />
         </div>
@@ -1512,12 +1528,14 @@
         return {
           ...source,
           accentColor: normalizeSubjectAccent(source.accentColor),
+          canvaUrl: sanitizeHttpUrl(source.canvaUrl),
           categories: normalizeWorkspaceRecords(source.categories).map((category) => ({
             ...category,
             steps: normalizeChecklistSteps(category.steps)
           })),
           tasks: normalizeOrganizationRecords(source.tasks).map((task) => ({
             ...task,
+            canvaUrl: sanitizeHttpUrl(task.canvaUrl),
             steps: normalizeChecklistSteps(task.steps)
           })),
           logs: normalizeOrganizationRecords(source.logs)
@@ -1543,7 +1561,7 @@
         .filter(Boolean);
     }
 
-    function createBlankSpace({ title, areaType = 'Coursework', targetDate = '', notes = '', teamsUrl = '', driveUrl = '', accentColor = 'violet' }) {
+    function createBlankSpace({ title, areaType = 'Coursework', targetDate = '', notes = '', teamsUrl = '', driveUrl = '', canvaUrl = '', accentColor = 'violet' }) {
       return {
         id: 'space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         title: title.trim(),
@@ -1553,6 +1571,7 @@
         notes: notes.trim(),
         teamsUrl: sanitizeHttpUrl(teamsUrl),
         driveUrl: sanitizeHttpUrl(driveUrl),
+        canvaUrl: sanitizeHttpUrl(canvaUrl),
         createdAt: new Date().toISOString(),
         categories: [],
         tasks: [],
@@ -1589,12 +1608,14 @@
           notes: String(s.notes || '').trim(),
           teamsUrl: sanitizeHttpUrl(s.teamsUrl || ''),
           driveUrl: sanitizeHttpUrl(s.driveUrl || ''),
+          canvaUrl: sanitizeHttpUrl(s.canvaUrl || ''),
           createdAt: s.createdAt || new Date().toISOString(),
           categories: Array.isArray(s.categories) ? s.categories : [],
           tasks: Array.isArray(s.tasks)
             ? s.tasks.filter(isWorkspaceRecord).map((t) => ({
                 ...t,
-                resourceUrl: sanitizeHttpUrl(t.resourceUrl || '')
+                resourceUrl: sanitizeHttpUrl(t.resourceUrl || ''),
+                canvaUrl: sanitizeHttpUrl(t.canvaUrl || '')
               }))
             : [],
           logs: Array.isArray(s.logs) ? s.logs : []
@@ -1897,8 +1918,8 @@
             }">
             <span class="h-8 w-1 shrink-0 rounded-full ${accent.dot}" aria-hidden="true"></span>
             <span class="min-w-0 flex-1">
-              <span class="block truncate text-xs font-semibold ${isSelected ? accent.text : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(space.title || 'Untitled Subject')}</span>
-              <span class="mt-0.5 block truncate text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(space.areaType || 'Coursework')} · ${openTasks} active</span>
+              <span class="block whitespace-normal break-words text-xs font-semibold leading-snug ${isSelected ? accent.text : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(space.title || 'Untitled Subject')}</span>
+              <span class="mt-0.5 block whitespace-normal break-words text-[10px] leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(space.areaType || 'Coursework')} · ${openTasks} active</span>
             </span>
           </button>
         `;
@@ -1952,6 +1973,7 @@
               <div class="space-y-2">
                 ${entries.map(({ space, task }) => {
                   const accent = getSubjectAccent(space.accentColor);
+                  const canvaUrl = sanitizeHttpUrl(task.canvaUrl);
                   const dueDate = task.dueDate
                     ? `Due ${formatDateReadable(task.dueDate)}`
                     : 'No due date';
@@ -1965,6 +1987,7 @@
                             <span class="truncate">${escapeHtml(space.title || 'Untitled Subject')}</span>
                           </button>
                           <span class="rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${getPriorityStyle(task.priority)}">${escapeHtml(task.priority || 'Medium')}</span>
+                          ${canvaUrl ? `<a href="${escapeHtml(canvaUrl)}" target="_blank" rel="noopener noreferrer" title="Open Canva presentation" aria-label="Open Canva presentation" class="rounded-md border border-violet-500/25 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold text-violet-700 transition hover:bg-violet-500/20 dark:text-violet-300">Canva</a>` : ''}
                         </div>
                         <h3 class="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(task.title)}</h3>
                         <p class="mt-1 text-[11px] ${group.tone}">${escapeHtml(dueDate)}</p>
@@ -2222,7 +2245,7 @@
       document.getElementById('spaceTitleDisplay').textContent = space.title;
       document.getElementById('activeSubjectAccent').className = `h-2.5 w-2.5 shrink-0 rounded-full ${getSubjectAccent(space.accentColor).dot}`;
       document.getElementById('spaceNotesDisplay').textContent =
-        space.notes || 'No overview notes yet. Click Edit to add scope, guidelines, or Microsoft 365 links.';
+        space.notes || 'No overview notes yet. Click Edit to add scope or guidelines.';
 
       const linksBar = document.getElementById('spaceLinksBar');
       const linkButtons = [];
@@ -2256,7 +2279,27 @@
           </a>
         `);
       }
+      const canvaUrl = sanitizeHttpUrl(space.canvaUrl);
+      if (canvaUrl) {
+        linkButtons.push(`
+          <a
+            href="${escapeHtml(canvaUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open Canva presentation"
+            aria-label="Open Canva presentation"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/25 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-500/20 dark:text-violet-300"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-5 3-3 2 2 3-4" />
+            </svg>
+            <span>Canva</span>
+          </a>
+        `);
+      }
       linksBar.innerHTML = linkButtons.join('');
+      linksBar.classList.toggle('hidden', linkButtons.length === 0);
 
       document.getElementById('spaceTargetDateDisplay').textContent = formatDateReadable(space.targetDate);
       const daysLeftDisplay = document.getElementById('spaceDaysLeftDisplay');
@@ -2477,10 +2520,10 @@
                 >
                   ${
                     cat.focus
-                      ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryPillStyle(cat.id)} mb-1">${escapeHtml(cat.focus)}</span>`
+                      ? `                      <span class="mb-1 inline-block max-w-full break-words rounded-md border px-2 py-0.5 text-[10px] font-semibold ${getCategoryPillStyle(cat.id)}">${escapeHtml(cat.focus)}</span>`
                       : ''
                   }
-                  <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 group-hover:text-violet-600 dark:group-hover:text-violet-400 truncate transition">
+                  <div class="break-words text-xs font-bold leading-snug text-slate-900 transition group-hover:text-violet-600 dark:text-slate-100 dark:group-hover:text-violet-400 sm:text-sm">
                     ${escapeHtml(cat.name)}
                   </div>
                 </button>
@@ -2632,6 +2675,7 @@
           const mailUrl = buildOutlookMailUrl(task, space);
           const calendarUrl = buildOutlookCalendarUrl(task, space);
           const safeResourceUrl = sanitizeHttpUrl(task.resourceUrl);
+          const safeCanvaUrl = sanitizeHttpUrl(task.canvaUrl);
 
           const stepsHtml = steps.length
             ? `<div class="bg-slate-50 dark:bg-[#131122] rounded-xl p-3 border border-slate-200/80 dark:border-[#2a2642] space-y-1">
@@ -2675,7 +2719,7 @@
                     }
                     ${
                       cat
-                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getCategoryPillStyle(cat.id)}">
+                        ? `<span class="inline-flex max-w-full whitespace-normal break-words items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getCategoryPillStyle(cat.id)}">
                             ${escapeHtml(cat.name)}
                           </span>`
                         : ''
@@ -2764,6 +2808,20 @@
                         </a>`
                       : ''
                   }
+                  ${
+                    safeCanvaUrl
+                      ? `<a
+                          href="${escapeHtml(safeCanvaUrl)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Open Canva presentation"
+                          aria-label="Open Canva presentation"
+                          class="inline-flex items-center gap-1 rounded-lg border border-violet-500/25 bg-violet-500/10 px-2.5 py-1 text-[11px] font-semibold text-violet-700 transition hover:bg-violet-500/20 dark:text-violet-300"
+                        >
+                          <span>Canva</span>
+                        </a>`
+                      : ''
+                  }
                   <a
                     href="${escapeHtml(mailUrl)}"
                     target="_blank"
@@ -2842,15 +2900,15 @@
 // --- SEARCH PIN ARCHIVE END ---
           const cat = space.categories.find((c) => c.id === entry.categoryId);
           return `
-            <div class="rounded-xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/80 dark:border-[#2a2642]'} bg-slate-50/70 dark:bg-[#131122] p-3 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0 rounded-xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/80 dark:border-[#2a2642]'} bg-slate-50/70 p-3 space-y-1.5 dark:bg-[#131122]">
+            <div class="flex min-w-0 items-start justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getLogTypeStyle(entry.type)}">
                     ${escapeHtml(entry.type)}
                   </span>
                   ${
                     cat
-                      ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryPillStyle(cat.id)}">
+                      ? `<span class="max-w-full break-words px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryPillStyle(cat.id)}">
                           ${escapeHtml(cat.name)}
                         </span>`
                       : ''
@@ -2880,7 +2938,7 @@
                   </button>
                 </div>
               </div>
-              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(entry.message)}</p>
+              <p class="break-words text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">${escapeHtml(entry.message)}</p>
             </div>
           `;
         })
@@ -3295,6 +3353,7 @@
       document.getElementById('spaceTargetDateInput').value = '';
       document.getElementById('spaceTeamsUrlInput').value = '';
       document.getElementById('spaceDriveUrlInput').value = '';
+      document.getElementById('spaceCanvaUrlInput').value = '';
       document.getElementById('spaceNotesInput').value = '';
       document.querySelector('input[name="subjectAccentColor"][value="violet"]').checked = true;
       openModal('spaceModal');
@@ -3311,6 +3370,7 @@
       document.getElementById('spaceTargetDateInput').value = space.targetDate || '';
       document.getElementById('spaceTeamsUrlInput').value = space.teamsUrl || '';
       document.getElementById('spaceDriveUrlInput').value = space.driveUrl || '';
+      document.getElementById('spaceCanvaUrlInput').value = space.canvaUrl || '';
       document.getElementById('spaceNotesInput').value = space.notes || '';
       const accentColor = normalizeSubjectAccent(space.accentColor);
       const accentInput = document.querySelector(`input[name="subjectAccentColor"][value="${accentColor}"]`);
@@ -3366,6 +3426,7 @@
       document.getElementById('taskPriorityInput').value = 'Medium';
       document.getElementById('taskDueDateInput').value = '';
       document.getElementById('taskResourceUrlInput').value = '';
+      document.getElementById('taskCanvaUrlInput').value = '';
       document.getElementById('taskInstructionsInput').value = '';
       document.getElementById('taskStepsInput').value = '';
       openModal('taskModal');
@@ -3387,6 +3448,7 @@
       document.getElementById('taskPriorityInput').value = task.priority || 'Medium';
       document.getElementById('taskDueDateInput').value = task.dueDate || '';
       document.getElementById('taskResourceUrlInput').value = task.resourceUrl || '';
+      document.getElementById('taskCanvaUrlInput').value = task.canvaUrl || '';
       document.getElementById('taskInstructionsInput').value = task.instructions || '';
       document.getElementById('taskStepsInput').value = (task.steps || []).map((s) => s.text).join('\n');
       openModal('taskModal');
@@ -3562,8 +3624,14 @@
         const targetDate = document.getElementById('spaceTargetDateInput').value;
         const teamsUrl = sanitizeHttpUrl(document.getElementById('spaceTeamsUrlInput').value);
         const driveUrl = sanitizeHttpUrl(document.getElementById('spaceDriveUrlInput').value);
+        const rawCanvaUrl = document.getElementById('spaceCanvaUrlInput').value.trim();
+        const canvaUrl = sanitizeHttpUrl(rawCanvaUrl);
         const notes = document.getElementById('spaceNotesInput').value.trim();
         const accentColor = normalizeSubjectAccent(document.querySelector('input[name="subjectAccentColor"]:checked')?.value);
+        if (rawCanvaUrl && !canvaUrl) {
+          showToast('Canva link must use an http or https URL.', 'error');
+          return;
+        }
         if (!title) return;
 
         if (editId) {
@@ -3574,12 +3642,13 @@
             target.targetDate = targetDate;
             target.teamsUrl = teamsUrl;
             target.driveUrl = driveUrl;
+            target.canvaUrl = canvaUrl;
             target.notes = notes;
             target.accentColor = accentColor;
           }
           showToast('Space updated');
         } else {
-          const created = createBlankSpace({ title, areaType, targetDate, notes, teamsUrl, driveUrl, accentColor });
+          const created = createBlankSpace({ title, areaType, targetDate, notes, teamsUrl, driveUrl, canvaUrl, accentColor });
           state.spaces.push(created);
           state.activeSpaceId = created.id;
           isFocusView = false;
@@ -3663,6 +3732,8 @@
         const priority = document.getElementById('taskPriorityInput').value;
         const dueDate = document.getElementById('taskDueDateInput').value;
         const resourceUrl = sanitizeHttpUrl(document.getElementById('taskResourceUrlInput').value);
+        const rawCanvaUrl = document.getElementById('taskCanvaUrlInput').value.trim();
+        const canvaUrl = sanitizeHttpUrl(rawCanvaUrl);
         const instructions = document.getElementById('taskInstructionsInput').value.trim();
         const lines = document
           .getElementById('taskStepsInput')
@@ -3670,6 +3741,10 @@
           .map((l) => l.trim())
           .filter(Boolean);
 
+        if (rawCanvaUrl && !canvaUrl) {
+          showToast('Canva link must use an http or https URL.', 'error');
+          return;
+        }
         if (!title) return;
 
         if (id) {
@@ -3682,6 +3757,7 @@
             existing.priority = priority;
             existing.dueDate = dueDate;
             existing.resourceUrl = resourceUrl;
+            existing.canvaUrl = canvaUrl;
             existing.instructions = instructions;
             existing.steps = lines.map((text, idx) => ({
               id: `tstep-${id}-${idx}-${Date.now()}`,
@@ -3700,6 +3776,7 @@
             priority,
             dueDate,
             resourceUrl,
+            canvaUrl,
             instructions,
 // --- SEARCH PIN ARCHIVE START ---
             pinned: false,

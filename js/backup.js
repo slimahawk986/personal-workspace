@@ -82,12 +82,14 @@ export function initializeBackupUi(app) {
           notes: String(space.notes || "").trim(),
           teamsUrl: app.sanitizeHttpUrl(space.teamsUrl || ""),
           driveUrl: app.sanitizeHttpUrl(space.driveUrl || ""),
+          canvaUrl: app.sanitizeHttpUrl(space.canvaUrl || ""),
           createdAt: space.createdAt || new Date().toISOString(),
           categories: Array.isArray(space.categories) ? space.categories : [],
           tasks: Array.isArray(space.tasks)
             ? space.tasks.map((task) => ({
                 ...task,
-                resourceUrl: app.sanitizeHttpUrl(task.resourceUrl || "")
+                resourceUrl: app.sanitizeHttpUrl(task.resourceUrl || ""),
+                canvaUrl: app.sanitizeHttpUrl(task.canvaUrl || "")
               }))
             : [],
           logs: Array.isArray(space.logs) ? space.logs : []
@@ -141,7 +143,7 @@ export function initializeBackupUi(app) {
     const state = app.getState();
     const exportedAt = new Date();
     const lines = [
-      "# Personal Workspace",
+      "# Nexus Workspace",
       "",
       `Exported: ${exportedAt.toLocaleString()}`,
       ""
@@ -156,6 +158,7 @@ export function initializeBackupUi(app) {
       lines.push(`- Area: ${escapeMarkdown(space.areaType || "Coursework")}`);
       if (space.createdAt) lines.push(`- Created: ${escapeMarkdown(formatExportTimestamp(space.createdAt))}`);
       if (space.targetDate) lines.push(`- Target date: ${escapeMarkdown(space.targetDate)}`);
+      if (space.canvaUrl) lines.push(`- Canva presentation: ${escapeMarkdown(space.canvaUrl)}`);
       lines.push("");
 
       if (space.notes) {
@@ -176,6 +179,7 @@ export function initializeBackupUi(app) {
           lines.push(summary);
           if (task.createdAt) lines.push(`  - Created: ${escapeMarkdown(formatExportTimestamp(task.createdAt))}`);
           if (task.instructions) lines.push(`  - Notes: ${escapeMarkdown(task.instructions)}`);
+          if (task.canvaUrl) lines.push(`  - Canva presentation: ${escapeMarkdown(task.canvaUrl)}`);
           (Array.isArray(task.steps) ? task.steps : []).forEach((step) => {
             lines.push(`  - [${step.done ? "x" : " "}] ${escapeMarkdown(step.text || "Untitled item")}`);
           });
