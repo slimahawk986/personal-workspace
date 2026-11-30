@@ -10,6 +10,7 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { initializeAccountManagement } from "./account.js";
 import { initializeCloudSync } from "./cloud-sync.js";
+import { createFirestoreDataLayer } from "./firestore-data.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDeoZCT-UjewiLh4KbLZBIFSXkWXS_XxCw",
@@ -24,8 +25,9 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const workspaceApi = window.workspaceApp;
-const accountManagement = initializeAccountManagement({ auth, db, app: workspaceApi });
-const cloudSync = initializeCloudSync({ auth, db, app: workspaceApi });
+const firestoreData = createFirestoreDataLayer({ db, auth, app: workspaceApi });
+const accountManagement = initializeAccountManagement({ auth, app: workspaceApi, firestoreData });
+const cloudSync = initializeCloudSync({ auth, app: workspaceApi, firestoreData });
 
 const authForm = document.getElementById("authForm");
 const authEmail = document.getElementById("authEmail");

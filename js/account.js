@@ -5,14 +5,7 @@ import {
   signOut,
   deleteUser
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import {
-  doc,
-  getDoc,
-  setDoc,
-  deleteDoc
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-export function initializeAccountManagement({ auth, db, app }) {
+export function initializeAccountManagement({ auth, app, firestoreData }) {
   const accountBtn = document.getElementById("accountBtn");
   const accountModal = document.getElementById("accountModal");
   const closeAccountModalBtn = document.getElementById("closeAccountModalBtn");
@@ -150,31 +143,34 @@ export function initializeAccountManagement({ auth, db, app }) {
   deleteAccountBtn?.addEventListener("click", async () => {
     const user = auth.currentUser;
     if (!user || !window.confirm("Delete your account and its cloud workspace? This cannot be undone.")) return;
-    const workspaceRef = doc(db, "workspaces", user.uid);
-    let workspaceSnapshot;
-    let workspaceDeleted = false;
+    let dataSnapshot;
     try {
-      workspaceSnapshot = await getDoc(workspaceRef);
-      if (workspaceSnapshot.exists()) {
-        await deleteDoc(workspaceRef);
-        workspaceDeleted = true;
-      }
+      dataSnapshot = await firestoreData.snapshotUserData(user.uid);
+      await firestoreData.deleteUserData(user.uid, dataSnapshot);
       await deleteUser(user);
     } catch (error) {
-      if (workspaceDeleted && workspaceSnapshot?.exists()) {
+      if (dataSnapshot && auth.currentUser?.uid === user.uid) {
         try {
-          await setDoc(workspaceRef, workspaceSnapshot.data());
+          await firestoreData.restoreUserData(user.uid, dataSnapshot);
         } catch (restoreError) {
           setAccountMessage(
             accountActionMessage,
-            `${getAccountErrorMessage(error, "deleting your account")} The workspace could not be restored: ${restoreError.message}`,
+            `${getAccountErrorMessage(error, "deleting your account")} Workspace data could not be restored: ${restoreError.message}`,
             true
           );
           return;
         }
       }
       setAccountMessage(accountActionMessage, getAccountErrorMessage(error, "deleting your account"), true);
+      return;
     }
+    try {
+      localStorage.removeItem(app.storageKey);
+    } catch {
+      app.showToast("Account deleted, but local workspace data could not be cleared.", "error");
+    }
+    app.setState(app.getEmptyState());
+    app.renderAll();
   });
 
   signOutBtn?.addEventListener("click", async () => {

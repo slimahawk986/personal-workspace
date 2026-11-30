@@ -1,10 +1,4 @@
-import {
-  doc,
-  getDoc,
-  setDoc
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-export function initializeCloudSync({ auth, db, app }) {
+export function initializeCloudSync({ auth, app, firestoreData }) {
   const cloudSyncBtn = document.getElementById("cloudSyncBtn");
   const cloudSyncDot = document.getElementById("cloudSyncDot");
   const cloudSyncLabel = document.getElementById("cloudSyncLabel");
@@ -70,7 +64,7 @@ export function initializeCloudSync({ auth, db, app }) {
     const revisionAtLoadStart = localWorkspaceRevision;
     setCloudSyncStatus(navigator.onLine ? "syncing" : "offline");
     try {
-      const snap = await getDoc(doc(db, "workspaces", user.uid));
+      const cloudData = await firestoreData.load(user.uid);
       if (auth.currentUser?.uid !== user.uid) return;
       cloudLoadPending = false;
       if (pendingLocalSync && pendingLocalSyncUid !== user.uid) {
@@ -84,20 +78,24 @@ export function initializeCloudSync({ auth, db, app }) {
         await syncWorkspaceToCloud();
         return;
       }
-      if (snap.exists() && snap.data()?.workspace) {
-        const cloud = snap.data().workspace;
+      if (cloudData?.workspace) {
+        const cloud = cloudData.workspace;
         const state = app.getState();
-        if (Array.isArray(cloud.spaces)) {
-          state.spaces = app.normalizeWorkspaceOrganizationFlags(cloud.spaces);
-        }
-        if (cloud.activeSpaceId !== undefined) state.activeSpaceId = cloud.activeSpaceId;
-        if (cloud.customLinks) state.customLinks = app.normalizeCustomLinks(cloud.customLinks);
-        if (cloud.filters) state.filters = { ...app.getEmptyState().filters, ...cloud.filters };
+        state.spaces = cloud.spaces;
+        state.activeSpaceId = cloud.activeSpaceId;
+        state.customLinks = cloud.customLinks;
+        state.filters = { ...app.getEmptyState().filters, ...cloud.filters };
         localStorage.setItem(app.storageKey, JSON.stringify(state));
         app.renderAll();
-        pendingLocalSync = false;
-        pendingLocalSyncUid = null;
-        markCloudWorkspaceSynced(snap.data()?.updatedAt);
+        if (cloudData.needsMigration) {
+          pendingLocalSync = true;
+          pendingLocalSyncUid = user.uid;
+          await syncWorkspaceToCloud();
+        } else {
+          pendingLocalSync = false;
+          pendingLocalSyncUid = null;
+          markCloudWorkspaceSynced(cloudData.updatedAt);
+        }
       } else {
         await syncWorkspaceToCloud();
       }
@@ -138,11 +136,7 @@ export function initializeCloudSync({ auth, db, app }) {
         const themeSnapshot = app.getTheme() || "light";
         setCloudSyncStatus("syncing");
         try {
-          await setDoc(
-            doc(db, "workspaces", user.uid),
-            { workspace: workspaceSnapshot, theme: themeSnapshot, updatedAt },
-            { merge: true }
-          );
+          await firestoreData.save(user.uid, workspaceSnapshot, themeSnapshot, updatedAt);
           if (!navigator.onLine) {
             pendingLocalSync = true;
             pendingLocalSyncUid = user.uid;

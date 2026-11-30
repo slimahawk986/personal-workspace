@@ -1,0 +1,433 @@
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const DATA_SCHEMA_VERSION = 1;
+const COLLECTION_NAMES = ["subjects", "assessments", "tasks", "studyItems"];
+const MAX_BATCH_OPERATIONS = 450;
+const LEGACY_WORKSPACE_DOCUMENT_LIMIT_BYTES = 900_000;
+
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function timestampValue(value) {
+  const timestamp = value ? new Date(value).getTime() : Number.NaN;
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+
+function stableStringify(value) {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (isRecord(value)) {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function decodeDocumentId(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function safeDocumentId(value, fallback) {
+  const id = String(value || fallback).trim();
+  return encodeURIComponent(id || fallback);
+}
+
+export function createFirestoreDataLayer({ db, auth, app }) {
+  function normalizeSpaces(rawSpaces) {
+    const spaces = (Array.isArray(rawSpaces) ? rawSpaces : [])
+      .filter(isRecord)
+      .map((space, spaceIndex) => {
+        const id = String(space.id || `subject-${spaceIndex + 1}`);
+        return {
+          ...space,
+          id,
+          title: String(space.title || "Untitled Subject").trim(),
+          categories: (Array.isArray(space.categories) ? space.categories : [])
+            .filter(isRecord)
+            .map((category, index) => ({
+              ...category,
+              id: String(category.id || `${id}-module-${index + 1}`)
+            })),
+          tasks: (Array.isArray(space.tasks) ? space.tasks : [])
+            .filter(isRecord)
+            .map((task, index) => ({
+              ...task,
+              id: String(task.id || `${id}-task-${index + 1}`)
+            })),
+          logs: (Array.isArray(space.logs) ? space.logs : [])
+            .filter(isRecord)
+            .map((entry, index) => ({
+              ...entry,
+              id: String(entry.id || `${id}-log-${index + 1}`)
+            }))
+        };
+      });
+    return app.normalizeWorkspaceOrganizationFlags(spaces);
+  }
+
+  function normalizeWorkspace(workspace) {
+    const empty = app.getEmptyState();
+    const source = isRecord(workspace) ? workspace : {};
+    const spaces = normalizeSpaces(source.spaces);
+    return {
+      ...empty,
+      ...source,
+      spaces,
+      activeSpaceId: spaces.some((space) => space.id === source.activeSpaceId)
+        ? source.activeSpaceId
+        : (spaces[0]?.id || null),
+      customLinks: app.normalizeCustomLinks(source.customLinks),
+      filters: { ...empty.filters, ...(isRecord(source.filters) ? source.filters : {}) }
+    };
+  }
+
+  function buildCollectionData(workspace) {
+    const normalized = normalizeWorkspace(workspace);
+    const desired = Object.fromEntries(COLLECTION_NAMES.map((name) => [name, new Map()]));
+    const put = (collectionName, key, data) => {
+      desired[collectionName].set(safeDocumentId(key, `${collectionName}-item`), data);
+    };
+
+    normalized.spaces.forEach((space, spaceIndex) => {
+      const subjectId = String(space.id || `subject-${spaceIndex + 1}`);
+      const subject = { ...space };
+      delete subject.assessments;
+      delete subject.tasks;
+      delete subject.categories;
+      delete subject.logs;
+      delete subject.scratchpad;
+      delete subject.references;
+      put("subjects", subjectId, { ...subject, id: subjectId, sortOrder: spaceIndex });
+
+      space.assessments.forEach((assessment, index) => {
+        const id = String(assessment.id || `${subjectId}-assessment-${index + 1}`);
+        put("assessments", `${subjectId}::${id}`, { ...assessment, id, subjectId, sortOrder: index });
+      });
+      space.tasks.forEach((task, index) => {
+        const id = String(task.id || `${subjectId}-task-${index + 1}`);
+        put("tasks", `${subjectId}::${id}`, { ...task, id, subjectId, sortOrder: index });
+      });
+
+      const addStudyItem = (kind, itemId, payload, sortOrder = 0) => {
+        put("studyItems", `${subjectId}::${kind}::${itemId}`, {
+          subjectId,
+          kind,
+          itemId: String(itemId),
+          sortOrder,
+          payload
+        });
+      };
+      space.categories.forEach((category, index) => {
+        addStudyItem("module", category.id || `${subjectId}-module-${index + 1}`, category, index);
+      });
+      addStudyItem("scratchpad", "scratchpad", String(space.scratchpad || ""));
+      space.references.forEach((reference, index) => {
+        addStudyItem("reference", reference.id || `${subjectId}-reference-${index + 1}`, reference, index);
+      });
+      space.logs.forEach((entry, index) => {
+        addStudyItem("log", entry.id || `${subjectId}-log-${index + 1}`, entry, index);
+      });
+    });
+
+    return { normalized, desired };
+  }
+
+  async function readCollections(uid) {
+    const snapshots = await Promise.all(
+      COLLECTION_NAMES.map((name) => getDocs(collection(db, "users", uid, name)))
+    );
+    return Object.fromEntries(COLLECTION_NAMES.map((name, index) => [name, snapshots[index]]));
+  }
+
+  function hydrateWorkspace(collections, metadata) {
+    const rawSpaces = collections.subjects.docs.map((snapshot) => {
+      const data = snapshot.data();
+      return {
+        ...data,
+        id: String(data.id || decodeDocumentId(snapshot.id)),
+        assessments: [],
+        tasks: [],
+        categories: [],
+        logs: [],
+        references: [],
+        scratchpad: ""
+      };
+    });
+    rawSpaces.sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0));
+    rawSpaces.forEach((space) => delete space.sortOrder);
+    const spacesById = new Map(rawSpaces.map((space) => [space.id, space]));
+
+    for (const snapshot of collections.assessments.docs) {
+      const data = snapshot.data();
+      if (!isRecord(data)) continue;
+      const space = spacesById.get(String(data.subjectId || ""));
+      if (!space) continue;
+      const { subjectId, sortOrder, ...assessment } = data;
+      space.assessments.push({
+        ...assessment,
+        id: String(assessment.id || snapshot.id),
+        sortOrder: Number(sortOrder) || 0
+      });
+    }
+
+    for (const snapshot of collections.tasks.docs) {
+      const data = snapshot.data();
+      if (!isRecord(data)) continue;
+      const space = spacesById.get(String(data.subjectId || ""));
+      if (!space) continue;
+      const { subjectId, sortOrder, ...task } = data;
+      space.tasks.push({
+        ...task,
+        id: String(task.id || snapshot.id),
+        sortOrder: Number(sortOrder) || 0
+      });
+    }
+
+    for (const snapshot of collections.studyItems.docs) {
+      const data = snapshot.data();
+      if (!isRecord(data)) continue;
+      const space = spacesById.get(String(data.subjectId || ""));
+      if (!space) continue;
+      const itemId = String(data.itemId || snapshot.id);
+      if (data.kind === "module" && isRecord(data.payload)) {
+        space.categories.push({
+          ...data.payload,
+          id: String(data.payload.id || itemId),
+          sortOrder: Number(data.sortOrder) || 0
+        });
+      } else if (data.kind === "scratchpad") {
+        space.scratchpad = typeof data.payload === "string" ? data.payload : "";
+      } else if (data.kind === "reference" && isRecord(data.payload)) {
+        space.references.push({
+          ...data.payload,
+          id: String(data.payload.id || itemId),
+          sortOrder: Number(data.sortOrder) || 0
+        });
+      } else if (data.kind === "log" && isRecord(data.payload)) {
+        space.logs.push({
+          ...data.payload,
+          id: String(data.payload.id || itemId),
+          sortOrder: Number(data.sortOrder) || 0
+        });
+      }
+    }
+
+    rawSpaces.forEach((space) => {
+      for (const key of ["assessments", "tasks", "categories", "references", "logs"]) {
+        space[key].sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0));
+        space[key].forEach((item) => delete item.sortOrder);
+      }
+    });
+
+    return normalizeWorkspace({
+      spaces: rawSpaces,
+      activeSpaceId: metadata.activeSpaceId,
+      customLinks: metadata.customLinks,
+      filters: metadata.filters
+    });
+  }
+
+  async function load(uid) {
+    if (!uid || auth.currentUser?.uid !== uid) return null;
+    const [userSnapshot, legacySnapshot, collections] = await Promise.all([
+      getDoc(doc(db, "users", uid)),
+      getDoc(doc(db, "workspaces", uid)),
+      readCollections(uid)
+    ]);
+    if (auth.currentUser?.uid !== uid) return null;
+
+    const metadata = userSnapshot.exists() ? userSnapshot.data() : {};
+    const legacy = legacySnapshot.exists() ? legacySnapshot.data() : null;
+    const legacyWorkspace = isRecord(legacy?.workspace) ? legacy.workspace : null;
+    const hasSchemaMarker = Number(metadata.workspaceSchemaVersion) >= DATA_SCHEMA_VERSION;
+    const hasCollectionData = COLLECTION_NAMES.some((name) => !collections[name].empty);
+    const legacyIsNewer = Boolean(
+      legacyWorkspace &&
+      timestampValue(legacy.updatedAt) > timestampValue(metadata.updatedAt)
+    );
+
+    if (hasSchemaMarker && !legacyIsNewer) {
+      return {
+        workspace: hydrateWorkspace(collections, metadata),
+        theme: metadata.theme || "light",
+        updatedAt: metadata.updatedAt,
+        needsMigration: false
+      };
+    }
+
+    if (legacyWorkspace && (!hasSchemaMarker || legacyIsNewer)) {
+      return {
+        workspace: normalizeWorkspace(legacyWorkspace),
+        theme: legacy.theme || "light",
+        updatedAt: legacy.updatedAt,
+        needsMigration: true
+      };
+    }
+
+    if (hasCollectionData) {
+      return {
+        workspace: hydrateWorkspace(collections, metadata),
+        theme: metadata.theme || "light",
+        updatedAt: metadata.updatedAt,
+        needsMigration: true
+      };
+    }
+
+    return null;
+  }
+
+  async function save(uid, workspace, theme, updatedAt) {
+    if (!uid || auth.currentUser?.uid !== uid) {
+      throw new Error("Cannot save workspace data for a user who is not signed in.");
+    }
+    const { normalized, desired } = buildCollectionData(workspace);
+    const existing = await readCollections(uid);
+    if (auth.currentUser?.uid !== uid) return;
+
+    const operations = [];
+    for (const name of COLLECTION_NAMES) {
+      const collectionRef = collection(db, "users", uid, name);
+      const desiredItems = desired[name];
+      const existingById = new Map(existing[name].docs.map((snapshot) => [snapshot.id, snapshot]));
+      for (const [documentId, data] of desiredItems) {
+        const existingSnapshot = existingById.get(documentId);
+        const serializedData = JSON.parse(JSON.stringify(data));
+        if (!existingSnapshot || stableStringify(existingSnapshot.data()) !== stableStringify(serializedData)) {
+          operations.push({
+            type: "set",
+            ref: doc(collectionRef, documentId),
+            data: serializedData
+          });
+        }
+      }
+      for (const snapshot of existing[name].docs) {
+        if (!desiredItems.has(snapshot.id)) {
+          operations.push({ type: "delete", ref: snapshot.ref });
+        }
+      }
+    }
+
+    for (let offset = 0; offset < operations.length; offset += MAX_BATCH_OPERATIONS) {
+      if (auth.currentUser?.uid !== uid) return;
+      const batch = writeBatch(db);
+      operations.slice(offset, offset + MAX_BATCH_OPERATIONS).forEach((operation) => {
+        if (operation.type === "set") batch.set(operation.ref, operation.data);
+        else batch.delete(operation.ref);
+      });
+      await batch.commit();
+    }
+    if (auth.currentUser?.uid !== uid) return;
+
+    const workspaceSnapshot = JSON.parse(JSON.stringify(normalized));
+    const batch = writeBatch(db);
+    batch.set(
+      doc(db, "users", uid),
+      {
+        workspaceSchemaVersion: DATA_SCHEMA_VERSION,
+        activeSpaceId: normalized.activeSpaceId,
+        customLinks: normalized.customLinks,
+        filters: normalized.filters,
+        theme: theme || "light",
+        updatedAt
+      },
+      { merge: true }
+    );
+    const legacySnapshot = { workspace: workspaceSnapshot, theme: theme || "light", updatedAt };
+    const legacySnapshotSize = new TextEncoder().encode(JSON.stringify(legacySnapshot)).byteLength;
+    if (legacySnapshotSize <= LEGACY_WORKSPACE_DOCUMENT_LIMIT_BYTES) {
+      batch.set(doc(db, "workspaces", uid), legacySnapshot, { merge: true });
+    }
+    await batch.commit();
+  }
+
+  async function snapshotUserData(uid) {
+    if (!uid || auth.currentUser?.uid !== uid) {
+      throw new Error("Cannot read workspace data for a user who is not signed in.");
+    }
+    const [userSnapshot, legacySnapshot, collections] = await Promise.all([
+      getDoc(doc(db, "users", uid)),
+      getDoc(doc(db, "workspaces", uid)),
+      readCollections(uid)
+    ]);
+    if (auth.currentUser?.uid !== uid) {
+      throw new Error("The signed-in account changed while workspace data was being read.");
+    }
+    return {
+      userDocument: userSnapshot.exists() ? userSnapshot.data() : null,
+      legacyDocument: legacySnapshot.exists() ? legacySnapshot.data() : null,
+      collections: Object.fromEntries(COLLECTION_NAMES.map((name) => [
+        name,
+        collections[name].docs.map((snapshot) => ({
+          id: snapshot.id,
+          data: snapshot.data()
+        }))
+      ]))
+    };
+  }
+
+  async function deleteUserData(uid, snapshot) {
+    if (!uid || auth.currentUser?.uid !== uid) {
+      throw new Error("Cannot delete workspace data for a user who is not signed in.");
+    }
+    const operations = [];
+    for (const name of COLLECTION_NAMES) {
+      const collectionRef = collection(db, "users", uid, name);
+      for (const item of snapshot.collections[name]) {
+        operations.push({ type: "delete", ref: doc(collectionRef, item.id) });
+      }
+    }
+    operations.push(
+      { type: "delete", ref: doc(db, "users", uid) },
+      { type: "delete", ref: doc(db, "workspaces", uid) }
+    );
+
+    for (let offset = 0; offset < operations.length; offset += MAX_BATCH_OPERATIONS) {
+      if (auth.currentUser?.uid !== uid) {
+        throw new Error("The signed-in account changed while workspace data was being deleted.");
+      }
+      const batch = writeBatch(db);
+      operations.slice(offset, offset + MAX_BATCH_OPERATIONS).forEach(({ ref }) => batch.delete(ref));
+      await batch.commit();
+    }
+  }
+
+  async function restoreUserData(uid, snapshot) {
+    if (!uid || auth.currentUser?.uid !== uid) {
+      throw new Error("Cannot restore workspace data for a user who is not signed in.");
+    }
+    const operations = [];
+    if (snapshot.userDocument) {
+      operations.push({ ref: doc(db, "users", uid), data: snapshot.userDocument });
+    }
+    if (snapshot.legacyDocument) {
+      operations.push({ ref: doc(db, "workspaces", uid), data: snapshot.legacyDocument });
+    }
+    for (const name of COLLECTION_NAMES) {
+      const collectionRef = collection(db, "users", uid, name);
+      for (const item of snapshot.collections[name]) {
+        operations.push({ ref: doc(collectionRef, item.id), data: item.data });
+      }
+    }
+
+    for (let offset = 0; offset < operations.length; offset += MAX_BATCH_OPERATIONS) {
+      if (auth.currentUser?.uid !== uid) {
+        throw new Error("The signed-in account changed while workspace data was being restored.");
+      }
+      const batch = writeBatch(db);
+      operations.slice(offset, offset + MAX_BATCH_OPERATIONS).forEach(({ ref, data }) => batch.set(ref, data));
+      await batch.commit();
+    }
+  }
+
+  return { load, save, snapshotUserData, deleteUserData, restoreUserData };
+}
