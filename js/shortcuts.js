@@ -26,7 +26,7 @@ export function initializeShortcuts(app) {
       {
         label: "Focus workspace filters",
         keywords: "search category status filter",
-        run: () => document.getElementById("filterCategorySelect").focus()
+        run: () => document.getElementById("taskFilterSelect").focus()
       },
       {
         label: "Export JSON backup",
@@ -200,7 +200,7 @@ export function initializeShortcuts(app) {
     }
     if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
-      document.getElementById("filterCategorySelect").focus();
+      document.getElementById("taskSearchInput").focus();
       return;
     }
     if (event.altKey && event.key.toLowerCase() === "n") {
@@ -210,6 +210,10 @@ export function initializeShortcuts(app) {
   }
 
   commandPaletteInput.addEventListener("input", renderCommandPaletteResults);
+  document.getElementById("openShortcutsBtn")?.addEventListener("click", () => {
+    app.closeWorkspaceMenu();
+    openCommandPalette();
+  });
   commandPaletteModal.addEventListener("click", (event) => {
     if (event.target === commandPaletteModal) closeCommandPalette();
   });
