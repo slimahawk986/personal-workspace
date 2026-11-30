@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Personal Workspace — Calm Work &amp; Project Organizer</title>
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="theme-color" content="#0b0a14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -40,11 +40,30 @@
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       transition: background-color 180ms ease, color 180ms ease;
     }
+    html.dark body {
+      background-image: radial-gradient(ellipse 78% 36rem at 50% 0%, rgba(124, 58, 237, 0.18), transparent 72%);
+      background-repeat: no-repeat;
+      background-size: 100% 36rem;
+      background-attachment: fixed;
+    }
     .surface-card {
       transition: transform 160ms ease, border-color 160ms ease, box-shadow 180ms ease, background-color 180ms ease;
     }
+    html.dark .surface-card {
+      box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.055), 0 12px 30px -24px rgba(139, 92, 246, 0.42);
+    }
     .surface-card:hover {
       transform: translateY(-1px);
+    }
+    html.dark .surface-card:hover {
+      box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.08), 0 18px 36px -24px rgba(139, 92, 246, 0.52);
+    }
+    html.dark .subject-card > button {
+      background-image: linear-gradient(145deg, rgba(167, 139, 250, 0.075), transparent 58%);
+      box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.07), 0 12px 26px -22px rgba(139, 92, 246, 0.48);
+    }
+    html.dark .subject-card > button:hover {
+      box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.1), 0 18px 32px -22px rgba(139, 92, 246, 0.6);
     }
     .modal-transition {
       opacity: 0;
@@ -89,12 +108,12 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-[#0b0f17] dark:text-slate-100 antialiased selection:bg-teal-500/25 selection:text-teal-200">
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-[#0b0a14] dark:text-slate-100 antialiased selection:bg-violet-500/25 selection:text-violet-200">
   <!-- Toast Notification Stack -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 <!-- First-Open Sign In / Sign Up Screen -->
 <div id="authGateModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4">
-  <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-float space-y-4">
+  <div class="bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200 dark:border-[#2a2642] max-w-md w-full p-6 shadow-float space-y-4">
     <div class="space-y-1">
       <h2 class="text-xl font-extrabold text-slate-900 dark:text-slate-100">Personal Workspace</h2>
       <p id="authModeSubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
@@ -106,45 +125,45 @@
       <div>
         <label for="authEmail" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email</label>
         <input id="authEmail" type="email" required placeholder="you@example.com"
-          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+          class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20" />
       </div>
 
       <div>
         <label for="authPassword" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
         <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters"
-          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+          class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20" />
       </div>
 
       <p id="authErrorMsg" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400"></p>
 
       <button id="authSubmitBtn" type="submit"
-        class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs">
+        class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition shadow-xs">
         Sign In
       </button>
     </form>
 
     <div class="flex items-center justify-between text-xs pt-1">
-      <button id="toggleAuthModeBtn" type="button" class="font-semibold text-teal-600 dark:text-teal-400 hover:underline">
+      <button id="toggleAuthModeBtn" type="button" class="font-semibold text-violet-600 dark:text-violet-400 hover:underline">
         Need an account? Sign Up
       </button>
       <button id="googleAuthBtn" type="button"
-        class="px-3 py-1.5 rounded-xl font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">
+        class="px-3 py-1.5 rounded-xl font-semibold bg-slate-100 dark:bg-[#201d36] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#37314f] hover:bg-slate-200/70 dark:hover:bg-[#37314f] transition">
         Google Sign-In
       </button>
     </div>
   </div>
 </div>
 <div id="accountModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
-  <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131b29] p-6 shadow-float space-y-5">
+  <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-[#2a2642] bg-white dark:bg-[#18152b] p-6 shadow-float space-y-5">
     <div class="flex items-start justify-between gap-4">
       <div>
         <h2 id="accountModalTitle" class="text-xl font-extrabold text-slate-900 dark:text-slate-100">Account Settings</h2>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage your profile and sign-in details.</p>
       </div>
-      <button id="closeAccountModalBtn" type="button" aria-label="Close account settings" class="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 dark:text-slate-400">✕</button>
+      <button id="closeAccountModalBtn" type="button" aria-label="Close account settings" class="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-[#25213c] dark:text-slate-400">✕</button>
     </div>
 
-    <section class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4 space-y-2">
+    <section class="rounded-xl border border-slate-200 dark:border-[#2a2642] bg-slate-50 dark:bg-[#131122]/60 p-4 space-y-2">
       <div>
         <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Email</div>
         <div id="accountEmail" class="mt-1 break-all text-sm font-medium text-slate-900 dark:text-slate-100"></div>
@@ -158,35 +177,35 @@
     <form id="displayNameForm" class="space-y-3">
       <label for="accountDisplayName" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">Display name</label>
       <input id="accountDisplayName" type="text" maxlength="80" autocomplete="name" placeholder="Your name"
-        class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+        class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20" />
       <p id="displayNameMessage" class="hidden text-sm" role="status"></p>
-      <button type="submit" class="rounded-xl bg-teal-600 dark:bg-teal-500 px-4 py-2 text-sm font-semibold text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition">Save name</button>
+      <button type="submit" class="rounded-xl bg-violet-600 dark:bg-violet-500 px-4 py-2 text-sm font-semibold text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition">Save name</button>
     </form>
 
-    <section id="passwordManagementSection" class="hidden border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+    <section id="passwordManagementSection" class="hidden border-t border-slate-200 dark:border-[#2a2642] pt-4 space-y-3">
       <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Password</h3>
       <form id="passwordForm" class="space-y-3">
         <label for="accountNewPassword" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">New password</label>
         <input id="accountNewPassword" type="password" minlength="6" required autocomplete="new-password" placeholder="At least 6 characters"
-          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+          class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20" />
         <p id="passwordMessage" class="hidden text-sm" role="status"></p>
         <div class="flex flex-wrap gap-2">
-          <button type="submit" class="rounded-xl bg-teal-600 dark:bg-teal-500 px-4 py-2 text-sm font-semibold text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition">Update password</button>
-          <button id="sendPasswordResetBtn" type="button" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Send reset email</button>
+          <button type="submit" class="rounded-xl bg-violet-600 dark:bg-violet-500 px-4 py-2 text-sm font-semibold text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition">Update password</button>
+          <button id="sendPasswordResetBtn" type="button" class="rounded-xl border border-slate-300 dark:border-[#37314f] px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c] transition">Send reset email</button>
         </div>
       </form>
     </section>
 
     <p id="accountActionMessage" class="hidden text-sm" role="status"></p>
-    <div class="flex flex-wrap justify-between gap-2 border-t border-slate-200 dark:border-slate-800 pt-4">
-      <button id="switchAccountBtn" type="button" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Switch Account</button>
+    <div class="flex flex-wrap justify-between gap-2 border-t border-slate-200 dark:border-[#2a2642] pt-4">
+      <button id="switchAccountBtn" type="button" class="rounded-xl border border-slate-300 dark:border-[#37314f] px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c] transition">Switch Account</button>
       <button id="deleteAccountBtn" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 transition">Delete Account</button>
     </div>
   </div>
 </div>
 <div id="commandPaletteModal" class="hidden fixed inset-0 z-50 items-start justify-center bg-slate-950/75 backdrop-blur-sm p-4 pt-[12vh]" role="dialog" aria-modal="true" aria-labelledby="commandPaletteTitle">
-  <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131b29] shadow-float">
-    <div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4">
+  <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-[#2a2642] bg-white dark:bg-[#18152b] shadow-float">
+    <div class="flex items-center gap-3 border-b border-slate-200 dark:border-[#2a2642] px-4">
       <svg class="h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
         <path stroke-linecap="round" d="m20 20-4-4" />
@@ -194,14 +213,14 @@
       <label id="commandPaletteTitle" for="commandPaletteInput" class="sr-only">Command Palette</label>
       <input id="commandPaletteInput" type="search" autocomplete="off" placeholder="Type a command or search spaces..."
         class="min-w-0 flex-1 border-0 bg-transparent py-4 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-0" />
-      <button id="closeCommandPaletteBtn" type="button" aria-label="Close command palette" class="rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">Esc</button>
+      <button id="closeCommandPaletteBtn" type="button" aria-label="Close command palette" class="rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#25213c]">Esc</button>
     </div>
     <div id="commandPaletteResults" role="listbox" aria-label="Available commands" class="max-h-[55vh] overflow-y-auto p-2"></div>
-    <p class="border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 text-[11px] text-slate-500 dark:text-slate-400">
-      <kbd class="rounded border border-slate-300 dark:border-slate-700 px-1 py-0.5">↑</kbd>
-      <kbd class="rounded border border-slate-300 dark:border-slate-700 px-1 py-0.5">↓</kbd>
+    <p class="border-t border-slate-200 dark:border-[#2a2642] px-4 py-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+      <kbd class="rounded border border-slate-300 dark:border-[#37314f] px-1 py-0.5">↑</kbd>
+      <kbd class="rounded border border-slate-300 dark:border-[#37314f] px-1 py-0.5">↓</kbd>
       navigate
-      <kbd class="ml-2 rounded border border-slate-300 dark:border-slate-700 px-1 py-0.5">Enter</kbd>
+      <kbd class="ml-2 rounded border border-slate-300 dark:border-[#37314f] px-1 py-0.5">Enter</kbd>
       select
       <span class="ml-2">Ctrl/⌘ K to open · / to focus filters</span>
     </p>
@@ -211,12 +230,12 @@
   <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
 
   <!-- Compact Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#0f1520]/90 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800/90">
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#131122]/90 backdrop-blur-md border-b border-slate-200/90 dark:border-[#2a2642]/90">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
       <!-- Primary Row: Brand, Space Switcher, +Task, Theme Toggle, Backup Menu -->
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-initial">
-          <div class="w-9 h-9 rounded-xl bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 flex items-center justify-center shadow-xs shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 flex items-center justify-center shadow-xs shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
@@ -230,16 +249,16 @@
           <label for="spaceSwitcherSelect" class="sr-only">Switch active personal space or project</label>
           <select
             id="spaceSwitcherSelect"
-            class="min-w-0 flex-1 sm:w-56 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25 transition"
+            class="min-w-0 flex-1 sm:w-56 rounded-xl border border-slate-200 dark:border-[#37314f]/90 bg-slate-50 dark:bg-[#131122]/90 hover:bg-white dark:hover:bg-[#25213c] px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/25 transition"
           ></select>
 
           <button
             id="openNewSpaceBtn"
             type="button"
             title="Create a new subject or project"
-            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.99] transition shrink-0"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-[#201d36]/90 text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-[#37314f] hover:bg-slate-200/70 dark:hover:bg-[#25213c] active:scale-[0.99] transition shrink-0"
           >
-            <svg class="w-4 h-4 text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="w-4 h-4 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             <span>+ Subject</span>
@@ -251,7 +270,7 @@
           <button
             id="openAddTaskBtn"
             type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 active:scale-[0.99] transition shadow-xs"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 active:scale-[0.99] transition shadow-xs"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -265,7 +284,7 @@
             type="button"
             aria-label="Toggle dark or light mode"
             title="Toggle Dark / Light Mode"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/90 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-[#131122] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#37314f]/90 hover:bg-slate-50 dark:hover:bg-[#25213c] transition"
           >
             <svg id="themeIconSun" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -284,7 +303,7 @@
               aria-expanded="false"
               aria-haspopup="true"
               title="Open workspace menu"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/90 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-[#131122] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#37314f]/90 hover:bg-slate-50 dark:hover:bg-[#25213c] transition"
             >
               <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
@@ -294,25 +313,25 @@
             
             <div
               id="workspaceMenuDropdown"
-              class="hidden absolute right-0 mt-2 max-h-[min(82vh,42rem)] w-64 overflow-y-auto rounded-xl bg-white dark:bg-[#131b29] border border-slate-200 dark:border-slate-800 shadow-float p-1.5 z-40 space-y-0.5"
+              class="hidden absolute right-0 mt-2 max-h-[min(82vh,42rem)] w-64 overflow-y-auto rounded-xl bg-white dark:bg-[#18152b] border border-slate-200 dark:border-[#2a2642] shadow-float p-1.5 z-40 space-y-0.5"
             >
               <button
                 id="openAddCategoryMenuBtn"
                 type="button"
-                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]/80 transition"
               >
-                <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                 </svg>
                 <span>Add Category / Module</span>
               </button>
 
-              <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+              <div class="my-1 border-t border-slate-100 dark:border-[#2a2642]"></div>
 
               <button
                 id="exportJsonBtn"
                 type="button"
-                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]/80 transition"
               >
                 <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -323,7 +342,7 @@
               <button
                 id="triggerImportJsonBtn"
                 type="button"
-                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]/80 transition"
               >
                 <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -334,7 +353,7 @@
               <button
                 id="exportMarkdownBtn"
                 type="button"
-                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]/80 transition"
               >
                 <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 5h8M8 9h8M8 13h5m-8 8h14a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -345,12 +364,12 @@
               <button
                 id="openShortcutsBtn"
                 type="button"
-                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]/80 transition"
               >
                 <span>Shortcuts &amp; commands</span>
               </button>
 
-              <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+              <div class="my-1 border-t border-slate-100 dark:border-[#2a2642]"></div>
 
               <button
                 id="clearAllDataBtn"
@@ -378,7 +397,7 @@
   type="button"
   title="Click to sync local workspace changes"
   aria-label="Cloud sync status"
-  class="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/40 hidden"
+  class="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#25213c] focus:outline-none focus:ring-2 focus:ring-violet-500/40 hidden"
 >
   <span id="cloudSyncDot" class="h-2.5 w-2.5 rounded-full bg-slate-400" aria-hidden="true"></span>
   <span id="cloudSyncLabel" class="sr-only" aria-live="polite">Offline / Pending</span>
@@ -398,7 +417,7 @@
   Sign Out
 </button>
       <!-- Microsoft 365 Quick-Launch & Action Bar -->
-      <div aria-label="Microsoft 365 and University Quick Launch" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+      <div aria-label="Microsoft 365 and University Quick Launch" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-slate-100 dark:border-[#2a2642]/80">
         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pr-1 shrink-0">M365</span>
 
         <a
@@ -445,7 +464,7 @@
           target="_blank"
           rel="noopener noreferrer"
           title="Compose email in Outlook on the web"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 hover:bg-teal-500/20 transition shrink-0"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20 hover:bg-violet-500/20 transition shrink-0"
         >
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -466,7 +485,7 @@
           <span>Outlook Calendar</span>
         </a>
 
-        <span class="h-4 w-px bg-slate-200 dark:bg-slate-800 mx-0.5 shrink-0" aria-hidden="true"></span>
+        <span class="h-4 w-px bg-slate-200 dark:bg-[#201d36] mx-0.5 shrink-0" aria-hidden="true"></span>
         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pr-0.5 shrink-0">Uni</span>
 
         <a
@@ -515,7 +534,7 @@
           id="openCustomLinksModalBtn"
           type="button"
           title="Add or edit custom quick-launch links"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#201d36]/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-[#37314f] hover:bg-slate-200/70 dark:hover:bg-[#25213c] transition shrink-0"
         >
           <span>+ Link</span>
         </button>
@@ -525,7 +544,7 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <details class="max-w-4xl mx-auto group">
-      <summary class="cursor-pointer list-none text-xs font-medium text-slate-500 transition hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300">
+      <summary class="cursor-pointer list-none text-xs font-medium text-slate-500 transition hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-300">
         <span class="inline-flex items-center gap-1.5">
           <svg class="h-3.5 w-3.5 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
@@ -533,12 +552,12 @@
           Quick links
         </span>
       </summary>
-      <div id="quickLinksContent" class="mt-2 rounded-xl border border-slate-200/80 bg-white p-3 dark:border-slate-800 dark:bg-[#121926]"></div>
+      <div id="quickLinksContent" class="mt-2 rounded-xl border border-slate-200/80 bg-white p-3 dark:border-[#2a2642] dark:bg-[#18152b]"></div>
     </details>
 
     <!-- Empty Workspace State (shown when there are 0 spaces) -->
-    <section id="noSpacesEmptyState" class="hidden bg-white dark:bg-[#121926] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-8 sm:p-12 text-center shadow-card dark:shadow-card-dark max-w-2xl mx-auto my-8 space-y-4">
-      <div class="w-14 h-14 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 flex items-center justify-center mx-auto">
+    <section id="noSpacesEmptyState" class="hidden bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200/90 dark:border-[#2a2642]/90 p-8 sm:p-12 text-center shadow-card dark:shadow-card-dark max-w-2xl mx-auto my-8 space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 flex items-center justify-center mx-auto">
         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
@@ -553,14 +572,14 @@
         <button
           id="emptyCreateSpaceBtn"
           type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition shadow-xs"
         >
           <span>+ Create First Space</span>
         </button>
         <button
           id="emptyImportJsonBtn"
           type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-[#131122] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#37314f] hover:bg-slate-50 dark:hover:bg-[#25213c] transition"
         >
           <span>Import JSON Backup</span>
         </button>
@@ -574,7 +593,7 @@
           <div>
             <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Your subjects</h2>
           </div>
-          <div class="inline-flex w-fit items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-1" role="group" aria-label="Subject layout">
+          <div class="inline-flex w-fit items-center gap-1 rounded-lg border border-slate-200 dark:border-[#37314f] bg-slate-100 dark:bg-[#201d36] p-1" role="group" aria-label="Subject layout">
             <button
               id="spaceGridViewBtn"
               type="button"
@@ -594,7 +613,7 @@
         <div id="spaceTabsBar" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-label="Select a subject or project"></div>
       </section>
 
-      <section class="surface-card rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-slate-800/90 dark:bg-[#121926]">
+      <section class="surface-card rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="min-w-0">
             <span id="spaceAreaBadge" class="sr-only"></span>
@@ -604,49 +623,49 @@
             <div>
               <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Target</p>
               <p id="spaceTargetDateDisplay" class="text-xs font-medium text-slate-700 dark:text-slate-200"></p>
-              <p id="spaceDaysLeftDisplay" class="text-[11px] text-teal-700 dark:text-teal-300"></p>
+              <p id="spaceDaysLeftDisplay" class="text-[11px] text-violet-700 dark:text-violet-300"></p>
             </div>
             <div class="min-w-28">
               <div class="mb-1 flex items-center justify-between gap-2">
                 <span id="tasksRatioDisplay" class="text-[11px] text-slate-500 dark:text-slate-400"></span>
-                <span id="overallPercentDisplay" class="text-xs font-semibold text-teal-700 dark:text-teal-300"></span>
+                <span id="overallPercentDisplay" class="text-xs font-semibold text-violet-700 dark:text-violet-300"></span>
               </div>
-              <div class="h-1.5 w-28 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                <div id="overallProgressBar" class="h-full rounded-full bg-teal-500 transition-all duration-300" style="width: 0%"></div>
+              <div class="h-1.5 w-28 overflow-hidden rounded-full bg-slate-200 dark:bg-[#2a2642]">
+                <div id="overallProgressBar" class="h-full rounded-full bg-violet-500 transition-all duration-300" style="width: 0%"></div>
               </div>
               <span id="progressBreakdownText" class="sr-only"></span>
             </div>
-            <button id="editCurrentSpaceBtn" type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-teal-700 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-teal-300">
+            <button id="editCurrentSpaceBtn" type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-violet-700 dark:border-[#37314f] dark:text-slate-200 dark:hover:bg-[#25213c] dark:hover:text-violet-300">
               Edit
             </button>
           </div>
         </div>
-        <details class="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
-          <summary class="cursor-pointer text-xs font-medium text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300">Overview &amp; links</summary>
+        <details class="mt-3 border-t border-slate-100 pt-3 dark:border-[#2a2642]">
+          <summary class="cursor-pointer text-xs font-medium text-slate-500 hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-300">Overview &amp; links</summary>
           <p id="spaceNotesDisplay" class="mt-3 whitespace-pre-line text-xs leading-relaxed text-slate-600 dark:text-slate-400"></p>
           <div id="spaceLinksBar" class="mt-3 flex flex-wrap items-center gap-2"></div>
         </details>
       </section>
 
       <div class="space-y-5">
-        <details id="categoriesDetails" class="group surface-card overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-card dark:border-slate-800/90 dark:bg-[#121926]">
+        <details id="categoriesDetails" class="group surface-card overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5">
             <span class="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
               Categories &amp; Modules
-              <span id="categoryCountBadge" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">0</span>
+              <span id="categoryCountBadge" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-[#201d36] dark:text-slate-300">0</span>
             </span>
             <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
             </svg>
           </summary>
-          <div class="space-y-3 border-t border-slate-100 px-4 pb-4 pt-3 dark:border-slate-800">
+          <div class="space-y-3 border-t border-slate-100 px-4 pb-4 pt-3 dark:border-[#2a2642]">
             <div class="flex items-center justify-between gap-3">
               <p class="text-xs text-slate-500 dark:text-slate-400">Modules, topics, notes and checklists.</p>
-              <button id="inlineAddCategoryBtn" type="button" class="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-700 transition hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-950/30">+ Add</button>
+              <button id="inlineAddCategoryBtn" type="button" class="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-950/30">+ Add</button>
             </div>
             <button id="allCategoriesFilterBtn" type="button" onclick="filterByCategory('ALL')" class="w-full flex items-center justify-between rounded-lg border px-3 py-2 text-xs font-medium transition">
               <span>All Tasks in Subject</span>
-              <span id="allTasksCountPill" class="rounded-md bg-slate-200/70 px-2 py-0.5 text-[11px] text-slate-700 dark:bg-slate-700/70 dark:text-slate-200">0</span>
+              <span id="allTasksCountPill" class="rounded-md bg-slate-200/70 px-2 py-0.5 text-[11px] text-slate-700 dark:bg-[#2a2642]/70 dark:text-slate-200">0</span>
             </button>
             <div id="categoriesList" class="space-y-3"></div>
           </div>
@@ -655,7 +674,7 @@
         <!-- Tasks & note log remain in one centered workspace column. -->
         <div class="space-y-5">
           <!-- Tasks & Filters Card -->
-          <section class="surface-card rounded-2xl border border-slate-200/90 bg-white p-5 shadow-card dark:border-slate-800/90 dark:bg-[#121926] sm:p-6 space-y-5">
+          <section class="surface-card rounded-2xl border border-slate-200/90 bg-white p-5 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Tasks</h2>
@@ -664,7 +683,7 @@
               <button
                 id="inlineAddTaskBtn"
                 type="button"
-                class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 hover:bg-teal-500/20 border border-teal-500/25 transition"
+                class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-500/10 text-violet-700 dark:text-violet-300 hover:bg-violet-500/20 border border-violet-500/25 transition"
               >
                 <span>+ New Task</span>
               </button>
@@ -674,11 +693,11 @@
               <div class="min-w-0 flex-1">
                 <label for="taskSearchInput" class="sr-only">Search tasks</label>
                 <input id="taskSearchInput" type="search" placeholder="Search tasks and notes..."
-                  class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200" />
+                  class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-[#37314f] dark:bg-[#131122]/90 dark:text-slate-200" />
               </div>
               <div class="w-full sm:w-48">
                 <label for="taskFilterSelect" class="sr-only">Filter tasks</label>
-                <select id="taskFilterSelect" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                <select id="taskFilterSelect" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-200">
                   <option value="ALL">All tasks</option>
                   <optgroup label="Due date">
                     <option value="OVERDUE">Overdue</option>
@@ -706,7 +725,7 @@
               <div>
                 <label for="taskOrganizationFilter" class="sr-only">Filter tasks by activity and archive status</label>
                 <select id="taskOrganizationFilter"
-                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                  class="w-full rounded-xl border border-slate-200 dark:border-[#37314f]/90 bg-slate-50 dark:bg-[#131122]/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20">
                   <option value="ALL">All active tasks</option>
                   <option value="ACTIVE">Active</option>
                   <option value="COMPLETED">Completed</option>
@@ -725,7 +744,7 @@
                 <label for="filterCategorySelect" class="sr-only">Filter tasks by category</label>
                 <select
                   id="filterCategorySelect"
-                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  class="w-full rounded-xl border border-slate-200 dark:border-[#37314f]/90 bg-slate-50 dark:bg-[#131122]/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
                 >
                   <option value="ALL">All Categories</option>
                 </select>
@@ -734,7 +753,7 @@
                 <label for="filterStatusSelect" class="sr-only">Filter tasks by status</label>
                 <select
                   id="filterStatusSelect"
-                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-900/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  class="w-full rounded-xl border border-slate-200 dark:border-[#37314f]/90 bg-slate-50 dark:bg-[#131122]/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="To Do">To Do</option>
@@ -749,29 +768,29 @@
           </section>
 
           <!-- Integrated Progress & Note Log Panel -->
-          <section class="surface-card bg-white dark:bg-[#121926] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-4 sm:p-5 shadow-card dark:shadow-card-dark space-y-4">
+          <section class="surface-card bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200/90 dark:border-[#2a2642]/90 p-4 sm:p-5 shadow-card dark:shadow-card-dark space-y-4">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Progress &amp; Note Log</h2>
                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Capture quick progress notes, reminders, or blockers with timestamps.</p>
               </div>
-              <span id="logCountBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0</span>
+              <span id="logCountBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 dark:bg-[#201d36] text-slate-700 dark:text-slate-300">0</span>
             </div>
 
-            <form id="noteLogForm" class="bg-slate-50 dark:bg-[#0d131d] rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+            <form id="noteLogForm" class="bg-slate-50 dark:bg-[#131122] rounded-xl p-3.5 border border-slate-200/80 dark:border-[#2a2642] space-y-2.5">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label for="logCategorySelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Category</label>
                   <select
                     id="logCategorySelect"
-                    class="w-full rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:outline-none"
+                    class="w-full rounded-lg border border-slate-200 dark:border-[#37314f]/90 bg-white dark:bg-[#131122] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-violet-500 focus:outline-none"
                   ></select>
                 </div>
                 <div>
                   <label for="logTypeSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Entry Type</label>
                   <select
                     id="logTypeSelect"
-                    class="w-full rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:outline-none"
+                    class="w-full rounded-lg border border-slate-200 dark:border-[#37314f]/90 bg-white dark:bg-[#131122] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-violet-500 focus:outline-none"
                   >
                     <option value="Progress">Progress</option>
                     <option value="Note">Note</option>
@@ -787,11 +806,11 @@
                   type="text"
                   required
                   placeholder="Write a quick progress update, note, or reminder..."
-                  class="flex-1 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  class="flex-1 rounded-lg border border-slate-200 dark:border-[#37314f]/90 bg-white dark:bg-[#131122] px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
                 />
                 <button
                   type="submit"
-                  class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-teal-400 transition shrink-0"
+                  class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-violet-400 transition shrink-0"
                 >
                   <span>Add Entry</span>
                 </button>
@@ -802,12 +821,12 @@
               <div>
                 <label for="logSearchInput" class="sr-only">Search notes and activity</label>
                 <input id="logSearchInput" type="search" placeholder="Search notes and activity..."
-                  class="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none" />
+                  class="w-full rounded-lg border border-slate-200 dark:border-[#2a2642] bg-slate-50/80 dark:bg-[#131122]/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none" />
               </div>
               <div>
                 <label for="logOrganizationFilter" class="sr-only">Filter notes by archive status</label>
                 <select id="logOrganizationFilter"
-                  class="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-teal-500 focus:outline-none">
+                  class="w-full rounded-lg border border-slate-200 dark:border-[#2a2642] bg-slate-50/80 dark:bg-[#131122]/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-violet-500 focus:outline-none">
                   <option value="ALL">All active notes</option>
                   <option value="PINNED">Pinned</option>
                   <option value="ARCHIVED">Archived</option>
@@ -820,7 +839,7 @@
                 <label for="logFilterCategory" class="sr-only">Filter log by category</label>
                 <select
                   id="logFilterCategory"
-                  class="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-teal-500 focus:outline-none"
+                  class="w-full rounded-lg border border-slate-200 dark:border-[#2a2642] bg-slate-50/80 dark:bg-[#131122]/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-violet-500 focus:outline-none"
                 >
                   <option value="ALL">All Categories</option>
                 </select>
@@ -829,7 +848,7 @@
                 <label for="logFilterType" class="sr-only">Filter log by entry type</label>
                 <select
                   id="logFilterType"
-                  class="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-teal-500 focus:outline-none"
+                  class="w-full rounded-lg border border-slate-200 dark:border-[#2a2642] bg-slate-50/80 dark:bg-[#131122]/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:border-violet-500 focus:outline-none"
                 >
                   <option value="ALL">All Types</option>
                   <option value="Progress">Progress</option>
@@ -848,10 +867,10 @@
 
   <!-- MODAL: Create / Edit Space -->
   <div id="spaceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200 dark:border-[#2a2642] max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="spaceModalTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">New Personal Space</h3>
-        <button type="button" data-close-modal="spaceModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button type="button" data-close-modal="spaceModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -868,7 +887,7 @@
             type="text"
             required
             placeholder="e.g., Semester 4 Coursework or Group Capstone"
-            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           />
         </div>
 
@@ -877,7 +896,7 @@
             <label for="spaceAreaTypeInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Area Type</label>
             <select
               id="spaceAreaTypeInput"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             >
               <option value="Coursework">Coursework</option>
               <option value="Coding / Projects">Coding / Projects</option>
@@ -891,7 +910,7 @@
             <input
               id="spaceTargetDateInput"
               type="date"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
         </div>
@@ -903,7 +922,7 @@
               id="spaceTeamsUrlInput"
               type="url"
               placeholder="https://teams.microsoft.com/..."
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
           <div>
@@ -912,7 +931,7 @@
               id="spaceDriveUrlInput"
               type="url"
               placeholder="https://...sharepoint.com/... or OneDrive link"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
         </div>
@@ -923,7 +942,7 @@
             id="spaceNotesInput"
             rows="3"
             placeholder="Write context, key milestones, or guidelines for this space..."
-            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           ></textarea>
         </div>
 
@@ -931,13 +950,13 @@
           <button
             type="button"
             data-close-modal="spaceModal"
-            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25213c] transition"
           >
             Cancel
           </button>
           <button
             type="submit"
-            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition shadow-xs"
           >
             Save Space
           </button>
@@ -948,10 +967,10 @@
 
   <!-- MODAL: Add / Edit Category / Module -->
   <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200 dark:border-[#2a2642] max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="categoryModalTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">Add Category / Module</h3>
-        <button type="button" data-close-modal="categoryModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button type="button" data-close-modal="categoryModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -969,7 +988,7 @@
               type="text"
               required
               placeholder="e.g., Data Structures, Lab 2, Errands"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
           <div>
@@ -978,7 +997,7 @@
               id="categoryFocusInput"
               type="text"
               placeholder="e.g., Weekly Lab, Feature, Routine"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
         </div>
@@ -989,7 +1008,7 @@
             id="categoryNotesInput"
             rows="2"
             placeholder="Key links, rules, or summary notes for this category..."
-            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           ></textarea>
         </div>
 
@@ -999,7 +1018,7 @@
             id="categoryStepsInput"
             rows="3"
             placeholder="Write checklist steps for this category, one step per line..."
-            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           ></textarea>
         </div>
 
@@ -1007,13 +1026,13 @@
           <button
             type="button"
             data-close-modal="categoryModal"
-            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25213c] transition"
           >
             Cancel
           </button>
           <button
             type="submit"
-            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition shadow-xs"
           >
             Save Category
           </button>
@@ -1024,10 +1043,10 @@
 
   <!-- MODAL: Add / Edit Task -->
   <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200 dark:border-[#2a2642] max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="taskModalTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">New Task</h3>
-        <button type="button" data-close-modal="taskModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button type="button" data-close-modal="taskModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -1044,7 +1063,7 @@
             type="text"
             required
             placeholder="e.g., Complete Lab Report or Update Budget Tracker"
-            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           />
         </div>
 
@@ -1053,14 +1072,14 @@
             <label for="taskCategoryInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category / Module</label>
             <select
               id="taskCategoryInput"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             ></select>
           </div>
           <div>
             <label for="taskStatusInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status</label>
             <select
               id="taskStatusInput"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             >
               <option value="To Do">To Do</option>
               <option value="In Progress">In Progress</option>
@@ -1074,7 +1093,7 @@
             <label for="taskPriorityInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Priority</label>
             <select
               id="taskPriorityInput"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             >
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
@@ -1086,7 +1105,7 @@
             <input
               id="taskDueDateInput"
               type="date"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
         </div>
@@ -1097,7 +1116,7 @@
             id="taskResourceUrlInput"
             type="url"
             placeholder="https://... (optional document, workbook, or link)"
-            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           />
         </div>
 
@@ -1107,7 +1126,7 @@
             id="taskInstructionsInput"
             rows="2"
             placeholder="Add specific instructions, formatting notes, or context..."
-            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           ></textarea>
         </div>
 
@@ -1117,7 +1136,7 @@
             id="taskStepsInput"
             rows="3"
             placeholder="Step 1: Outline key points&#10;Step 2: Draft &amp; test&#10;Step 3: Review &amp; submit"
-            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
           ></textarea>
         </div>
 
@@ -1125,13 +1144,13 @@
           <button
             type="button"
             data-close-modal="taskModal"
-            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25213c] transition"
           >
             Cancel
           </button>
           <button
             type="submit"
-            class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition shadow-xs"
           >
             Save Task
           </button>
@@ -1142,7 +1161,7 @@
 
   <!-- MODAL: Confirmation Dialog -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 sm:p-6 shadow-float space-y-4">
+    <div class="bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200 dark:border-[#2a2642] max-w-md w-full p-5 sm:p-6 shadow-float space-y-4">
       <div class="space-y-1.5">
         <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-900 dark:text-slate-100">Confirm Action</h3>
         <p id="confirmModalMessage" class="text-sm text-slate-600 dark:text-slate-400"></p>
@@ -1151,7 +1170,7 @@
         <button
           id="confirmCancelBtn"
           type="button"
-          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25213c] transition"
         >
           Cancel
         </button>
@@ -1168,20 +1187,20 @@
 
   <!-- MODAL: Manage Custom Quick-Launch Links -->
   <div id="customLinksModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-[#131b29] rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200 dark:border-[#2a2642] max-w-lg w-full p-5 sm:p-6 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">Custom Quick-Launch Links</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">Saved locally in your browser for quick access across semesters.</p>
         </div>
-        <button type="button" data-close-modal="customLinksModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button type="button" data-close-modal="customLinksModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <form id="customLinkForm" class="bg-slate-50 dark:bg-[#0d131d] rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-3">
+      <form id="customLinkForm" class="bg-slate-50 dark:bg-[#131122] rounded-xl p-3.5 border border-slate-200/80 dark:border-[#2a2642] space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label for="customLinkLabelInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Label *</label>
@@ -1190,7 +1209,7 @@
               type="text"
               required
               placeholder="e.g., VLE Backup or Timetable"
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-white dark:bg-[#131122] px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
           <div>
@@ -1200,14 +1219,14 @@
               type="url"
               required
               placeholder="https://..."
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-white dark:bg-[#131122] px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
             />
           </div>
         </div>
         <div class="flex justify-end">
           <button
             type="submit"
-            class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition shadow-xs"
+            class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition shadow-xs"
           >
             <span>+ Save Link</span>
           </button>
@@ -1220,7 +1239,7 @@
         <button
           type="button"
           data-close-modal="customLinksModal"
-          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25213c] transition"
         >
           Done
         </button>
@@ -1282,7 +1301,7 @@
       const moonIcon = document.getElementById('themeIconMoon');
       const labelEl = document.getElementById('themeLabelText');
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-      themeColorMeta?.setAttribute('content', currentTheme === 'dark' ? '#0b0f17' : '#f1f5f9');
+      themeColorMeta?.setAttribute('content', currentTheme === 'dark' ? '#0b0a14' : '#f1f5f9');
       if (currentTheme === 'dark') {
         sunIcon?.classList.remove('hidden');
         moonIcon?.classList.add('hidden');
@@ -1464,7 +1483,7 @@
       el.className = `${
         tone === 'error'
           ? 'bg-rose-600 text-white'
-          : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950'
+          : 'bg-slate-900 text-white dark:bg-[#18152b] dark:text-slate-100'
       } px-4 py-2.5 rounded-xl shadow-float text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-200`;
       el.textContent = message;
       container.appendChild(el);
@@ -1602,12 +1621,12 @@
       if (diff <= 7) {
         return {
           label: `Due in ${diff}d`,
-          cls: 'bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25'
+          cls: 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25'
         };
       }
       return {
         label: formatDateReadable(dateStr),
-        cls: 'bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700'
+        cls: 'bg-slate-100 dark:bg-[#201d36]/90 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-[#37314f]'
       };
     }
 
@@ -1637,7 +1656,7 @@
 
     function getCategoryPillStyle(id) {
       const styles = [
-        'bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25',
+        'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25',
         'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
         'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25',
         'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25',
@@ -1655,9 +1674,9 @@
         return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
       }
       if (status === 'In Progress') {
-        return 'bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25';
+        return 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25';
       }
-      return 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+      return 'bg-slate-100 dark:bg-[#201d36]/90 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#37314f]';
     }
 
     function getPriorityStyle(priority) {
@@ -1665,7 +1684,7 @@
         return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25';
       }
       if (priority === 'Low') {
-        return 'bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        return 'bg-slate-100 dark:bg-[#201d36]/90 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#37314f]';
       }
       return 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25';
     }
@@ -1737,7 +1756,7 @@
               target="_blank"
               rel="noopener noreferrer"
               title="${escapeHtml(lnk.url)}"
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#201d36]/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-[#37314f] hover:bg-slate-200/70 dark:hover:bg-[#25213c] transition shrink-0"
             >
               <span>${escapeHtml(lnk.label)}</span>
             </a>
@@ -1749,7 +1768,7 @@
       if (manageList) {
         if (!links.length) {
           manageList.innerHTML = `
-            <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-4 text-center">
+            <div class="rounded-xl border border-dashed border-slate-200 dark:border-[#2a2642] p-4 text-center">
               <p class="text-xs text-slate-500 dark:text-slate-400">No custom links added yet.</p>
             </div>
           `;
@@ -1757,7 +1776,7 @@
           manageList.innerHTML = links
             .map(
               (lnk) => `
-              <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0d131d] px-3 py-2">
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-[#2a2642] bg-slate-50/70 dark:bg-[#131122] px-3 py-2">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(lnk.label)}</div>
                   <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(lnk.url)}</div>
@@ -1829,21 +1848,21 @@
             ? 'aspect-square min-h-[210px] w-full'
             : 'min-h-[184px] w-[220px] min-w-[220px]';
           const cardStyle = isCurrent
-            ? 'border-teal-500 bg-teal-50/80 dark:bg-teal-950/25 ring-1 ring-teal-500/20 shadow-sm'
-            : 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#121926] hover:border-teal-400 dark:hover:border-teal-700';
+            ? 'border-violet-500 bg-violet-50/80 dark:bg-violet-950/25 ring-1 ring-violet-500/20 shadow-sm'
+            : 'border-slate-200/90 dark:border-[#2a2642] bg-white dark:bg-[#18152b] hover:border-violet-400 dark:hover:border-violet-700';
           const dateClass = dayDiff !== null && dayDiff < 0
             ? 'text-rose-700 dark:text-rose-300'
-            : dayDiff === 0
+            : dayDiff !== null && dayDiff <= 7
               ? 'text-amber-700 dark:text-amber-300'
               : 'text-slate-500 dark:text-slate-400';
           return `
-            <article class="group relative ${cardSize}">
+            <article class="group relative subject-card ${cardSize}">
               <button
                 type="button"
                 data-space-id="${escapeHtml(space.id)}"
                 aria-pressed="${isCurrent}"
                 aria-label="${isCurrent ? 'Active: ' : 'Open '}${escapeHtml(space.title || 'Untitled Subject')}"
-                class="${cardStyle} flex h-full w-full flex-col justify-between gap-4 rounded-xl border p-5 text-left transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+                class="${cardStyle} flex h-full w-full flex-col justify-between gap-4 rounded-xl border p-5 text-left transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-violet-500/40"
               >
                 <span class="block w-full min-w-0 pr-7">
                   <span class="block line-clamp-2 text-base font-semibold leading-snug tracking-tight text-slate-900 dark:text-slate-100">
@@ -1860,21 +1879,21 @@
                     <span>Tasks complete</span>
                     <span class="font-semibold text-slate-700 dark:text-slate-200">${completedTasks}/${totalTasks}</span>
                   </span>
-                  <span role="progressbar" aria-label="${completedTasks} of ${totalTasks} active tasks complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" class="block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                    <span class="block h-full rounded-full bg-teal-500 transition-all duration-300" style="width: ${progress}%"></span>
+                  <span role="progressbar" aria-label="${completedTasks} of ${totalTasks} active tasks complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" class="block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-[#2a2642]">
+                    <span class="block h-full rounded-full bg-violet-500 transition-all duration-300" style="width: ${progress}%"></span>
                   </span>
                 </span>
               </button>
               <div class="absolute right-2 top-2 z-20" data-space-menu-container>
-                <button type="button" data-space-menu-toggle aria-expanded="false" aria-label="More options for ${escapeHtml(space.title || 'Untitled Subject')}" aria-controls="space-menu-${escapeHtml(space.id)}" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/40 dark:hover:bg-slate-700 dark:hover:text-slate-100">
+                <button type="button" data-space-menu-toggle aria-expanded="false" aria-label="More options for ${escapeHtml(space.title || 'Untitled Subject')}" aria-controls="space-menu-${escapeHtml(space.id)}" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500/40 dark:hover:bg-[#37314f] dark:hover:text-slate-100">
                   <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="5" cy="12" r="1.8" />
                     <circle cx="12" cy="12" r="1.8" />
                     <circle cx="19" cy="12" r="1.8" />
                   </svg>
                 </button>
-                <div id="space-menu-${escapeHtml(space.id)}" data-space-action-menu class="hidden absolute right-0 mt-1 w-32 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-[#131b29]" role="menu">
-                  <button type="button" data-space-action="edit" data-space-id="${escapeHtml(space.id)}" role="menuitem" class="w-full rounded-md px-2.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">Edit</button>
+                <div id="space-menu-${escapeHtml(space.id)}" data-space-action-menu class="hidden absolute right-0 mt-1 w-32 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-[#37314f] dark:bg-[#18152b]" role="menu">
+                  <button type="button" data-space-action="edit" data-space-id="${escapeHtml(space.id)}" role="menuitem" class="w-full rounded-md px-2.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#25213c]">Edit</button>
                   <button type="button" data-space-action="delete" data-space-id="${escapeHtml(space.id)}" role="menuitem" class="w-full rounded-md px-2.5 py-2 text-left text-xs text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40">Delete</button>
                 </div>
               </div>
@@ -1885,7 +1904,7 @@
     }
 
     function renderSpaceViewButtons() {
-      const selectedClasses = ['bg-white', 'dark:bg-slate-700', 'text-teal-700', 'dark:text-teal-300', 'shadow-sm'];
+      const selectedClasses = ['bg-white', 'dark:bg-[#2a2642]', 'text-violet-700', 'dark:text-violet-300', 'shadow-sm'];
       const idleClasses = ['text-slate-500', 'dark:text-slate-400', 'hover:text-slate-700', 'dark:hover:text-slate-200'];
       document.querySelectorAll('[data-space-view]').forEach((button) => {
         const isSelected = button.getAttribute('data-space-view') === currentSpaceView;
@@ -1946,7 +1965,16 @@
       linksBar.innerHTML = linkButtons.join('');
 
       document.getElementById('spaceTargetDateDisplay').textContent = formatDateReadable(space.targetDate);
-      document.getElementById('spaceDaysLeftDisplay').textContent = getDaysRemainingText(space.targetDate);
+      const daysLeftDisplay = document.getElementById('spaceDaysLeftDisplay');
+      const dayDiff = getDayDiffFromToday(space.targetDate);
+      daysLeftDisplay.textContent = getDaysRemainingText(space.targetDate);
+      daysLeftDisplay.className = `text-[11px] ${
+        dayDiff !== null && dayDiff < 0
+          ? 'text-rose-700 dark:text-rose-300'
+          : dayDiff !== null && dayDiff <= 7
+            ? 'text-amber-700 dark:text-amber-300'
+            : 'text-violet-700 dark:text-violet-300'
+      }`;
 
 // --- SEARCH PIN ARCHIVE START ---
       const activeTasks = space.tasks.filter((task) => task.archived !== true);
@@ -1973,8 +2001,8 @@
         const isActive = key === activeUrgency;
         chip.className = `urgency-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
           isActive
-            ? 'bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 border-teal-600 dark:border-teal-500 shadow-2xs'
-            : 'bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800'
+            ? 'bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 border-violet-600 dark:border-violet-500 shadow-2xs'
+            : 'bg-slate-50 dark:bg-[#131122]/80 text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-[#37314f]/80 hover:bg-slate-100 dark:hover:bg-[#25213c]'
         }`;
       });
     }
@@ -2052,8 +2080,8 @@
       const isAllSelected = state.filters.categoryId === 'ALL';
       allCatBtn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold border transition ${
         isAllSelected
-          ? 'bg-teal-500/10 dark:bg-teal-500/15 text-teal-800 dark:text-teal-200 border-teal-500/30'
-          : 'bg-slate-50 dark:bg-[#0d131d] text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+          ? 'bg-violet-500/10 dark:bg-violet-500/15 text-violet-800 dark:text-violet-200 border-violet-500/30'
+          : 'bg-slate-50 dark:bg-[#131122] text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-[#2a2642] hover:bg-slate-100 dark:hover:bg-[#25213c]/70'
       }`;
 // --- SEARCH PIN ARCHIVE START ---
       document.getElementById('allTasksCountPill').textContent =
@@ -2097,13 +2125,13 @@
 
       if (!space.categories.length) {
         listEl.innerHTML = `
-          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700/80 p-5 text-center space-y-2">
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-[#37314f]/80 p-5 text-center space-y-2">
             <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">No categories or modules yet</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Add modules or topics with notes and checklist steps.</p>
             <button
               type="button"
               onclick="openAddCategoryModal()"
-              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition"
             >
               <span>+ Add Category</span>
             </button>
@@ -2130,7 +2158,7 @@
                       type="checkbox"
                       ${step.done ? 'checked' : ''}
                       onchange="toggleCategoryStep('${escapeHtml(cat.id)}', '${escapeHtml(step.id)}')"
-                      class="mt-0.5 rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-teal-600 focus:ring-teal-500 cursor-pointer"
+                      class="mt-0.5 rounded border-slate-300 dark:border-[#4a4562] bg-white dark:bg-[#201d36] text-violet-600 focus:ring-violet-500 cursor-pointer"
                     />
                     <span class="${step.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300 group-hover:text-slate-950 dark:group-hover:text-white'} leading-snug">
                       ${escapeHtml(step.text)}
@@ -2144,8 +2172,8 @@
           return `
             <div class="rounded-xl border ${
               isFiltered
-                ? 'border-teal-500/60 bg-teal-500/5 dark:bg-teal-500/10 ring-1 ring-teal-500/30'
-                : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0d131d]'
+                ? 'border-violet-500/60 bg-violet-500/5 dark:bg-violet-500/10 ring-1 ring-violet-500/30'
+                : 'border-slate-200/80 dark:border-[#2a2642] bg-slate-50/70 dark:bg-[#131122]'
             } p-3.5 space-y-2.5 transition">
               <div class="flex items-start justify-between gap-2">
                 <button
@@ -2158,7 +2186,7 @@
                       ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryPillStyle(cat.id)} mb-1">${escapeHtml(cat.focus)}</span>`
                       : ''
                   }
-                  <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 group-hover:text-teal-600 dark:group-hover:text-teal-400 truncate transition">
+                  <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 group-hover:text-violet-600 dark:group-hover:text-violet-400 truncate transition">
                     ${escapeHtml(cat.name)}
                   </div>
                 </button>
@@ -2168,7 +2196,7 @@
                     type="button"
                     onclick="openEditCategoryModal('${escapeHtml(cat.id)}')"
                     title="Edit category"
-                    class="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-200/60 dark:hover:bg-[#25213c] transition"
                   >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -2193,7 +2221,7 @@
                   : ''
               }
 
-              <div class="pt-1.5 border-t border-slate-200/70 dark:border-slate-800/90 space-y-1">
+              <div class="pt-1.5 border-t border-slate-200/70 dark:border-[#2a2642]/90 space-y-1">
                 ${stepsHtml}
               </div>
 
@@ -2201,7 +2229,7 @@
                 <button
                   type="button"
                   onclick="filterByCategory('${escapeHtml(cat.id)}')"
-                  class="font-semibold text-teal-600 dark:text-teal-400 hover:underline"
+                  class="font-semibold text-violet-600 dark:text-violet-400 hover:underline"
                 >
                   ${doneCount}/${catTasks.length} tasks done
                 </button>
@@ -2261,13 +2289,13 @@
 
       if (!space.tasks.length) {
         listEl.innerHTML = `
-          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 p-8 text-center space-y-2">
+          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-[#37314f]/80 p-8 text-center space-y-2">
             <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">No tasks in this space yet</p>
             <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">Add tasks with due dates, priorities, instructions, checklists, and Outlook actions.</p>
             <button
               type="button"
               onclick="openAddTaskModal()"
-              class="mt-1 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 hover:bg-teal-700 dark:hover:bg-teal-400 transition"
+              class="mt-1 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-violet-600 dark:bg-violet-500 text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition"
             >
               <span>+ Create First Task</span>
             </button>
@@ -2278,12 +2306,12 @@
 
       if (!filtered.length) {
         listEl.innerHTML = `
-          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 p-8 text-center space-y-2.5">
+          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-[#37314f]/80 p-8 text-center space-y-2.5">
             <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">No tasks match the selected filters</p>
             <button
               type="button"
               onclick="resetTaskFilters()"
-              class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/25 hover:bg-teal-500/20 transition"
+              class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/25 hover:bg-violet-500/20 transition"
             >
               Reset All Filters
             </button>
@@ -2312,7 +2340,7 @@
           const safeResourceUrl = sanitizeHttpUrl(task.resourceUrl);
 
           const stepsHtml = steps.length
-            ? `<div class="bg-slate-50 dark:bg-[#0d131d] rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-1">
+            ? `<div class="bg-slate-50 dark:bg-[#131122] rounded-xl p-3 border border-slate-200/80 dark:border-[#2a2642] space-y-1">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">Checklist</p>
                 ${steps
                   .map(
@@ -2322,7 +2350,7 @@
                         type="checkbox"
                         ${st.done ? 'checked' : ''}
                         onchange="toggleTaskStep('${escapeHtml(task.id)}', '${escapeHtml(st.id)}')"
-                        class="mt-0.5 rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-teal-600 focus:ring-teal-500 cursor-pointer"
+                        class="mt-0.5 rounded border-slate-300 dark:border-[#4a4562] bg-white dark:bg-[#201d36] text-violet-600 focus:ring-violet-500 cursor-pointer"
                       />
                       <span class="${st.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300 group-hover:text-slate-950 dark:group-hover:text-white'} leading-snug">
                         ${escapeHtml(st.text)}
@@ -2335,7 +2363,7 @@
             : '';
 
           return `
-            <article class="surface-card rounded-2xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/90 dark:border-slate-800/90'} bg-slate-50/50 dark:bg-[#0d131d]/80 p-4 sm:p-5 space-y-3 hover:border-slate-300 dark:hover:border-slate-700">
+            <article class="surface-card rounded-2xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/90 dark:border-[#2a2642]/90'} bg-slate-50/50 dark:bg-[#131122]/80 p-4 sm:p-5 space-y-3 hover:border-slate-300 dark:hover:border-[#37314f]">
               <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
                 <div class="space-y-1.5 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -2347,7 +2375,7 @@
                         ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${urgencyBadge.cls}">
                             ${escapeHtml(urgencyBadge.label)}
                           </span>`
-                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400">
+                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-[#201d36]/90 text-slate-500 dark:text-slate-400">
                             No due date
                           </span>`
                     }
@@ -2359,7 +2387,7 @@
                         : ''
                     }
                     ${isPinned ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300">Pinned</span>' : ''}
-                    ${isArchived ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Archived</span>' : ''}
+                    ${isArchived ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 dark:bg-[#201d36] text-slate-600 dark:text-slate-300">Archived</span>' : ''}
                   </div>
                   <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 ${task.status === 'Done' ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
                     ${escapeHtml(task.title)}
@@ -2392,13 +2420,13 @@
                   <button
                     type="button"
                     onclick="toggleTaskArchived('${escapeHtml(task.id)}')"
-                    class="rounded-lg px-2 py-1.5 text-[10px] font-semibold text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800 transition"
+                    class="rounded-lg px-2 py-1.5 text-[10px] font-semibold text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-[#25213c] transition"
                   >${isArchived ? 'Unarchive' : 'Archive'}</button>
                   <button
                     type="button"
                     onclick="openEditTaskModal('${escapeHtml(task.id)}')"
                     title="Edit task"
-                    class="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-200/60 dark:hover:bg-[#25213c] transition"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -2447,7 +2475,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Compose email in Outlook with this task"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 hover:bg-teal-500/20 transition"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20 hover:bg-violet-500/20 transition"
                   >
                     <span>Email</span>
                   </a>
@@ -2464,7 +2492,7 @@
                 <button
                   type="button"
                   onclick="updateTaskStatus('${escapeHtml(task.id)}', '${nextStatus}')"
-                  class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 px-2.5 py-1 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 transition"
+                  class="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 px-2.5 py-1 rounded-lg bg-violet-500/10 hover:bg-violet-500/20 transition"
                 >
                   Mark "${nextStatus}" →
                 </button>
@@ -2504,7 +2532,7 @@
 // --- SEARCH PIN ARCHIVE END ---
       if (!filtered.length) {
         listEl.innerHTML = `
-          <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center">
+          <div class="rounded-xl border border-dashed border-slate-200 dark:border-[#2a2642] p-6 text-center">
             <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">${hasAnyEntries ? 'No notes match the selected filters' : 'No log entries yet'}</p>
             <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">${hasAnyEntries ? 'Try another search or view.' : 'Add a progress update, note, or blocker above.'}</p>
           </div>
@@ -2520,7 +2548,7 @@
 // --- SEARCH PIN ARCHIVE END ---
           const cat = space.categories.find((c) => c.id === entry.categoryId);
           return `
-            <div class="rounded-xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/80 dark:border-slate-800'} bg-slate-50/70 dark:bg-[#0d131d] p-3 space-y-1.5">
+            <div class="rounded-xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/80 dark:border-[#2a2642]'} bg-slate-50/70 dark:bg-[#131122] p-3 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getLogTypeStyle(entry.type)}">
@@ -2534,7 +2562,7 @@
                       : ''
                   }
                   ${isPinned ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300">Pinned</span>' : ''}
-                  ${isArchived ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Archived</span>' : ''}
+                  ${isArchived ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 dark:bg-[#201d36] text-slate-600 dark:text-slate-300">Archived</span>' : ''}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <span class="text-[11px] text-slate-400 dark:text-slate-500">${escapeHtml(formatRelativeTime(entry.timestamp))}</span>
@@ -2545,7 +2573,7 @@
                     </svg>
                   </button>
                   <button type="button" onclick="toggleLogArchived('${escapeHtml(entry.id)}')" aria-label="${isArchived ? 'Unarchive' : 'Archive'} note" title="${isArchived ? 'Unarchive note' : 'Archive note'}"
-                    class="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+                    class="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#25213c] transition">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M5 7l1 14h12l1-14M9 7V4h6v3m-6 4v6m6-6v6" />
                     </svg>
@@ -2832,13 +2860,13 @@
 
       const switcherLabel = document.querySelector('label[for="spaceSwitcherSelect"]');
       const spaceSwitcher = document.getElementById('spaceSwitcherSelect');
-      const menuItemClass = 'w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/80';
+      const menuItemClass = 'w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#25213c]/80';
       const taskButton = document.getElementById('openAddTaskBtn');
       const themeButton = document.getElementById('themeToggleBtn');
       if (switcherLabel) {
         switcherLabel.className = 'mb-1 block px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500';
       }
-      spaceSwitcher.className = 'mx-2 mb-2 w-[calc(100%-1rem)] rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200';
+      spaceSwitcher.className = 'mx-2 mb-2 w-[calc(100%-1rem)] rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-200';
       taskButton.className = menuItemClass;
       themeButton.className = menuItemClass;
 
@@ -2863,7 +2891,7 @@
 
       const menuSeparator = () => {
         const divider = document.createElement('div');
-        divider.className = 'my-1 border-t border-slate-100 dark:border-slate-800';
+        divider.className = 'my-1 border-t border-slate-100 dark:border-[#2a2642]';
         return divider;
       };
       const backupHeading = document.createElement('p');

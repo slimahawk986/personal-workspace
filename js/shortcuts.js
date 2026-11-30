@@ -89,7 +89,7 @@ export function initializeShortcuts(app) {
       option.type = "button";
       option.setAttribute("role", "option");
       option.setAttribute("aria-selected", String(index === activeCommandIndex));
-      option.className = `command-palette-option flex w-full items-center rounded-xl px-3 py-2.5 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 ${index === activeCommandIndex ? "bg-slate-100 dark:bg-slate-800" : ""}`;
+      option.className = `command-palette-option flex w-full items-center rounded-xl px-3 py-2.5 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c] ${index === activeCommandIndex ? "bg-slate-100 dark:bg-[#2a2642]" : ""}`;
       option.textContent = action.label;
       option.addEventListener("mouseenter", () => {
         activeCommandIndex = index;
@@ -105,7 +105,7 @@ export function initializeShortcuts(app) {
       const isSelected = index === activeCommandIndex;
       option.setAttribute("aria-selected", String(isSelected));
       option.classList.toggle("bg-slate-100", isSelected);
-      option.classList.toggle("dark:bg-slate-800", isSelected);
+      option.classList.toggle("dark:bg-[#2a2642]", isSelected);
       if (isSelected) option.scrollIntoView({ block: "nearest" });
     });
   }
