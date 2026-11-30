@@ -722,6 +722,51 @@
       <div id="quickLinksContent" class="mt-2 min-w-0 border-t border-slate-200/70 pt-2 dark:border-[#2a2642]"></div>
     </details>
 
+    <section class="space-y-3" aria-label="Workspace overview">
+      <section class="surface-card rounded-xl border border-violet-300/70 bg-white p-3 shadow-card dark:border-violet-500/25 dark:bg-[#18152b] sm:p-4" aria-labelledby="quickAddTaskHeading">
+        <div class="mb-2 flex items-center gap-2">
+          <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-700 dark:text-violet-300" aria-hidden="true">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+          <h2 id="quickAddTaskHeading" class="text-sm font-bold text-slate-900 dark:text-slate-100">Quick Add Task</h2>
+        </div>
+        <form id="dashboardQuickAddTaskForm" class="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_10rem_auto]">
+          <label for="dashboardQuickAddTaskTitle" class="sr-only">Task title</label>
+          <input id="dashboardQuickAddTaskTitle" type="text" required maxlength="160" placeholder="What needs to get done?"
+            class="col-span-2 min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100 sm:col-span-1" />
+          <label for="dashboardQuickAddTaskSubject" class="sr-only">Task subject</label>
+          <select id="dashboardQuickAddTaskSubject" required aria-label="Task subject"
+            class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100"></select>
+          <label for="dashboardQuickAddTaskDueDate" class="sr-only">Optional due date</label>
+          <input id="dashboardQuickAddTaskDueDate" type="date" aria-label="Optional due date"
+            class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+          <button id="dashboardQuickAddTaskSubmit" type="submit" class="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-violet-500 dark:text-slate-950 dark:hover:bg-violet-400 sm:col-span-1">
+            <span class="sm:hidden" aria-hidden="true">+</span>
+            <span>Add Task</span>
+          </button>
+        </form>
+      </section>
+
+      <section id="overallProgressOverview" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4" aria-labelledby="overallProgressHeading">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 id="overallProgressHeading" class="text-sm font-bold text-slate-900 dark:text-slate-100">Overall Progress</h2>
+            <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">Task completion across all subjects.</p>
+          </div>
+          <div class="text-right">
+            <p id="overallTasksDoneText" class="text-sm font-bold text-violet-700 dark:text-violet-300">0 / 0 Tasks Done</p>
+            <p id="overallTasksRemainingText" class="text-[11px] text-slate-500 dark:text-slate-400">0 remaining</p>
+          </div>
+        </div>
+        <div role="progressbar" aria-label="Overall task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-[#2a2642]">
+          <div id="overallTasksProgressBar" class="h-full rounded-full bg-violet-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div id="overallSubjectProgressList" class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3" aria-label="Progress by subject"></div>
+      </section>
+    </section>
+
     <!-- Empty Workspace State (shown when there are 0 spaces) -->
     <section id="noSpacesEmptyState" class="hidden bg-white dark:bg-[#18152b] rounded-2xl border border-slate-200/90 dark:border-[#2a2642]/90 p-8 sm:p-12 text-center shadow-card dark:shadow-card-dark max-w-2xl mx-auto my-8 space-y-4">
       <div class="w-14 h-14 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 flex items-center justify-center mx-auto">
@@ -1246,6 +1291,11 @@
       </div>
     </div>
   </main>
+  <button id="mobileQuickAddTaskBtn" type="button" aria-label="Quick add a task" title="Quick add a task" class="fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-violet-600 text-white shadow-float transition hover:scale-105 hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-500/30 dark:bg-violet-500 dark:text-slate-950 dark:hover:bg-violet-400 lg:hidden">
+    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+    </svg>
+  </button>
 
   <!-- MODAL: Create / Edit Space -->
   <div id="spaceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
@@ -2994,11 +3044,78 @@
     }
 // --- ACADEMIC WORKFLOW END ---
 
+    function renderDashboardProgress() {
+      const progressBySubject = state.spaces.map((space) => {
+        const tasks = normalizeWorkspaceRecords(space.tasks).filter((task) => task.archived !== true);
+        const completed = tasks.filter((task) => task.status === 'Done').length;
+        return { space, completed, total: tasks.length };
+      });
+      const completed = progressBySubject.reduce((total, subject) => total + subject.completed, 0);
+      const total = progressBySubject.reduce((count, subject) => count + subject.total, 0);
+      const remaining = total - completed;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const progressBar = document.getElementById('overallTasksProgressBar');
+      const progressContainer = progressBar.parentElement;
+
+      document.getElementById('overallTasksDoneText').textContent = `${completed} / ${total} Tasks Done`;
+      document.getElementById('overallTasksRemainingText').textContent = `${remaining} remaining · ${percent}% complete`;
+      progressBar.style.width = `${percent}%`;
+      progressContainer.setAttribute('aria-valuenow', String(percent));
+      progressContainer.setAttribute('aria-valuetext', `${completed} of ${total} tasks completed`);
+
+      const subjectList = document.getElementById('overallSubjectProgressList');
+      subjectList.innerHTML = progressBySubject.length
+        ? progressBySubject.map(({ space, completed: subjectCompleted, total: subjectTotal }) => {
+            const subjectPercent = subjectTotal ? Math.round((subjectCompleted / subjectTotal) * 100) : 0;
+            const accent = getSubjectAccent(space.accentColor);
+            const subjectTitle = space.courseCode
+              ? `${space.courseCode} · ${space.courseTitle || space.title}`
+              : space.title;
+            const isActive = space.id === state.activeSpaceId;
+            return `
+              <div class="min-w-0 rounded-lg border ${isActive ? 'border-violet-300 bg-violet-50/60 dark:border-violet-500/30 dark:bg-violet-500/5' : 'border-slate-200/80 bg-slate-50/70 dark:border-[#2a2642] dark:bg-[#131122]/70'} px-2.5 py-2">
+                <div class="mb-1.5 flex min-w-0 items-center justify-between gap-2">
+                  <span class="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                    <span class="h-2 w-2 shrink-0 rounded-full ${accent.dot}" aria-hidden="true"></span>
+                    <span class="truncate" title="${escapeHtml(subjectTitle)}">${escapeHtml(subjectTitle)}</span>
+                  </span>
+                  <span class="shrink-0 text-[10px] font-medium text-slate-500 dark:text-slate-400">${subjectCompleted} / ${subjectTotal}</span>
+                </div>
+                <div role="progressbar" aria-label="${escapeHtml(subjectTitle)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${subjectPercent}" class="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-[#2a2642]">
+                  <div class="h-full rounded-full bg-violet-500 transition-all duration-300" style="width:${subjectPercent}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="text-xs text-slate-500 dark:text-slate-400">Add a subject to start tracking task progress.</p>';
+    }
+
+    function renderDashboardQuickAddSubjects() {
+      const subjectSelect = document.getElementById('dashboardQuickAddTaskSubject');
+      const submitButton = document.getElementById('dashboardQuickAddTaskSubmit');
+      const activeSpaces = state.spaces.filter((space) => space.lifecycleStatus !== 'Archived');
+      subjectSelect.innerHTML = activeSpaces.length
+        ? activeSpaces.map((space) => {
+            const title = space.courseCode
+              ? `${space.courseCode} · ${space.courseTitle || space.title}`
+              : space.title;
+            return `<option value="${escapeHtml(space.id)}">${escapeHtml(title)}</option>`;
+          }).join('')
+        : '<option value="">Add an active subject first</option>';
+
+      const defaultSpace = activeSpaces.find((space) => space.id === state.activeSpaceId) || activeSpaces[0];
+      subjectSelect.disabled = !defaultSpace;
+      submitButton.disabled = !defaultSpace;
+      if (defaultSpace) subjectSelect.value = defaultSpace.id;
+    }
+
     function renderAll() {
       renderCustomQuickLinks();
       renderSpaceSwitcher();
       renderSubjectSidebar();
       renderSubjectDetailTabs();
+      renderDashboardQuickAddSubjects();
+      renderDashboardProgress();
       const space = getActiveSpace();
       const emptyEl = document.getElementById('noSpacesEmptyState');
       const activeEl = document.getElementById('activeWorkspace');
@@ -4909,6 +5026,51 @@
       document.getElementById('inlineAddCategoryBtn').addEventListener('click', openAddCategoryModal);
       document.getElementById('openAddTaskBtn').addEventListener('click', () => openAddTaskModal());
       document.getElementById('inlineAddTaskBtn').addEventListener('click', () => openAddTaskModal());
+      document.getElementById('dashboardQuickAddTaskForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const titleInput = document.getElementById('dashboardQuickAddTaskTitle');
+        const title = titleInput.value.trim();
+        const space = state.spaces.find((item) => item.id === document.getElementById('dashboardQuickAddTaskSubject').value);
+        const dueDate = document.getElementById('dashboardQuickAddTaskDueDate').value;
+        if (!space || space.lifecycleStatus === 'Archived') {
+          showToast('Choose an active subject before adding a task.', 'error');
+          return;
+        }
+        if (!title) return;
+        if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+          showToast('Choose a valid due date.', 'error');
+          return;
+        }
+
+        if (!Array.isArray(space.tasks)) space.tasks = [];
+        const id = `tsk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        space.tasks.unshift({
+          id,
+          title,
+          categoryId: '',
+          status: 'To Do',
+          priority: 'Medium',
+          dueDate,
+          resourceUrl: '',
+          canvaUrl: '',
+          isGroupWork: false,
+          groupMembers: [],
+          instructions: '',
+          pinned: false,
+          archived: false,
+          steps: []
+        });
+        event.currentTarget.reset();
+        saveState();
+        renderAll();
+        titleInput.focus();
+        showToast('Task added');
+      });
+      document.getElementById('mobileQuickAddTaskBtn').addEventListener('click', () => {
+        const quickAddForm = document.getElementById('dashboardQuickAddTaskForm');
+        quickAddForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('dashboardQuickAddTaskTitle').focus({ preventScroll: true });
+      });
 
       document.getElementById('openCustomLinksModalBtn').addEventListener('click', () => {
         renderCustomQuickLinks();
