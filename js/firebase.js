@@ -6,12 +6,18 @@ import {
   GoogleAuthProvider,
   signInWithPopup
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { initializeAccountManagement } from "./account.js";
 import { initializeAnnouncements } from "./announcements.js";
 import { initializeCloudSync } from "./cloud-sync.js";
 import { createFirestoreDataLayer } from "./firestore-data.js";
+import { initializePilotFeedback } from "./pilot-feedback.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDeoZCT-UjewiLh4KbLZBIFSXkWXS_XxCw",
@@ -24,11 +30,23 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+let db;
+try {
+  db = initializeFirestore(app, {
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager()
+    })
+  });
+} catch (error) {
+  if (!["failed-precondition", "unimplemented"].includes(error?.code)) throw error;
+  console.warn("Persistent Firestore cache is unavailable; using the in-memory cache.", error);
+  db = getFirestore(app);
+}
 const workspaceApi = window.workspaceApp;
 const firestoreData = createFirestoreDataLayer({ db, auth, app: workspaceApi });
 const accountManagement = initializeAccountManagement({ auth, app: workspaceApi, firestoreData });
 const announcements = initializeAnnouncements({ db, auth, app: workspaceApi });
+const pilotFeedback = initializePilotFeedback({ db, auth, app: workspaceApi });
 const cloudSync = initializeCloudSync({ auth, app: workspaceApi, firestoreData });
 
 const authForm = document.getElementById("authForm");
@@ -92,6 +110,7 @@ googleAuthBtn?.addEventListener("click", async () => {
 
 onAuthStateChanged(auth, async (user) => {
   void announcements.updateAuthVisibility(user);
+  pilotFeedback.updateAuthVisibility(user);
 // --- ACCOUNT MANAGEMENT START ---
   accountManagement.updateAuthVisibility(user);
 // --- ACCOUNT MANAGEMENT END ---

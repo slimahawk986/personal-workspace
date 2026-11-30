@@ -18,6 +18,32 @@ service cloud.firestore {
       allow create, update, delete: if isAnnouncementsAdmin();
     }
 
+    match /pilotFeedback/{feedbackId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'category', 'message', 'rating', 'userAgent', 'viewport', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'uid', 'email', 'category', 'message', 'rating', 'userAgent', 'viewport', 'createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.get('email', null)
+        && request.resource.data.category in ['Bug', 'Feature Idea', 'UI / Mobile Issue']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 1200
+        && (request.resource.data.rating == null
+          || (request.resource.data.rating is int
+            && request.resource.data.rating >= 1
+            && request.resource.data.rating <= 5))
+        && request.resource.data.userAgent is string
+        && request.resource.data.userAgent.size() <= 500
+        && request.resource.data.viewport is string
+        && request.resource.data.viewport.size() <= 32
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
     match /users/{userId} {
       allow read, write: if ownsUserData(userId);
 

@@ -1,9 +1,7 @@
 import {
   collection,
   doc,
-  getDoc,
-  getDocs,
-  setDoc,
+  onSnapshot as firestoreOnSnapshot,
   writeBatch
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -17,7 +15,11 @@ function isRecord(value) {
 }
 
 function timestampValue(value) {
-  const timestamp = value ? new Date(value).getTime() : Number.NaN;
+  const timestamp = value?.toDate
+    ? value.toDate().getTime()
+    : value
+      ? new Date(value).getTime()
+      : Number.NaN;
   return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
@@ -43,6 +45,10 @@ function safeDocumentId(value, fallback) {
 }
 
 export function createFirestoreDataLayer({ db, auth, app }) {
+  const WATCH_KEYS = ["user", "legacy", ...COLLECTION_NAMES];
+  let cachedUid = null;
+  let cachedSnapshots = null;
+
   function normalizeSpaces(rawSpaces) {
     const spaces = (Array.isArray(rawSpaces) ? rawSpaces : [])
       .filter(isRecord)
@@ -142,13 +148,6 @@ export function createFirestoreDataLayer({ db, auth, app }) {
     return { normalized, desired };
   }
 
-  async function readCollections(uid) {
-    const snapshots = await Promise.all(
-      COLLECTION_NAMES.map((name) => getDocs(collection(db, "users", uid, name)))
-    );
-    return Object.fromEntries(COLLECTION_NAMES.map((name, index) => [name, snapshots[index]]));
-  }
-
   function hydrateWorkspace(collections, metadata) {
     const rawSpaces = collections.subjects.docs.map((snapshot) => {
       const data = snapshot.data();
@@ -237,53 +236,125 @@ export function createFirestoreDataLayer({ db, auth, app }) {
     });
   }
 
-  async function load(uid) {
-    if (!uid || auth.currentUser?.uid !== uid) return null;
-    const [userSnapshot, legacySnapshot, collections] = await Promise.all([
-      getDoc(doc(db, "users", uid)),
-      getDoc(doc(db, "workspaces", uid)),
-      readCollections(uid)
-    ]);
-    if (auth.currentUser?.uid !== uid) return null;
-
+  function workspaceFromSnapshots(snapshots) {
+    const userSnapshot = snapshots.user;
+    const legacySnapshot = snapshots.legacy;
     const metadata = userSnapshot.exists() ? userSnapshot.data() : {};
     const legacy = legacySnapshot.exists() ? legacySnapshot.data() : null;
     const legacyWorkspace = isRecord(legacy?.workspace) ? legacy.workspace : null;
+    const collections = Object.fromEntries(
+      COLLECTION_NAMES.map((name) => [name, snapshots[name]])
+    );
     const hasSchemaMarker = Number(metadata.workspaceSchemaVersion) >= DATA_SCHEMA_VERSION;
     const hasCollectionData = COLLECTION_NAMES.some((name) => !collections[name].empty);
     const legacyIsNewer = Boolean(
       legacyWorkspace &&
       timestampValue(legacy.updatedAt) > timestampValue(metadata.updatedAt)
     );
+    const hasData = Boolean(legacyWorkspace || hasSchemaMarker || hasCollectionData);
+    const snapshotMetadata = Object.values(snapshots).map((snapshot) => snapshot.metadata);
 
+    let workspace = null;
+    let needsMigration = false;
     if (hasSchemaMarker && !legacyIsNewer) {
-      return {
-        workspace: hydrateWorkspace(collections, metadata),
-        theme: metadata.theme || "light",
-        updatedAt: metadata.updatedAt,
-        needsMigration: false
-      };
+      workspace = hydrateWorkspace(collections, metadata);
+    } else if (legacyWorkspace && (!hasSchemaMarker || legacyIsNewer)) {
+      workspace = normalizeWorkspace(legacyWorkspace);
+      needsMigration = true;
+    } else if (hasCollectionData) {
+      workspace = hydrateWorkspace(collections, metadata);
+      needsMigration = true;
     }
 
-    if (legacyWorkspace && (!hasSchemaMarker || legacyIsNewer)) {
-      return {
-        workspace: normalizeWorkspace(legacyWorkspace),
-        theme: legacy.theme || "light",
-        updatedAt: legacy.updatedAt,
-        needsMigration: true
-      };
+    return {
+      workspace,
+      theme: legacyIsNewer && legacy?.theme ? legacy.theme : (metadata.theme || legacy?.theme || "light"),
+      updatedAt: legacyIsNewer ? legacy?.updatedAt : metadata.updatedAt || legacy?.updatedAt,
+      needsMigration,
+      hasData,
+      hasPendingWrites: snapshotMetadata.some((item) => item?.hasPendingWrites),
+      fromCache: snapshotMetadata.some((item) => item?.fromCache)
+    };
+  }
+
+  function listen(uid, onChange, onError) {
+    if (!uid || auth.currentUser?.uid !== uid) {
+      throw new Error("Cannot listen to workspace data for a user who is not signed in.");
     }
 
-    if (hasCollectionData) {
-      return {
-        workspace: hydrateWorkspace(collections, metadata),
-        theme: metadata.theme || "light",
-        updatedAt: metadata.updatedAt,
-        needsMigration: true
-      };
-    }
+    let active = true;
+    let readySettled = false;
+    const snapshots = {};
+    const unsubscribeFunctions = [];
+    let resolveReady;
+    let rejectReady;
+    const ready = new Promise((resolve, reject) => {
+      resolveReady = resolve;
+      rejectReady = reject;
+    });
 
-    return null;
+    const recordSnapshot = (key, snapshot) => {
+      if (!active || auth.currentUser?.uid !== uid) return;
+      snapshots[key] = snapshot;
+      if (!WATCH_KEYS.every((watchKey) => snapshots[watchKey])) return;
+
+      cachedUid = uid;
+      cachedSnapshots = { ...snapshots };
+      const workspaceSnapshot = workspaceFromSnapshots(cachedSnapshots);
+      onChange(workspaceSnapshot);
+      if (!readySettled) {
+        readySettled = true;
+        resolveReady(workspaceSnapshot);
+      }
+    };
+
+    const handleError = (error) => {
+      if (!active) return;
+      active = false;
+      unsubscribeFunctions.forEach((unsubscribe) => unsubscribe());
+      if (cachedUid === uid) {
+        cachedUid = null;
+        cachedSnapshots = null;
+      }
+      if (!readySettled) {
+        readySettled = true;
+        rejectReady(error);
+      }
+      onError(error);
+    };
+
+    const watch = (key, reference) => {
+      unsubscribeFunctions.push(
+        firestoreOnSnapshot(
+          reference,
+          { includeMetadataChanges: true },
+          (snapshot) => recordSnapshot(key, snapshot),
+          handleError
+        )
+      );
+    };
+
+    watch("user", doc(db, "users", uid));
+    watch("legacy", doc(db, "workspaces", uid));
+    COLLECTION_NAMES.forEach((name) => {
+      watch(name, collection(db, "users", uid, name));
+    });
+
+    return {
+      ready,
+      unsubscribe() {
+        active = false;
+        unsubscribeFunctions.forEach((unsubscribe) => unsubscribe());
+        if (!readySettled) {
+          readySettled = true;
+          rejectReady(new Error("Workspace listener stopped before initial sync completed."));
+        }
+        if (cachedUid === uid) {
+          cachedUid = null;
+          cachedSnapshots = null;
+        }
+      }
+    };
   }
 
   async function save(uid, workspace, theme, updatedAt) {
@@ -291,14 +362,14 @@ export function createFirestoreDataLayer({ db, auth, app }) {
       throw new Error("Cannot save workspace data for a user who is not signed in.");
     }
     const { normalized, desired } = buildCollectionData(workspace);
-    const existing = await readCollections(uid);
-    if (auth.currentUser?.uid !== uid) return;
+    const existing = cachedUid === uid ? cachedSnapshots : null;
 
     const operations = [];
     for (const name of COLLECTION_NAMES) {
       const collectionRef = collection(db, "users", uid, name);
       const desiredItems = desired[name];
-      const existingById = new Map(existing[name].docs.map((snapshot) => [snapshot.id, snapshot]));
+      const existingDocs = existing?.[name]?.docs || [];
+      const existingById = new Map(existingDocs.map((snapshot) => [snapshot.id, snapshot]));
       for (const [documentId, data] of desiredItems) {
         const existingSnapshot = existingById.get(documentId);
         const serializedData = JSON.parse(JSON.stringify(data));
@@ -310,13 +381,14 @@ export function createFirestoreDataLayer({ db, auth, app }) {
           });
         }
       }
-      for (const snapshot of existing[name].docs) {
+      for (const snapshot of existingDocs) {
         if (!desiredItems.has(snapshot.id)) {
           operations.push({ type: "delete", ref: snapshot.ref });
         }
       }
     }
 
+    const writePromises = [];
     for (let offset = 0; offset < operations.length; offset += MAX_BATCH_OPERATIONS) {
       if (auth.currentUser?.uid !== uid) return;
       const batch = writeBatch(db);
@@ -324,7 +396,7 @@ export function createFirestoreDataLayer({ db, auth, app }) {
         if (operation.type === "set") batch.set(operation.ref, operation.data);
         else batch.delete(operation.ref);
       });
-      await batch.commit();
+      writePromises.push(batch.commit());
     }
     if (auth.currentUser?.uid !== uid) return;
 
@@ -347,27 +419,23 @@ export function createFirestoreDataLayer({ db, auth, app }) {
     if (legacySnapshotSize <= LEGACY_WORKSPACE_DOCUMENT_LIMIT_BYTES) {
       batch.set(doc(db, "workspaces", uid), legacySnapshot, { merge: true });
     }
-    await batch.commit();
+    writePromises.push(batch.commit());
+    await Promise.all(writePromises);
   }
 
   async function snapshotUserData(uid) {
     if (!uid || auth.currentUser?.uid !== uid) {
       throw new Error("Cannot read workspace data for a user who is not signed in.");
     }
-    const [userSnapshot, legacySnapshot, collections] = await Promise.all([
-      getDoc(doc(db, "users", uid)),
-      getDoc(doc(db, "workspaces", uid)),
-      readCollections(uid)
-    ]);
-    if (auth.currentUser?.uid !== uid) {
-      throw new Error("The signed-in account changed while workspace data was being read.");
+    if (cachedUid !== uid || !cachedSnapshots) {
+      throw new Error("Workspace data is still loading. Please try again in a moment.");
     }
     return {
-      userDocument: userSnapshot.exists() ? userSnapshot.data() : null,
-      legacyDocument: legacySnapshot.exists() ? legacySnapshot.data() : null,
+      userDocument: cachedSnapshots.user.exists() ? cachedSnapshots.user.data() : null,
+      legacyDocument: cachedSnapshots.legacy.exists() ? cachedSnapshots.legacy.data() : null,
       collections: Object.fromEntries(COLLECTION_NAMES.map((name) => [
         name,
-        collections[name].docs.map((snapshot) => ({
+        cachedSnapshots[name].docs.map((snapshot) => ({
           id: snapshot.id,
           data: snapshot.data()
         }))
@@ -429,5 +497,5 @@ export function createFirestoreDataLayer({ db, auth, app }) {
     }
   }
 
-  return { load, save, snapshotUserData, deleteUserData, restoreUserData };
+  return { listen, save, snapshotUserData, deleteUserData, restoreUserData };
 }
