@@ -261,7 +261,7 @@
             <svg class="w-4 h-4 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-            <span>+ Subject</span>
+            <span>Subject</span>
           </button>
         </div>
 
@@ -587,7 +587,54 @@
     </section>
 
     <!-- Active Space Workspace -->
-    <div id="activeWorkspace" class="mx-auto max-w-4xl space-y-6">
+    <div id="activeWorkspace" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_18rem]">
+      <aside id="subjectSidebar" aria-label="Subject navigation" class="surface-card min-w-0 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] lg:sticky lg:top-20">
+        <button id="focusViewBtn" type="button" aria-pressed="false" class="mb-4 flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500/40 dark:text-slate-200 dark:hover:bg-violet-500/10 dark:hover:text-violet-200">
+          <span class="flex items-center gap-2">
+            <svg class="h-4 w-4 text-violet-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364-6.364-2.122 2.122M7.758 16.242l-2.122 2.122m12.728 0-2.122-2.122M7.758 7.758 5.636 5.636" />
+            </svg>
+            Focus View
+          </span>
+          <span id="focusViewCount" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#201d36] dark:text-slate-300">0</span>
+        </button>
+        <div class="mb-2 flex items-center justify-between gap-2 px-2">
+          <h2 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Subjects</h2>
+          <button id="sidebarAddSubjectBtn" type="button" aria-label="Add subject" class="rounded-md px-2 py-1 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-500/10">+ Add</button>
+        </div>
+        <div id="sidebarSubjectsList" class="flex max-w-full gap-2 overflow-x-auto pb-2 lg:max-h-[60vh] lg:flex-col lg:overflow-x-visible lg:overflow-y-auto lg:pb-0"></div>
+        <details id="subjectCardBrowserDetails" class="mt-4 border-t border-slate-100 pt-3 dark:border-[#2a2642]">
+          <summary class="cursor-pointer text-xs font-medium text-slate-500 transition hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-300">Subject card browser</summary>
+          <div id="subjectCardsContent" class="mt-3"></div>
+        </details>
+      </aside>
+
+      <div id="workspaceMainPane" class="min-w-0 space-y-5">
+        <div id="subjectWorkspaceContent" class="space-y-5"></div>
+        <section id="focusViewPanel" class="hidden space-y-5">
+          <header class="surface-card rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">Focus View</p>
+            <h1 class="mt-1 text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">All Subjects</h1>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Active tasks sorted into deadline groups. Completed and archived tasks are excluded.</p>
+          </header>
+          <div id="focusViewGroups" class="space-y-4"></div>
+        </section>
+      </div>
+
+      <aside id="workspaceContextPane" class="min-w-0 space-y-4 lg:col-span-2 xl:col-span-1">
+        <div id="subjectContextContent" class="space-y-4"></div>
+        <section id="focusSummaryPanel" class="hidden surface-card rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b]">
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Deadline summary</h2>
+          <div class="mt-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between"><span class="text-rose-700 dark:text-rose-300">Overdue</span><span id="focusOverdueCount" class="font-semibold text-slate-700 dark:text-slate-200">0</span></div>
+            <div class="flex items-center justify-between"><span class="text-amber-700 dark:text-amber-300">Due Today</span><span id="focusTodayCount" class="font-semibold text-slate-700 dark:text-slate-200">0</span></div>
+            <div class="flex items-center justify-between"><span class="text-amber-700 dark:text-amber-300">Next 7 Days</span><span id="focusWeekCount" class="font-semibold text-slate-700 dark:text-slate-200">0</span></div>
+            <div class="flex items-center justify-between"><span class="text-violet-700 dark:text-violet-300">Upcoming / No Date</span><span id="focusUpcomingCount" class="font-semibold text-slate-700 dark:text-slate-200">0</span></div>
+          </div>
+        </section>
+      </aside>
+
+      <div id="workspaceSourceContent" class="hidden">
       <section id="spaceBrowser" class="mx-auto hidden space-y-3" aria-label="Subjects and course projects">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -617,7 +664,10 @@
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="min-w-0">
             <span id="spaceAreaBadge" class="sr-only"></span>
-            <h1 id="spaceTitleDisplay" class="truncate text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"></h1>
+            <div class="flex min-w-0 items-center gap-2">
+              <span id="activeSubjectAccent" class="h-2.5 w-2.5 shrink-0 rounded-full bg-violet-500" aria-hidden="true"></span>
+              <h1 id="spaceTitleDisplay" class="truncate text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"></h1>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
             <div>
@@ -862,6 +912,7 @@
           </section>
         </div>
       </div>
+      </div>
     </div>
   </main>
 
@@ -914,6 +965,36 @@
             />
           </div>
         </div>
+
+        <fieldset class="space-y-1.5">
+          <legend class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Subject accent</legend>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-[#37314f] dark:text-slate-200 dark:hover:bg-[#201d36]">
+              <input type="radio" name="subjectAccentColor" value="violet" checked class="accent-violet-500" />
+              <span class="h-2.5 w-2.5 rounded-full bg-violet-500"></span>Violet
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-[#37314f] dark:text-slate-200 dark:hover:bg-[#201d36]">
+              <input type="radio" name="subjectAccentColor" value="cyan" class="accent-cyan-500" />
+              <span class="h-2.5 w-2.5 rounded-full bg-cyan-500"></span>Cyan
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-[#37314f] dark:text-slate-200 dark:hover:bg-[#201d36]">
+              <input type="radio" name="subjectAccentColor" value="emerald" class="accent-emerald-500" />
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Emerald
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-[#37314f] dark:text-slate-200 dark:hover:bg-[#201d36]">
+              <input type="radio" name="subjectAccentColor" value="amber" class="accent-amber-500" />
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>Amber
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-[#37314f] dark:text-slate-200 dark:hover:bg-[#201d36]">
+              <input type="radio" name="subjectAccentColor" value="rose" class="accent-rose-500" />
+              <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>Rose
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-[#37314f] dark:text-slate-200 dark:hover:bg-[#201d36]">
+              <input type="radio" name="subjectAccentColor" value="indigo" class="accent-indigo-500" />
+              <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>Indigo
+            </label>
+          </div>
+        </fieldset>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -1055,6 +1136,7 @@
 
       <form id="taskForm" class="space-y-3.5">
         <input type="hidden" id="taskIdInput" />
+        <input type="hidden" id="taskSpaceIdInput" />
 
         <div>
           <label for="taskTitleInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Task / Deliverable Title *</label>
@@ -1313,6 +1395,79 @@
       }
     }
 
+// --- SUBJECT ACCENTS START ---
+    const SUBJECT_ACCENTS = {
+      violet: {
+        label: 'Violet',
+        dot: 'bg-violet-500',
+        active: 'border-violet-500/50 bg-violet-500/10 ring-violet-500/20',
+        card: 'border-violet-500 bg-violet-50/80 dark:bg-violet-950/25 ring-violet-500/20',
+        hover: 'hover:border-violet-400 dark:hover:border-violet-700',
+        pill: 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25',
+        text: 'text-violet-700 dark:text-violet-300',
+        checkbox: 'accent-violet-500'
+      },
+      cyan: {
+        label: 'Cyan',
+        dot: 'bg-cyan-500',
+        active: 'border-cyan-500/50 bg-cyan-500/10 ring-cyan-500/20',
+        card: 'border-cyan-500 bg-cyan-50/80 dark:bg-cyan-950/25 ring-cyan-500/20',
+        hover: 'hover:border-cyan-400 dark:hover:border-cyan-700',
+        pill: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25',
+        text: 'text-cyan-700 dark:text-cyan-300',
+        checkbox: 'accent-cyan-500'
+      },
+      emerald: {
+        label: 'Emerald',
+        dot: 'bg-emerald-500',
+        active: 'border-emerald-500/50 bg-emerald-500/10 ring-emerald-500/20',
+        card: 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/25 ring-emerald-500/20',
+        hover: 'hover:border-emerald-400 dark:hover:border-emerald-700',
+        pill: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+        text: 'text-emerald-700 dark:text-emerald-300',
+        checkbox: 'accent-emerald-500'
+      },
+      amber: {
+        label: 'Amber',
+        dot: 'bg-amber-500',
+        active: 'border-amber-500/50 bg-amber-500/10 ring-amber-500/20',
+        card: 'border-amber-500 bg-amber-50/80 dark:bg-amber-950/25 ring-amber-500/20',
+        hover: 'hover:border-amber-400 dark:hover:border-amber-700',
+        pill: 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25',
+        text: 'text-amber-800 dark:text-amber-300',
+        checkbox: 'accent-amber-500'
+      },
+      rose: {
+        label: 'Rose',
+        dot: 'bg-rose-500',
+        active: 'border-rose-500/50 bg-rose-500/10 ring-rose-500/20',
+        card: 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/25 ring-rose-500/20',
+        hover: 'hover:border-rose-400 dark:hover:border-rose-700',
+        pill: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25',
+        text: 'text-rose-700 dark:text-rose-300',
+        checkbox: 'accent-rose-500'
+      },
+      indigo: {
+        label: 'Indigo',
+        dot: 'bg-indigo-500',
+        active: 'border-indigo-500/50 bg-indigo-500/10 ring-indigo-500/20',
+        card: 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/25 ring-indigo-500/20',
+        hover: 'hover:border-indigo-400 dark:hover:border-indigo-700',
+        pill: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25',
+        text: 'text-indigo-700 dark:text-indigo-300',
+        checkbox: 'accent-indigo-500'
+      }
+    };
+
+    function normalizeSubjectAccent(value) {
+      return Object.prototype.hasOwnProperty.call(SUBJECT_ACCENTS, value) ? value : 'violet';
+    }
+
+    function getSubjectAccent(value) {
+      return SUBJECT_ACCENTS[normalizeSubjectAccent(value)];
+    }
+// --- SUBJECT ACCENTS END ---
+
     function getEmptyState() {
       return {
         spaces: [],
@@ -1356,6 +1511,7 @@
       return normalizeWorkspaceRecords(spaces).map((source) => {
         return {
           ...source,
+          accentColor: normalizeSubjectAccent(source.accentColor),
           categories: normalizeWorkspaceRecords(source.categories).map((category) => ({
             ...category,
             steps: normalizeChecklistSteps(category.steps)
@@ -1387,11 +1543,12 @@
         .filter(Boolean);
     }
 
-    function createBlankSpace({ title, areaType = 'Coursework', targetDate = '', notes = '', teamsUrl = '', driveUrl = '' }) {
+    function createBlankSpace({ title, areaType = 'Coursework', targetDate = '', notes = '', teamsUrl = '', driveUrl = '', accentColor = 'violet' }) {
       return {
         id: 'space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         title: title.trim(),
         areaType: areaType || 'Coursework',
+        accentColor: normalizeSubjectAccent(accentColor),
         targetDate: targetDate || '',
         notes: notes.trim(),
         teamsUrl: sanitizeHttpUrl(teamsUrl),
@@ -1403,6 +1560,7 @@
       };
     }
 
+    let isFocusView = false;
     let state = loadState();
 
     function loadState() {
@@ -1426,6 +1584,7 @@
           id: s.id || ('space-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
           title: String(s.title || 'Untitled Space').trim(),
           areaType: String(s.areaType || 'Coursework'),
+          accentColor: normalizeSubjectAccent(s.accentColor),
           targetDate: s.targetDate || '',
           notes: String(s.notes || '').trim(),
           teamsUrl: sanitizeHttpUrl(s.teamsUrl || ''),
@@ -1702,9 +1861,135 @@
     /**
      * Rendering
      */
+// --- SUBJECT FOCUS VIEW START ---
+    function getFocusableTaskEntries() {
+      return state.spaces.flatMap((space) =>
+        space.tasks
+          .filter((task) => task.archived !== true && task.status !== 'Done')
+          .map((task) => ({ space, task }))
+      );
+    }
+
+    function renderSubjectSidebar() {
+      const list = document.getElementById('sidebarSubjectsList');
+      if (!list) return;
+
+      const focusableTasks = getFocusableTaskEntries();
+      document.getElementById('focusViewCount').textContent = String(focusableTasks.length);
+      const focusButton = document.getElementById('focusViewBtn');
+      focusButton.setAttribute('aria-pressed', String(isFocusView));
+      focusButton.className = `mb-4 flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-violet-500/40 ${
+        isFocusView
+          ? 'border-violet-500/50 bg-violet-500/10 text-violet-700 ring-1 ring-violet-500/20 dark:text-violet-200'
+          : 'border-transparent text-slate-700 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-200 dark:hover:bg-violet-500/10 dark:hover:text-violet-200'
+      }`;
+
+      list.innerHTML = state.spaces.map((space) => {
+        const accent = getSubjectAccent(space.accentColor);
+        const isSelected = !isFocusView && space.id === state.activeSpaceId;
+        const openTasks = space.tasks.filter((task) => task.archived !== true && task.status !== 'Done').length;
+        return `
+          <button type="button" data-sidebar-subject-id="${escapeHtml(space.id)}" aria-pressed="${isSelected}" aria-label="${isSelected ? 'Selected: ' : 'Open '}${escapeHtml(space.title || 'Untitled Subject')}, ${openTasks} active tasks"
+            class="flex w-[190px] shrink-0 items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition focus:outline-none focus:ring-2 focus:ring-violet-500/40 lg:w-full ${
+              isSelected
+                ? `${accent.active} ring-1`
+                : 'border-transparent hover:border-slate-200 hover:bg-slate-50 dark:hover:border-[#37314f] dark:hover:bg-[#201d36]'
+            }">
+            <span class="h-8 w-1 shrink-0 rounded-full ${accent.dot}" aria-hidden="true"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-xs font-semibold ${isSelected ? accent.text : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(space.title || 'Untitled Subject')}</span>
+              <span class="mt-0.5 block truncate text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(space.areaType || 'Coursework')} · ${openTasks} active</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFocusView() {
+      const groups = [
+        { id: 'overdue', title: 'Overdue', tone: 'text-rose-700 dark:text-rose-300', border: 'border-rose-500/30' },
+        { id: 'today', title: 'Due Today', tone: 'text-amber-800 dark:text-amber-300', border: 'border-amber-500/30' },
+        { id: 'week', title: 'Due This Week (Next 7 Days)', tone: 'text-amber-800 dark:text-amber-300', border: 'border-amber-500/30' },
+        { id: 'upcoming', title: 'Upcoming / No Date', tone: 'text-violet-700 dark:text-violet-300', border: 'border-violet-500/30' }
+      ];
+      const entriesByGroup = Object.fromEntries(groups.map((group) => [group.id, []]));
+
+      getFocusableTaskEntries().forEach((entry) => {
+        const dayDiff = getDayDiffFromToday(entry.task.dueDate);
+        const groupId = dayDiff === null || dayDiff > 7
+          ? 'upcoming'
+          : dayDiff < 0
+            ? 'overdue'
+            : dayDiff === 0
+              ? 'today'
+              : 'week';
+        entriesByGroup[groupId].push(entry);
+      });
+
+      const counts = {
+        overdue: entriesByGroup.overdue.length,
+        today: entriesByGroup.today.length,
+        week: entriesByGroup.week.length,
+        upcoming: entriesByGroup.upcoming.length
+      };
+      document.getElementById('focusOverdueCount').textContent = String(counts.overdue);
+      document.getElementById('focusTodayCount').textContent = String(counts.today);
+      document.getElementById('focusWeekCount').textContent = String(counts.week);
+      document.getElementById('focusUpcomingCount').textContent = String(counts.upcoming);
+
+      document.getElementById('focusViewGroups').innerHTML = groups.map((group) => {
+        const entries = entriesByGroup[group.id].sort((a, b) =>
+          (a.task.dueDate || '9999-12-31').localeCompare(b.task.dueDate || '9999-12-31') ||
+          String(a.task.title || '').localeCompare(String(b.task.title || ''))
+        );
+        return `
+          <section class="surface-card rounded-xl border ${group.border} bg-white p-4 shadow-card dark:bg-[#18152b]">
+            <div class="mb-3 flex items-center justify-between gap-3">
+              <h2 class="text-sm font-semibold ${group.tone}">${group.title}</h2>
+              <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#201d36] dark:text-slate-300">${entries.length}</span>
+            </div>
+            ${entries.length ? `
+              <div class="space-y-2">
+                ${entries.map(({ space, task }) => {
+                  const accent = getSubjectAccent(space.accentColor);
+                  const dueDate = task.dueDate
+                    ? `Due ${formatDateReadable(task.dueDate)}`
+                    : 'No due date';
+                  return `
+                    <article class="surface-card flex items-start gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 p-3 transition hover:border-violet-300 dark:border-[#2a2642] dark:bg-[#131122] dark:hover:border-violet-700">
+                      <input type="checkbox" aria-label="Mark ${escapeHtml(task.title)} completed" onchange="updateTaskStatus('${escapeHtml(task.id)}', 'Done', '${escapeHtml(space.id)}')" class="mt-1 h-4 w-4 shrink-0 cursor-pointer ${accent.checkbox}" />
+                      <div class="min-w-0 flex-1">
+                        <div class="mb-1.5 flex flex-wrap items-center gap-1.5">
+                          <button type="button" onclick="switchSpace('${escapeHtml(space.id)}')" class="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition hover:brightness-95 ${accent.pill}">
+                            <span class="h-1.5 w-1.5 shrink-0 rounded-full ${accent.dot}" aria-hidden="true"></span>
+                            <span class="truncate">${escapeHtml(space.title || 'Untitled Subject')}</span>
+                          </button>
+                          <span class="rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${getPriorityStyle(task.priority)}">${escapeHtml(task.priority || 'Medium')}</span>
+                        </div>
+                        <h3 class="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(task.title)}</h3>
+                        <p class="mt-1 text-[11px] ${group.tone}">${escapeHtml(dueDate)}</p>
+                        ${task.instructions ? `<p class="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(task.instructions)}</p>` : ''}
+                      </div>
+                      <button type="button" onclick="openEditTaskModal('${escapeHtml(task.id)}', '${escapeHtml(space.id)}')" aria-label="Edit ${escapeHtml(task.title)}" title="Edit task" class="shrink-0 rounded-md p-1.5 text-slate-400 transition hover:bg-violet-500/10 hover:text-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-500/40 dark:hover:text-violet-300">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                      </button>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<p class="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500 dark:border-[#37314f] dark:text-slate-400">No tasks in this group.</p>`}
+          </section>
+        `;
+      }).join('');
+    }
+// --- SUBJECT FOCUS VIEW END ---
+
     function renderAll() {
       renderCustomQuickLinks();
       renderSpaceSwitcher();
+      renderSubjectSidebar();
       const space = getActiveSpace();
       const emptyEl = document.getElementById('noSpacesEmptyState');
       const activeEl = document.getElementById('activeWorkspace');
@@ -1740,6 +2025,12 @@
       renderCategories(space);
       renderTasks(space);
       renderNoteLog(space);
+
+      document.getElementById('subjectWorkspaceContent').classList.toggle('hidden', isFocusView);
+      document.getElementById('focusViewPanel').classList.toggle('hidden', !isFocusView);
+      document.getElementById('subjectContextContent').classList.toggle('hidden', isFocusView);
+      document.getElementById('focusSummaryPanel').classList.toggle('hidden', !isFocusView);
+      if (isFocusView) renderFocusView();
     }
 
     function renderCustomQuickLinks() {
@@ -1832,7 +2123,7 @@
 
       browser.classList.remove('hidden');
       bar.className = currentSpaceView === 'grid'
-        ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+        ? 'grid grid-cols-1 gap-3'
         : 'flex items-stretch gap-4 overflow-x-auto pb-2';
       renderSpaceViewButtons();
       bar.innerHTML = state.spaces
@@ -1844,12 +2135,13 @@
           const progress = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
           const remainingDays = space.targetDate ? getDaysRemainingText(space.targetDate) : '';
           const dayDiff = space.targetDate ? getDayDiffFromToday(space.targetDate) : null;
+          const accent = getSubjectAccent(space.accentColor);
           const cardSize = currentSpaceView === 'grid'
             ? 'aspect-square min-h-[210px] w-full'
             : 'min-h-[184px] w-[220px] min-w-[220px]';
           const cardStyle = isCurrent
-            ? 'border-violet-500 bg-violet-50/80 dark:bg-violet-950/25 ring-1 ring-violet-500/20 shadow-sm'
-            : 'border-slate-200/90 dark:border-[#2a2642] bg-white dark:bg-[#18152b] hover:border-violet-400 dark:hover:border-violet-700';
+            ? `${accent.card} ring-1 shadow-sm`
+            : `border-slate-200/90 dark:border-[#2a2642] bg-white dark:bg-[#18152b] ${accent.hover}`;
           const dateClass = dayDiff !== null && dayDiff < 0
             ? 'text-rose-700 dark:text-rose-300'
             : dayDiff !== null && dayDiff <= 7
@@ -1865,8 +2157,9 @@
                 class="${cardStyle} flex h-full w-full flex-col justify-between gap-4 rounded-xl border p-5 text-left transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-violet-500/40"
               >
                 <span class="block w-full min-w-0 pr-7">
-                  <span class="block line-clamp-2 text-base font-semibold leading-snug tracking-tight text-slate-900 dark:text-slate-100">
-                    ${escapeHtml(space.title || 'Untitled Subject')}
+                  <span class="flex items-start gap-2">
+                    <span class="mt-1 h-2 w-2 shrink-0 rounded-full ${accent.dot}" aria-hidden="true"></span>
+                    <span class="line-clamp-2 text-base font-semibold leading-snug tracking-tight text-slate-900 dark:text-slate-100">${escapeHtml(space.title || 'Untitled Subject')}</span>
                   </span>
                   <span class="mt-2 block text-xs ${dateClass}">
                     ${space.targetDate
@@ -1927,6 +2220,7 @@
       const idx = state.spaces.findIndex((s) => s.id === space.id) + 1;
       document.getElementById('spaceAreaBadge').textContent = `${space.areaType} · Space ${idx}/${state.spaces.length}`;
       document.getElementById('spaceTitleDisplay').textContent = space.title;
+      document.getElementById('activeSubjectAccent').className = `h-2.5 w-2.5 shrink-0 rounded-full ${getSubjectAccent(space.accentColor).dot}`;
       document.getElementById('spaceNotesDisplay').textContent =
         space.notes || 'No overview notes yet. Click Edit to add scope, guidelines, or Microsoft 365 links.';
 
@@ -2598,6 +2892,7 @@
      */
     function switchSpace(spaceId) {
       if (!state.spaces.some((s) => s.id === spaceId)) return;
+      isFocusView = false;
       state.activeSpaceId = spaceId;
       state.filters.categoryId = 'ALL';
       state.filters.logCategoryId = 'ALL';
@@ -2699,8 +2994,8 @@
       renderTasks(space);
     }
 
-    function updateTaskStatus(taskId, newStatus) {
-      const space = getActiveSpace();
+    function updateTaskStatus(taskId, newStatus, spaceId = state.activeSpaceId) {
+      const space = state.spaces.find((item) => item.id === spaceId);
       if (!space) return;
       const task = space.tasks.find((t) => t.id === taskId);
       if (!task) return;
@@ -2719,11 +3014,7 @@
       });
 
       saveState();
-      renderSpaceTabs(space);
-      renderSpaceHeader(space);
-      renderCategories(space);
-      renderTasks(space);
-      renderNoteLog(space);
+      renderAll();
       showToast(`Status: ${newStatus}`);
     }
 
@@ -2921,6 +3212,27 @@
       quickLinksBar.className = 'flex flex-wrap items-center gap-2';
       quickLinksContent.appendChild(quickLinksBar);
     }
+
+    function organizeWorkspacePanes() {
+      const source = document.getElementById('workspaceSourceContent');
+      const subjectCardsContent = document.getElementById('subjectCardsContent');
+      const subjectWorkspaceContent = document.getElementById('subjectWorkspaceContent');
+      const subjectContextContent = document.getElementById('subjectContextContent');
+      const spaceBrowser = document.getElementById('spaceBrowser');
+      const subjectHeader = document.getElementById('spaceTitleDisplay')?.closest('section');
+      const categories = document.getElementById('categoriesDetails');
+      const tasks = document.getElementById('tasksList')?.closest('section');
+      const notes = document.getElementById('noteLogList')?.closest('section');
+      if ([source, subjectCardsContent, subjectWorkspaceContent, subjectContextContent, spaceBrowser, subjectHeader, categories, tasks, notes].some((element) => !element)) {
+        console.error('The subject workspace panes could not be initialized.');
+        return;
+      }
+
+      subjectCardsContent.appendChild(spaceBrowser);
+      subjectWorkspaceContent.append(subjectHeader, tasks);
+      subjectContextContent.append(categories, notes);
+      source.remove();
+    }
 // --- CLEAN UI LAYOUT END ---
 
 // --- MODAL TRANSITIONS START ---
@@ -2984,6 +3296,7 @@
       document.getElementById('spaceTeamsUrlInput').value = '';
       document.getElementById('spaceDriveUrlInput').value = '';
       document.getElementById('spaceNotesInput').value = '';
+      document.querySelector('input[name="subjectAccentColor"][value="violet"]').checked = true;
       openModal('spaceModal');
       document.getElementById('spaceTitleInput').focus();
     }
@@ -2999,6 +3312,9 @@
       document.getElementById('spaceTeamsUrlInput').value = space.teamsUrl || '';
       document.getElementById('spaceDriveUrlInput').value = space.driveUrl || '';
       document.getElementById('spaceNotesInput').value = space.notes || '';
+      const accentColor = normalizeSubjectAccent(space.accentColor);
+      const accentInput = document.querySelector(`input[name="subjectAccentColor"][value="${accentColor}"]`);
+      if (accentInput) accentInput.checked = true;
       openModal('spaceModal');
       document.getElementById('spaceTitleInput').focus();
     }
@@ -3043,6 +3359,7 @@
       renderSelects(space);
       document.getElementById('taskModalTitle').textContent = 'New Task';
       document.getElementById('taskIdInput').value = '';
+      document.getElementById('taskSpaceIdInput').value = space.id;
       document.getElementById('taskTitleInput').value = '';
       document.getElementById('taskCategoryInput').value = defaultCategoryId || '';
       document.getElementById('taskStatusInput').value = 'To Do';
@@ -3055,14 +3372,15 @@
       document.getElementById('taskTitleInput').focus();
     }
 
-    function openEditTaskModal(taskId) {
-      const space = getActiveSpace();
+    function openEditTaskModal(taskId, spaceId = state.activeSpaceId) {
+      const space = state.spaces.find((item) => item.id === spaceId);
       if (!space) return;
       const task = space.tasks.find((t) => t.id === taskId);
       if (!task) return;
       renderSelects(space);
       document.getElementById('taskModalTitle').textContent = 'Edit Task';
       document.getElementById('taskIdInput').value = task.id;
+      document.getElementById('taskSpaceIdInput').value = space.id;
       document.getElementById('taskTitleInput').value = task.title;
       document.getElementById('taskCategoryInput').value = task.categoryId || '';
       document.getElementById('taskStatusInput').value = task.status;
@@ -3118,6 +3436,15 @@
       document.getElementById('spaceSwitcherSelect').addEventListener('change', (e) => {
         closeWorkspaceMenu();
         switchSpace(e.target.value);
+      });
+      document.getElementById('focusViewBtn').addEventListener('click', () => {
+        isFocusView = true;
+        renderAll();
+      });
+      document.getElementById('sidebarAddSubjectBtn').addEventListener('click', openNewSpaceModal);
+      document.getElementById('sidebarSubjectsList').addEventListener('click', (event) => {
+        const subjectButton = event.target.closest('button[data-sidebar-subject-id]');
+        if (subjectButton) switchSpace(subjectButton.getAttribute('data-sidebar-subject-id'));
       });
       document.getElementById('spaceGridViewBtn').addEventListener('click', () => setSpaceView('grid'));
       document.getElementById('spaceCompactViewBtn').addEventListener('click', () => setSpaceView('compact'));
@@ -3236,6 +3563,7 @@
         const teamsUrl = sanitizeHttpUrl(document.getElementById('spaceTeamsUrlInput').value);
         const driveUrl = sanitizeHttpUrl(document.getElementById('spaceDriveUrlInput').value);
         const notes = document.getElementById('spaceNotesInput').value.trim();
+        const accentColor = normalizeSubjectAccent(document.querySelector('input[name="subjectAccentColor"]:checked')?.value);
         if (!title) return;
 
         if (editId) {
@@ -3247,12 +3575,14 @@
             target.teamsUrl = teamsUrl;
             target.driveUrl = driveUrl;
             target.notes = notes;
+            target.accentColor = accentColor;
           }
           showToast('Space updated');
         } else {
-          const created = createBlankSpace({ title, areaType, targetDate, notes, teamsUrl, driveUrl });
+          const created = createBlankSpace({ title, areaType, targetDate, notes, teamsUrl, driveUrl, accentColor });
           state.spaces.push(created);
           state.activeSpaceId = created.id;
+          isFocusView = false;
           state.filters.categoryId = 'ALL';
           state.filters.logCategoryId = 'ALL';
           showToast(`Created "${title}"`);
@@ -3317,8 +3647,14 @@
 
       document.getElementById('taskForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const space = getActiveSpace();
-        if (!space) return;
+        const targetSpaceId = document.getElementById('taskSpaceIdInput').value;
+        const space = targetSpaceId
+          ? state.spaces.find((item) => item.id === targetSpaceId)
+          : getActiveSpace();
+        if (!space) {
+          showToast('The subject for this task is no longer available.', 'error');
+          return;
+        }
 
         const id = document.getElementById('taskIdInput').value;
         const title = document.getElementById('taskTitleInput').value.trim();
@@ -3508,6 +3844,7 @@
 
     applyTheme(currentTheme);
     organizeWorkspaceHeader();
+    organizeWorkspacePanes();
     bindEvents();
     renderAll();
   </script>
