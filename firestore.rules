@@ -48,9 +48,15 @@ service cloud.firestore {
       allow read, write: if ownsUserData(userId);
     }
 
+    match /users/{userId}/subjects/{documentId} {
+      allow read, delete: if ownsUserData(userId);
+      allow create, update: if ownsUserData(userId)
+        && request.resource.data.userId == userId;
+    }
+
     match /users/{userId}/{collectionId}/{documentId} {
       allow read, write: if ownsUserData(userId)
-        && collectionId in ['subjects', 'assessments', 'tasks', 'studyItems'];
+        && collectionId in ['assessments', 'tasks', 'studyItems'];
     }
 
     match /workspaces/{userId} {

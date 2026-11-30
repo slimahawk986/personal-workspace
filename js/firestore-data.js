@@ -2,6 +2,8 @@ import {
   collection,
   doc,
   onSnapshot as firestoreOnSnapshot,
+  query,
+  where,
   writeBatch
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -113,7 +115,7 @@ export function createFirestoreDataLayer({ db, auth, app }) {
       delete subject.logs;
       delete subject.scratchpad;
       delete subject.references;
-      put("subjects", subjectId, { ...subject, id: subjectId, sortOrder: spaceIndex });
+      put("subjects", subjectId, { ...subject, id: subjectId, userId: uid, sortOrder: spaceIndex });
 
       space.assessments.forEach((assessment, index) => {
         const id = String(assessment.id || `${subjectId}-assessment-${index + 1}`);
@@ -292,6 +294,10 @@ export function createFirestoreDataLayer({ db, auth, app }) {
     let readySettled = false;
     const snapshots = {};
     const unsubscribeFunctions = [];
+    let subjectQueryAttached = false;
+    let subjectMigrationUnsubscribe = null;
+    let subjectMigrationSnapshot = null;
+    let subjectMigrationInProgress = false;
     let resolveReady;
     let rejectReady;
     const ready = new Promise((resolve, reject) => {
@@ -349,11 +355,68 @@ export function createFirestoreDataLayer({ db, auth, app }) {
       );
     };
 
+    const watchFilteredSubjects = () => {
+      if (!active || subjectQueryAttached || auth.currentUser?.uid !== uid) return;
+      subjectQueryAttached = true;
+      const subjectsQuery = query(
+        collection(db, "users", uid, "subjects"),
+        where("userId", "==", uid)
+      );
+      watch("subjects", subjectsQuery, "subjects");
+    };
+
+    const migrateAndWatchSubjects = (initialSnapshot) => {
+      if (subjectMigrationInProgress || !active) return;
+      subjectMigrationInProgress = true;
+      let snapshot = initialSnapshot;
+
+      while (snapshot && active && auth.currentUser?.uid === uid) {
+        subjectMigrationSnapshot = null;
+        const missingOwnership = snapshot.docs.filter(
+          (subjectSnapshot) => subjectSnapshot.data().userId !== uid
+        );
+
+        for (let offset = 0; offset < missingOwnership.length; offset += MAX_BATCH_OPERATIONS) {
+          if (!active || auth.currentUser?.uid !== uid) break;
+          const batch = writeBatch(db);
+          missingOwnership.slice(offset, offset + MAX_BATCH_OPERATIONS).forEach((subjectSnapshot) => {
+            batch.set(subjectSnapshot.ref, { userId: uid }, { merge: true });
+          });
+          batch.commit().catch((error) => handleError("subjects", error));
+        }
+
+        watchFilteredSubjects();
+        if (!snapshot.metadata.fromCache && missingOwnership.length === 0) {
+          subjectMigrationUnsubscribe?.();
+          subjectMigrationUnsubscribe = null;
+        }
+
+        snapshot = subjectMigrationSnapshot;
+      }
+
+      subjectMigrationInProgress = false;
+      if (subjectMigrationSnapshot && active) {
+        migrateAndWatchSubjects(subjectMigrationSnapshot);
+      }
+    };
+
     watch("user", doc(db, "users", uid), "users");
     watch("legacy", doc(db, "workspaces", uid), "workspaces");
-    COLLECTION_NAMES.forEach((name) => {
+    COLLECTION_NAMES.filter((name) => name !== "subjects").forEach((name) => {
       watch(name, collection(db, "users", uid, name));
     });
+    // Backfill legacy docs in this user's path before relying on the filtered listener.
+    subjectMigrationUnsubscribe = firestoreOnSnapshot(
+      collection(db, "users", uid, "subjects"),
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        if (!active || auth.currentUser?.uid !== uid) return;
+        subjectMigrationSnapshot = snapshot;
+        if (!subjectMigrationInProgress) migrateAndWatchSubjects(snapshot);
+      },
+      (error) => handleError("subjects", error)
+    );
+    unsubscribeFunctions.push(() => subjectMigrationUnsubscribe?.());
 
     return {
       ready,
@@ -516,7 +579,7 @@ export function createFirestoreDataLayer({ db, auth, app }) {
     for (const name of COLLECTION_NAMES) {
       const collectionRef = collection(db, "users", uid, name);
       for (const item of snapshot.collections[name]) {
-        const data = name === "assessments"
+        const data = ["subjects", "assessments"].includes(name)
           ? { ...item.data, userId: uid }
           : item.data;
         operations.push({ ref: doc(collectionRef, item.id), data });
