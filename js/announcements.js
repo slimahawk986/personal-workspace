@@ -12,6 +12,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const ANNOUNCEMENT_LIMIT = 50;
+const ANNOUNCEMENT_ADMIN_EMAIL = "slimahawk986@gmail.com";
 const READ_STORAGE_PREFIX = "nexus-announcements-read-v1:";
 const CATEGORY_CLASSES = {
   Update: "border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-200",
@@ -322,6 +323,11 @@ export function initializeAnnouncements({ db, auth, app }) {
       return;
     }
 
+    const matchesAdminEmail = user.email?.trim().toLowerCase() === ANNOUNCEMENT_ADMIN_EMAIL;
+    isAdmin = matchesAdminEmail;
+    adminSection?.classList.toggle("hidden", !isAdmin);
+    render();
+
     const announcementsQuery = query(
       collection(db, "announcements"),
       orderBy("createdAt", "desc"),
@@ -353,13 +359,13 @@ export function initializeAnnouncements({ db, auth, app }) {
     try {
       const token = await user.getIdTokenResult();
       if (revision !== authRevision || auth.currentUser?.uid !== nextUid) return;
-      isAdmin = token.claims.announcementsAdmin === true;
+      isAdmin = matchesAdminEmail || token.claims.announcementsAdmin === true;
       adminSection?.classList.toggle("hidden", !isAdmin);
       render();
     } catch {
       if (revision !== authRevision) return;
-      isAdmin = false;
-      adminSection?.classList.add("hidden");
+      isAdmin = matchesAdminEmail;
+      adminSection?.classList.toggle("hidden", !isAdmin);
       render();
     }
   }
