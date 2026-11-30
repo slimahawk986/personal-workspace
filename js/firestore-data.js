@@ -316,11 +316,19 @@ export function createFirestoreDataLayer({ db, auth, app }) {
         cachedUid = null;
         cachedSnapshots = null;
       }
+      const errorContext = { syncError: true, source, error, reported: true };
+      console.error("Firestore onSnapshot error", {
+        collectionName: source,
+        code: error?.code ?? null,
+        message: error?.message ?? String(error),
+        uid: auth.currentUser?.uid ?? null,
+        error
+      });
       if (!readySettled) {
         readySettled = true;
-        rejectReady({ syncError: true, source, error });
+        rejectReady(errorContext);
       } else {
-        onError(error, source);
+        onError(errorContext);
       }
     };
 

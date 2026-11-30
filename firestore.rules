@@ -46,11 +46,11 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read, write: if ownsUserData(userId);
+    }
 
-      match /{collectionId}/{documentId} {
-        allow read, write: if ownsUserData(userId)
-          && collectionId in ['subjects', 'assessments', 'tasks', 'studyItems'];
-      }
+    match /users/{userId}/{collectionId}/{documentId} {
+      allow read, write: if ownsUserData(userId)
+        && collectionId in ['subjects', 'assessments', 'tasks', 'studyItems'];
     }
 
     match /workspaces/{userId} {

@@ -59,9 +59,20 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
     const isContextualError = syncError?.syncError === true;
     const error = isContextualError ? syncError.error : syncError;
     const source = isContextualError ? syncError.source : fallbackSource;
-    const code = error?.code || "unknown";
+    if (!syncError?.reported) {
+      console.error("Firestore sync error", {
+        collectionName: source,
+        code: error?.code ?? null,
+        message: error?.message ?? String(error),
+        uid: auth.currentUser?.uid ?? null,
+        error
+      });
+    }
+    if (!error?.code) {
+      setCloudSyncStatus(navigator.onLine ? "syncing" : "offline");
+      return;
+    }
     setCloudSyncStatus("error", error, source);
-    console.error(`Firestore sync error (${source}: ${code})`, error);
   }
 
   function parseSyncDate(value) {
@@ -135,12 +146,44 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
     applyCloudWorkspace(snapshot);
   }
 
+  function resetActiveWorkspaceSession() {
+    const hadAuthenticatedWorkspace = Boolean(activeUid || workspaceUnsubscribe);
+    activeLoadRevision += 1;
+    const unsubscribe = workspaceUnsubscribe;
+    workspaceUnsubscribe = null;
+    unsubscribe?.();
+    activeUid = null;
+    cloudLoadPending = false;
+    pendingLocalSync = false;
+    pendingLocalSyncUid = null;
+    lastCloudSyncAt = null;
+
+    if (!hadAuthenticatedWorkspace) return;
+    const emptyWorkspace = app.getEmptyState();
+    app.setState(emptyWorkspace);
+    try {
+      localStorage.setItem(app.storageKey, JSON.stringify(emptyWorkspace));
+    } catch (error) {
+      console.error("Could not clear the previous local workspace:", error);
+      app.showToast("The previous workspace could not be cleared from this device.", "error");
+    }
+    app.renderAll();
+  }
+
   async function loadWorkspaceFromCloud(user) {
     const uid = user?.uid;
-    if (!uid || auth.currentUser?.uid !== uid) return;
+    if (!uid) {
+      updateAuthVisibility(null);
+      return;
+    }
+    if (auth.currentUser?.uid !== uid) return;
     if (activeUid === uid && workspaceUnsubscribe && !cloudLoadPending) return;
 
-    workspaceUnsubscribe?.();
+    if (activeUid && activeUid !== uid) {
+      resetActiveWorkspaceSession();
+    } else {
+      workspaceUnsubscribe?.();
+    }
     workspaceUnsubscribe = null;
     activeUid = uid;
     const loadRevision = ++activeLoadRevision;
@@ -166,13 +209,13 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
             setCloudSyncStatus("syncing");
           }
         },
-        (error, source) => {
+        (errorContext) => {
           if (loadRevision !== activeLoadRevision || auth.currentUser?.uid !== uid) return;
           listenerFailed = true;
           cloudLoadPending = false;
           workspaceUnsubscribe?.();
           workspaceUnsubscribe = null;
-          reportSyncError({ syncError: true, source, error });
+          reportSyncError(errorContext);
         }
       );
       workspaceUnsubscribe = subscription.unsubscribe;
@@ -270,16 +313,13 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
   });
 
   function updateAuthVisibility(user) {
-    cloudSyncBtn?.classList.toggle("hidden", !user);
-    if (user) return;
-    activeLoadRevision += 1;
-    workspaceUnsubscribe?.();
-    workspaceUnsubscribe = null;
-    activeUid = null;
-    cloudLoadPending = false;
-    pendingLocalSync = false;
-    pendingLocalSyncUid = null;
-    lastCloudSyncAt = null;
+    const uid = user?.uid;
+    cloudSyncBtn?.classList.toggle("hidden", !uid);
+    if (uid) {
+      if (activeUid && activeUid !== uid) resetActiveWorkspaceSession();
+      return;
+    }
+    resetActiveWorkspaceSession();
   }
 
   return { loadWorkspaceFromCloud, updateAuthVisibility, syncWorkspaceToCloud };

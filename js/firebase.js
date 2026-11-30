@@ -117,7 +117,7 @@ onAuthStateChanged(auth, async (user) => {
 // --- CLOUD SYNC STATUS START ---
   cloudSync.updateAuthVisibility(user);
 // --- CLOUD SYNC STATUS END ---
-  if (!user) {
+  if (!user?.uid) {
     workspaceApi.openModal("authGateModal");
     return;
   }
