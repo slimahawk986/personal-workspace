@@ -6,6 +6,16 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == userId;
     }
 
+    // Assign this claim only from trusted server-side code.
+    function isAnnouncementsAdmin() {
+      return request.auth != null && request.auth.token.announcementsAdmin == true;
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if request.auth != null;
+      allow create, update, delete: if isAnnouncementsAdmin();
+    }
+
     match /users/{userId} {
       allow read, write: if ownsUserData(userId);
 

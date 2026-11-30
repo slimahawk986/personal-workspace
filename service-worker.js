@@ -1,12 +1,13 @@
 // --- PWA SERVICE WORKER START ---
 const CACHE_PREFIX = "personal-workspace-shell-";
 // Bump this when the shell cache policy changes; network-first refreshes app files on every online request.
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const PRECACHE_URLS = [
   "./index.html",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./js/account.js",
+  "./js/announcements.js",
   "./js/backup.js",
   "./js/cloud-sync.js",
   "./js/firestore-data.js",

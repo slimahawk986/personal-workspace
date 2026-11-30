@@ -9,6 +9,7 @@ import {
 import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { initializeAccountManagement } from "./account.js";
+import { initializeAnnouncements } from "./announcements.js";
 import { initializeCloudSync } from "./cloud-sync.js";
 import { createFirestoreDataLayer } from "./firestore-data.js";
 
@@ -27,6 +28,7 @@ const db = getFirestore(app);
 const workspaceApi = window.workspaceApp;
 const firestoreData = createFirestoreDataLayer({ db, auth, app: workspaceApi });
 const accountManagement = initializeAccountManagement({ auth, app: workspaceApi, firestoreData });
+const announcements = initializeAnnouncements({ db, auth, app: workspaceApi });
 const cloudSync = initializeCloudSync({ auth, app: workspaceApi, firestoreData });
 
 const authForm = document.getElementById("authForm");
@@ -89,6 +91,7 @@ googleAuthBtn?.addEventListener("click", async () => {
 });
 
 onAuthStateChanged(auth, async (user) => {
+  void announcements.updateAuthVisibility(user);
 // --- ACCOUNT MANAGEMENT START ---
   accountManagement.updateAuthVisibility(user);
 // --- ACCOUNT MANAGEMENT END ---
