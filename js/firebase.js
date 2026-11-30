@@ -101,4 +101,7 @@ onAuthStateChanged(auth, async (user) => {
   workspaceApi.closeModal("authGateModal");
 
   await cloudSync.loadWorkspaceFromCloud(user);
+  if (auth.currentUser?.uid === user.uid) {
+    window.dispatchEvent(new Event("nexus-workspace-auth-ready"));
+  }
 });

@@ -3540,6 +3540,34 @@
       document.getElementById('spaceTitleInput').focus();
     }
 
+// --- URL PARAMETER SUBJECT IMPORT START ---
+    let urlSubjectImportHandled = false;
+
+    function openSubjectImportFromUrl() {
+      if (urlSubjectImportHandled) return;
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has('import')) return;
+
+      urlSubjectImportHandled = true;
+      const importedTitles = params.get('import') || '';
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (error) {
+        console.error('Could not remove the subject import parameter from the URL:', error);
+        showToast('Import is ready, but the URL could not be cleaned up.', 'error');
+      }
+
+      openNewSpaceModal();
+      setSpaceCreateMode('quickPaste');
+      const input = document.getElementById('quickPasteSubjectsInput');
+      input.value = importedTitles;
+      renderQuickPastePreview();
+      input.focus();
+    }
+
+    window.addEventListener('nexus-workspace-auth-ready', openSubjectImportFromUrl);
+// --- URL PARAMETER SUBJECT IMPORT END ---
+
     function openAddCategoryModal() {
       const space = getActiveSpace();
       if (!space) {
