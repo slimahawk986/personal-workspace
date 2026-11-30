@@ -17,7 +17,7 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
   let activeLoadRevision = 0;
   let workspaceUnsubscribe = null;
 
-  function setCloudSyncStatus(status, error = null) {
+  function setCloudSyncStatus(status, error = null, errorSource = null) {
     if (!cloudSyncLabel || !cloudSyncDot || !cloudSyncBtn) return;
     const statuses = {
       syncing: {
@@ -36,21 +36,32 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
         buttonClasses: ["border-amber-500/40", "text-amber-700", "dark:text-amber-300"]
       },
       error: {
-        label: "Sync Error",
         dotClass: "bg-rose-400",
         buttonClasses: ["border-rose-500/40", "text-rose-700", "dark:text-rose-300"]
       }
     };
     const display = statuses[status] || statuses.syncing;
-    cloudSyncLabel.textContent = display.label;
+    const statusLabel = status === "error"
+      ? `${errorSource || "workspace"}: ${error?.code || "unknown"}`
+      : display.label;
+    cloudSyncLabel.textContent = statusLabel;
     cloudSyncDot.className = `h-2 w-2 rounded-full ${display.dotClass}`;
     cloudSyncBtn.classList.remove(...cloudSyncStatusClasses);
     cloudSyncBtn.classList.add(...display.buttonClasses);
     const lastSynced = lastCloudSyncAt
       ? lastCloudSyncAt.toLocaleString()
       : "Not synced yet";
-    cloudSyncBtn.title = `${display.label}. Last synced: ${lastSynced}.${error ? ` ${error.message || error}` : ""}`;
-    cloudSyncBtn.setAttribute("aria-label", `${display.label}. Last synced: ${lastSynced}.`);
+    cloudSyncBtn.title = `${statusLabel}. Last synced: ${lastSynced}.${error ? ` ${error.message || error}` : ""}`;
+    cloudSyncBtn.setAttribute("aria-label", `${statusLabel}. Last synced: ${lastSynced}.`);
+  }
+
+  function reportSyncError(syncError, fallbackSource = "workspace") {
+    const isContextualError = syncError?.syncError === true;
+    const error = isContextualError ? syncError.error : syncError;
+    const source = isContextualError ? syncError.source : fallbackSource;
+    const code = error?.code || "unknown";
+    setCloudSyncStatus("error", error, source);
+    console.error(`Firestore sync error (${source}: ${code})`, error);
   }
 
   function parseSyncDate(value) {
@@ -139,6 +150,7 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
 
     let latestSnapshot = null;
     let initialSnapshotsReady = false;
+    let listenerFailed = false;
     let subscription;
     try {
       subscription = firestoreData.listen(
@@ -154,17 +166,18 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
             setCloudSyncStatus("syncing");
           }
         },
-        (error) => {
+        (error, source) => {
           if (loadRevision !== activeLoadRevision || auth.currentUser?.uid !== uid) return;
+          listenerFailed = true;
           cloudLoadPending = false;
           workspaceUnsubscribe?.();
           workspaceUnsubscribe = null;
-          setCloudSyncStatus(navigator.onLine ? "error" : "offline", error);
+          reportSyncError({ syncError: true, source, error });
         }
       );
       workspaceUnsubscribe = subscription.unsubscribe;
       const firstSnapshot = await subscription.ready;
-      if (loadRevision !== activeLoadRevision || auth.currentUser?.uid !== uid) return;
+      if (listenerFailed || loadRevision !== activeLoadRevision || auth.currentUser?.uid !== uid) return;
       initialSnapshotsReady = true;
       cloudLoadPending = false;
       const cloudData = latestSnapshot || firstSnapshot;
@@ -195,7 +208,7 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
       cloudLoadPending = false;
       workspaceUnsubscribe?.();
       workspaceUnsubscribe = null;
-      setCloudSyncStatus(navigator.onLine ? "error" : "offline", error);
+      reportSyncError(error);
     }
   }
 
@@ -222,7 +235,7 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
     try {
       writePromise = firestoreData.save(user.uid, workspaceSnapshot, themeSnapshot, updatedAt);
     } catch (error) {
-      setCloudSyncStatus(navigator.onLine ? "error" : "offline", error);
+      reportSyncError(error);
       return Promise.resolve();
     }
 
@@ -236,7 +249,7 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
       if (auth.currentUser?.uid !== user.uid || revisionBeingSynced !== localWorkspaceRevision) return;
       pendingLocalSync = true;
       pendingLocalSyncUid = user.uid;
-      setCloudSyncStatus(navigator.onLine ? "error" : "offline", error);
+      reportSyncError(error);
     });
   }
 

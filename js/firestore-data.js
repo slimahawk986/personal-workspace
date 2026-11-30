@@ -308,7 +308,7 @@ export function createFirestoreDataLayer({ db, auth, app }) {
       }
     };
 
-    const handleError = (error) => {
+    const handleError = (source, error) => {
       if (!active) return;
       active = false;
       unsubscribeFunctions.forEach((unsubscribe) => unsubscribe());
@@ -318,24 +318,25 @@ export function createFirestoreDataLayer({ db, auth, app }) {
       }
       if (!readySettled) {
         readySettled = true;
-        rejectReady(error);
+        rejectReady({ syncError: true, source, error });
+      } else {
+        onError(error, source);
       }
-      onError(error);
     };
 
-    const watch = (key, reference) => {
+    const watch = (key, reference, source = key) => {
       unsubscribeFunctions.push(
         firestoreOnSnapshot(
           reference,
           { includeMetadataChanges: true },
           (snapshot) => recordSnapshot(key, snapshot),
-          handleError
+          (error) => handleError(source, error)
         )
       );
     };
 
-    watch("user", doc(db, "users", uid));
-    watch("legacy", doc(db, "workspaces", uid));
+    watch("user", doc(db, "users", uid), "users");
+    watch("legacy", doc(db, "workspaces", uid), "workspaces");
     COLLECTION_NAMES.forEach((name) => {
       watch(name, collection(db, "users", uid, name));
     });
@@ -377,26 +378,34 @@ export function createFirestoreDataLayer({ db, auth, app }) {
           operations.push({
             type: "set",
             ref: doc(collectionRef, documentId),
-            data: serializedData
+            data: serializedData,
+            source: name
           });
         }
       }
       for (const snapshot of existingDocs) {
         if (!desiredItems.has(snapshot.id)) {
-          operations.push({ type: "delete", ref: snapshot.ref });
+          operations.push({ type: "delete", ref: snapshot.ref, source: name });
         }
       }
     }
 
     const writePromises = [];
-    for (let offset = 0; offset < operations.length; offset += MAX_BATCH_OPERATIONS) {
-      if (auth.currentUser?.uid !== uid) return;
-      const batch = writeBatch(db);
-      operations.slice(offset, offset + MAX_BATCH_OPERATIONS).forEach((operation) => {
-        if (operation.type === "set") batch.set(operation.ref, operation.data);
-        else batch.delete(operation.ref);
-      });
-      writePromises.push(batch.commit());
+    for (const name of COLLECTION_NAMES) {
+      const sourceOperations = operations.filter((operation) => operation.source === name);
+      for (let offset = 0; offset < sourceOperations.length; offset += MAX_BATCH_OPERATIONS) {
+        if (auth.currentUser?.uid !== uid) return;
+        const batch = writeBatch(db);
+        sourceOperations.slice(offset, offset + MAX_BATCH_OPERATIONS).forEach((operation) => {
+          if (operation.type === "set") batch.set(operation.ref, operation.data);
+          else batch.delete(operation.ref);
+        });
+        writePromises.push(
+          batch.commit().catch((error) => {
+            throw { syncError: true, source: name, error };
+          })
+        );
+      }
     }
     if (auth.currentUser?.uid !== uid) return;
 
@@ -414,12 +423,22 @@ export function createFirestoreDataLayer({ db, auth, app }) {
       },
       { merge: true }
     );
+    writePromises.push(
+      batch.commit().catch((error) => {
+        throw { syncError: true, source: "users", error };
+      })
+    );
     const legacySnapshot = { workspace: workspaceSnapshot, theme: theme || "light", updatedAt };
     const legacySnapshotSize = new TextEncoder().encode(JSON.stringify(legacySnapshot)).byteLength;
     if (legacySnapshotSize <= LEGACY_WORKSPACE_DOCUMENT_LIMIT_BYTES) {
-      batch.set(doc(db, "workspaces", uid), legacySnapshot, { merge: true });
+      const legacyBatch = writeBatch(db);
+      legacyBatch.set(doc(db, "workspaces", uid), legacySnapshot, { merge: true });
+      writePromises.push(
+        legacyBatch.commit().catch((error) => {
+          throw { syncError: true, source: "workspaces", error };
+        })
+      );
     }
-    writePromises.push(batch.commit());
     await Promise.all(writePromises);
   }
 
