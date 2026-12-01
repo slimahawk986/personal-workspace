@@ -1,0 +1,133 @@
+const LAST_SEEN_VERSION_KEY = "nexus-whats-new-last-seen-version";
+
+// Keep the newest release first; adding a new version automatically enables the badge.
+const RELEASE_NOTES = [
+  {
+    version: "1.0.0",
+    title: "A more personal workspace",
+    date: "2026-12-01",
+    highlights: [
+      "Choose a friendly 8-bit profile picture in Account Settings.",
+      "Shuffle through pixel faces and palettes, with your choice saved for this account on this browser.",
+      "Browse future release highlights from Menu → What's New."
+    ]
+  }
+];
+
+function formatReleaseDate(value) {
+  const date = new Date(`${value}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+}
+
+function renderReleaseNotes(container) {
+  const fragment = document.createDocumentFragment();
+
+  RELEASE_NOTES.forEach((release) => {
+    const article = document.createElement("article");
+    article.className = "rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-[#2a2642] dark:bg-[#131122]/60";
+
+    const meta = document.createElement("div");
+    meta.className = "mb-2 flex flex-wrap items-center gap-2";
+
+    const version = document.createElement("span");
+    version.className = "rounded-full bg-violet-500/10 px-2.5 py-1 text-[10px] font-bold text-violet-700 dark:text-violet-200";
+    version.textContent = `Version ${release.version}`;
+
+    const date = document.createElement("time");
+    date.className = "text-[11px] text-slate-500 dark:text-slate-400";
+    date.dateTime = release.date;
+    date.textContent = formatReleaseDate(release.date);
+
+    const title = document.createElement("h3");
+    title.className = "text-sm font-bold text-slate-900 dark:text-slate-100";
+    title.textContent = release.title;
+
+    const highlights = document.createElement("ul");
+    highlights.className = "mt-2 space-y-1.5";
+    release.highlights.forEach((highlight) => {
+      const item = document.createElement("li");
+      item.className = "flex gap-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300";
+      const bullet = document.createElement("span");
+      bullet.className = "mt-1.5 h-1 w-1 shrink-0 rounded-full bg-violet-500";
+      bullet.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.textContent = highlight;
+      item.append(bullet, text);
+      highlights.append(item);
+    });
+
+    meta.append(version, date);
+    article.append(meta, title, highlights);
+    fragment.append(article);
+  });
+
+  container.replaceChildren(fragment);
+}
+
+export function initializeWhatsNew(app) {
+  const menuButton = document.getElementById("whatsNewMenuBtn");
+  const badge = document.getElementById("whatsNewMenuBadge");
+  const modal = document.getElementById("whatsNewModal");
+  const closeButton = document.getElementById("closeWhatsNewModalBtn");
+  const list = document.getElementById("whatsNewList");
+  const storageStatus = document.getElementById("whatsNewStorageStatus");
+
+  if ([menuButton, badge, modal, closeButton, list, storageStatus].some((element) => !element)) {
+    console.error("What's New could not be initialized because required UI elements are missing.");
+    return;
+  }
+
+  const latestVersion = RELEASE_NOTES[0]?.version;
+
+  function setStorageStatus(message) {
+    storageStatus.textContent = message;
+    storageStatus.classList.toggle("hidden", !message);
+  }
+
+  function setUnread(isUnread) {
+    badge.classList.toggle("hidden", !isUnread);
+    menuButton.setAttribute(
+      "aria-label",
+      isUnread ? "What's New; a new update is available" : "What's New"
+    );
+  }
+
+  function updateUnreadFromStorage() {
+    if (!latestVersion) {
+      setUnread(false);
+      return;
+    }
+
+    try {
+      setUnread(localStorage.getItem(LAST_SEEN_VERSION_KEY) !== latestVersion);
+    } catch (error) {
+      console.error("Unable to read the last-seen What's New version:", error);
+      setStorageStatus("Your browser couldn't read the update-view preference; the new badge will remain visible.");
+      setUnread(true);
+    }
+  }
+
+  function openWhatsNew() {
+    if (!app.openModal("whatsNewModal")) return;
+    setStorageStatus("");
+    if (!latestVersion) return;
+
+    try {
+      localStorage.setItem(LAST_SEEN_VERSION_KEY, latestVersion);
+      setUnread(false);
+    } catch (error) {
+      console.error("Unable to save the last-seen What's New version:", error);
+      setStorageStatus("This update could not be marked as viewed in browser storage.");
+      setUnread(true);
+    }
+  }
+
+  renderReleaseNotes(list);
+  updateUnreadFromStorage();
+  menuButton.addEventListener("click", openWhatsNew);
+  closeButton.addEventListener("click", () => app.closeModal("whatsNewModal"));
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) app.closeModal("whatsNewModal");
+  });
+}

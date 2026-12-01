@@ -145,7 +145,7 @@ export function initializeShortcuts(app) {
   function closeWorkspaceOverlays() {
     app.clearPendingConfirm();
     app.closeWorkspaceMenu();
-    ["spaceModal", "categoryModal", "taskModal", "confirmModal", "customLinksModal", "accountModal", "announcementsModal", "pilotFeedbackModal", "helpGuideModal"]
+    ["spaceModal", "categoryModal", "taskModal", "confirmModal", "customLinksModal", "accountModal", "announcementsModal", "whatsNewModal", "pilotFeedbackModal", "helpGuideModal"]
       .forEach(app.closeModal);
     closeCommandPalette();
   }

@@ -1,5 +1,6 @@
 import { initializeBackupUi } from "./backup.js";
 import { initializeShortcuts } from "./shortcuts.js";
+import { initializeWhatsNew } from "./whats-new.js";
 
 const app = window.workspaceApp;
 if (!app) {
@@ -8,3 +9,4 @@ if (!app) {
 
 initializeBackupUi(app);
 initializeShortcuts(app);
+initializeWhatsNew(app);
