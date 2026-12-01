@@ -1,7 +1,8 @@
 const LAST_SEEN_VERSION_KEY = "nexus-whats-new-last-seen-version";
+const LATEST_ANNOUNCEMENT_VERSION = "1.0.0";
 
-// Keep the newest release first; adding a new version automatically enables the badge.
-const RELEASE_NOTES = [
+// Keep newest first and update LATEST_ANNOUNCEMENT_VERSION when publishing a release.
+const ANNOUNCEMENTS = [
   {
     version: "1.0.0",
     title: "A more personal workspace",
@@ -23,7 +24,7 @@ function formatReleaseDate(value) {
 function renderReleaseNotes(container) {
   const fragment = document.createDocumentFragment();
 
-  RELEASE_NOTES.forEach((release) => {
+  ANNOUNCEMENTS.forEach((release) => {
     const article = document.createElement("article");
     article.className = "rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-[#2a2642] dark:bg-[#131122]/60";
 
@@ -68,17 +69,16 @@ function renderReleaseNotes(container) {
 export function initializeWhatsNew(app) {
   const menuButton = document.getElementById("whatsNewMenuBtn");
   const badge = document.getElementById("whatsNewMenuBadge");
+  const menuUnreadDot = document.getElementById("workspaceMenuUnreadDot");
   const modal = document.getElementById("whatsNewModal");
   const closeButton = document.getElementById("closeWhatsNewModalBtn");
   const list = document.getElementById("whatsNewList");
   const storageStatus = document.getElementById("whatsNewStorageStatus");
 
-  if ([menuButton, badge, modal, closeButton, list, storageStatus].some((element) => !element)) {
+  if ([menuButton, badge, menuUnreadDot, modal, closeButton, list, storageStatus].some((element) => !element)) {
     console.error("What's New could not be initialized because required UI elements are missing.");
     return;
   }
-
-  const latestVersion = RELEASE_NOTES[0]?.version;
 
   function setStorageStatus(message) {
     storageStatus.textContent = message;
@@ -87,6 +87,11 @@ export function initializeWhatsNew(app) {
 
   function setUnread(isUnread) {
     badge.classList.toggle("hidden", !isUnread);
+    menuUnreadDot.classList.toggle("hidden", !isUnread);
+    document.getElementById("workspaceMenuBtn")?.setAttribute(
+      "aria-label",
+      isUnread ? "Menu; a new What's New update is available" : "Open workspace menu"
+    );
     menuButton.setAttribute(
       "aria-label",
       isUnread ? "What's New; a new update is available" : "What's New"
@@ -94,13 +99,13 @@ export function initializeWhatsNew(app) {
   }
 
   function updateUnreadFromStorage() {
-    if (!latestVersion) {
+    if (!LATEST_ANNOUNCEMENT_VERSION) {
       setUnread(false);
       return;
     }
 
     try {
-      setUnread(localStorage.getItem(LAST_SEEN_VERSION_KEY) !== latestVersion);
+      setUnread(localStorage.getItem(LAST_SEEN_VERSION_KEY) !== LATEST_ANNOUNCEMENT_VERSION);
     } catch (error) {
       console.error("Unable to read the last-seen What's New version:", error);
       setStorageStatus("Your browser couldn't read the update-view preference; the new badge will remain visible.");
@@ -111,10 +116,10 @@ export function initializeWhatsNew(app) {
   function openWhatsNew() {
     if (!app.openModal("whatsNewModal")) return;
     setStorageStatus("");
-    if (!latestVersion) return;
+    if (!LATEST_ANNOUNCEMENT_VERSION) return;
 
     try {
-      localStorage.setItem(LAST_SEEN_VERSION_KEY, latestVersion);
+      localStorage.setItem(LAST_SEEN_VERSION_KEY, LATEST_ANNOUNCEMENT_VERSION);
       setUnread(false);
     } catch (error) {
       console.error("Unable to save the last-seen What's New version:", error);
