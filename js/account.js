@@ -5,12 +5,63 @@ import {
   signOut,
   deleteUser
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+const ACCOUNT_AVATAR_STORAGE_PREFIX = "nexusAccountAvatarPreset:";
+const ACCOUNT_AVATAR_PRESETS = [
+  {
+    id: "orchid",
+    grid: [
+      "..HHHH..",
+      ".HHHHHH.",
+      ".HSSSSH.",
+      ".SESSES.",
+      ".BSSSSB.",
+      ".SSMMSS.",
+      "..SSSS..",
+      "...SS..."
+    ],
+    colors: { H: "#422768", S: "#FFD3A6", E: "#33224A", M: "#D65772", B: "#F08D9C" }
+  },
+  {
+    id: "mint",
+    grid: [
+      ".HHHHH..",
+      "HHHHHHH.",
+      ".HSSSSH.",
+      ".SESSES.",
+      ".BSSSSB.",
+      ".SSMMSS.",
+      "..SSSS..",
+      "...SS..."
+    ],
+    colors: { H: "#245A54", S: "#F3C28F", E: "#263B45", M: "#C94F67", B: "#E98986" }
+  },
+  {
+    id: "sunset",
+    grid: [
+      ".CCCCCC.",
+      ".CCCCCC.",
+      ".HSSSSH.",
+      ".SESSES.",
+      ".BSSSSB.",
+      ".SSMMSS.",
+      "..SSSS..",
+      "...SS..."
+    ],
+    colors: { C: "#FFC56D", H: "#6B3145", S: "#FFD1A2", E: "#3A2634", M: "#D84F57", B: "#F18A7E" }
+  }
+];
+
 export function initializeAccountManagement({ auth, app, firestoreData }) {
   const accountBtn = document.getElementById("accountBtn");
   const accountModal = document.getElementById("accountModal");
   const closeAccountModalBtn = document.getElementById("closeAccountModalBtn");
   const accountEmail = document.getElementById("accountEmail");
   const accountProvider = document.getElementById("accountProvider");
+  const accountPixelAvatar = document.getElementById("accountPixelAvatar");
+  const shuffleAccountAvatarBtn = document.getElementById("shuffleAccountAvatarBtn");
+  const accountAvatarInitials = document.getElementById("accountAvatarInitials");
+  const accountDisplayNamePreview = document.getElementById("accountDisplayNamePreview");
   const displayNameForm = document.getElementById("displayNameForm");
   const accountDisplayName = document.getElementById("accountDisplayName");
   const displayNameMessage = document.getElementById("displayNameMessage");
@@ -23,6 +74,8 @@ export function initializeAccountManagement({ auth, app, firestoreData }) {
   const deleteAccountBtn = document.getElementById("deleteAccountBtn");
   const switchAccountBtn = document.getElementById("switchAccountBtn");
   const signOutBtn = document.getElementById("signOutBtn");
+  let currentAvatarPresetIndex = 0;
+  let currentAvatarStorageKey = "";
 
   function setAccountMessage(element, message, isError = false) {
     if (!element) {
@@ -40,6 +93,60 @@ export function initializeAccountManagement({ auth, app, firestoreData }) {
       return `For security, sign out and sign back in before ${action}.`;
     }
     return error?.message || `Unable to ${action}. Please try again.`;
+  }
+
+  function updateProfilePreview() {
+    const displayName = accountDisplayName.value.trim();
+    const nameParts = displayName.split(/\s+/).filter(Boolean);
+    const initials = nameParts.length > 1
+      ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`
+      : nameParts[0]?.slice(0, 2) || "NW";
+    if (accountAvatarInitials) accountAvatarInitials.textContent = initials.toLocaleUpperCase();
+    if (accountDisplayNamePreview) accountDisplayNamePreview.textContent = displayName || "Your name";
+  }
+
+  function renderAccountPixelAvatar(preset) {
+    if (!accountPixelAvatar) return;
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const pixels = preset.grid.flatMap((row, y) => [...row].map((pixel, x) => ({ pixel, x, y })));
+    accountPixelAvatar.replaceChildren(...pixels
+      .filter(({ pixel }) => pixel !== ".")
+      .map(({ pixel, x, y }) => {
+        const rect = document.createElementNS(svgNamespace, "rect");
+        rect.setAttribute("x", String(x));
+        rect.setAttribute("y", String(y));
+        rect.setAttribute("width", "1");
+        rect.setAttribute("height", "1");
+        rect.setAttribute("fill", preset.colors[pixel]);
+        return rect;
+      }));
+  }
+
+  function loadAccountPixelAvatar(user) {
+    currentAvatarStorageKey = `${ACCOUNT_AVATAR_STORAGE_PREFIX}${user.uid}`;
+    let savedPresetId = null;
+    try {
+      savedPresetId = localStorage.getItem(currentAvatarStorageKey);
+    } catch (error) {
+      console.error("Unable to load the saved account avatar preset:", error);
+      setAccountMessage(accountActionMessage, "The saved profile picture could not be loaded; using the default.", true);
+    }
+    const savedIndex = ACCOUNT_AVATAR_PRESETS.findIndex((preset) => preset.id === savedPresetId);
+    currentAvatarPresetIndex = savedIndex >= 0 ? savedIndex : 0;
+    renderAccountPixelAvatar(ACCOUNT_AVATAR_PRESETS[currentAvatarPresetIndex]);
+  }
+
+  function shuffleAccountPixelAvatar() {
+    currentAvatarPresetIndex = (currentAvatarPresetIndex + 1) % ACCOUNT_AVATAR_PRESETS.length;
+    const preset = ACCOUNT_AVATAR_PRESETS[currentAvatarPresetIndex];
+    renderAccountPixelAvatar(preset);
+    try {
+      localStorage.setItem(currentAvatarStorageKey, preset.id);
+      accountActionMessage.classList.add("hidden");
+    } catch (error) {
+      console.error("Unable to save the account avatar preset:", error);
+      setAccountMessage(accountActionMessage, "The picture changed, but this choice could not be saved in this browser.", true);
+    }
   }
 
   function openAccountModal(user) {
@@ -64,11 +171,13 @@ export function initializeAccountManagement({ auth, app, firestoreData }) {
       ? "Google"
       : "Email & Password";
     accountDisplayName.value = user.displayName || "";
+    updateProfilePreview();
     passwordManagementSection.classList.toggle("hidden", !providers.includes("password"));
     displayNameMessage.classList.add("hidden");
     passwordMessage.classList.add("hidden");
     accountActionMessage.classList.add("hidden");
     accountNewPassword.value = "";
+    loadAccountPixelAvatar(user);
     app.openModal("accountModal");
   }
 
@@ -92,6 +201,9 @@ export function initializeAccountManagement({ auth, app, firestoreData }) {
       app.closeModal("accountModal");
     }
   });
+
+  accountDisplayName?.addEventListener("input", updateProfilePreview);
+  shuffleAccountAvatarBtn?.addEventListener("click", shuffleAccountPixelAvatar);
 
   displayNameForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -166,6 +278,7 @@ export function initializeAccountManagement({ auth, app, firestoreData }) {
     }
     try {
       localStorage.removeItem(app.storageKey);
+      localStorage.removeItem(`${ACCOUNT_AVATAR_STORAGE_PREFIX}${user.uid}`);
     } catch {
       app.showToast("Account deleted, but local workspace data could not be cleared.", "error");
     }

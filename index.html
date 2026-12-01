@@ -154,33 +154,51 @@
   </div>
 </div>
 <div id="accountModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
-  <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-[#2a2642] bg-white dark:bg-[#18152b] p-6 shadow-float space-y-5">
+  <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-[#2a2642] bg-white dark:bg-[#18152b] p-5 shadow-float space-y-5 sm:p-6">
     <div class="flex items-start justify-between gap-4">
       <div>
         <h2 id="accountModalTitle" class="text-xl font-extrabold text-slate-900 dark:text-slate-100">Account Settings</h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage your profile and sign-in details.</p>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Your profile and sign-in details, all in one place.</p>
       </div>
-      <button id="closeAccountModalBtn" type="button" aria-label="Close account settings" class="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-[#25213c] dark:text-slate-400">✕</button>
+      <button id="closeAccountModalBtn" type="button" aria-label="Close account settings" class="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#25213c]">✕</button>
     </div>
 
-    <section class="rounded-xl border border-slate-200 dark:border-[#2a2642] bg-slate-50 dark:bg-[#131122]/60 p-4 space-y-2">
-      <div>
-        <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Email</div>
-        <div id="accountEmail" class="mt-1 break-all text-sm font-medium text-slate-900 dark:text-slate-100"></div>
+    <section aria-label="Profile overview" class="flex flex-col gap-4 rounded-2xl border border-violet-200 bg-violet-50/70 p-4 dark:border-[#393153] dark:bg-[#201b35]/80 sm:flex-row sm:items-center sm:p-5">
+      <div class="flex min-w-0 flex-1 items-center gap-4">
+        <div class="relative h-14 w-14 shrink-0">
+          <div role="img" aria-label="Pixel-art profile picture" class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-violet-300/70 bg-gradient-to-br from-violet-500 to-indigo-600 shadow-sm dark:border-violet-300/20">
+            <svg id="accountPixelAvatar" class="h-10 w-10" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false"></svg>
+          </div>
+          <span id="accountAvatarInitials" aria-hidden="true" class="absolute -bottom-1 -right-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-violet-50 bg-slate-900 px-1 text-[9px] font-extrabold tracking-wide text-white dark:border-[#201b35]">NW</span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700/80 dark:text-violet-300/80">Your profile</div>
+          <div id="accountDisplayNamePreview" aria-live="polite" class="mt-1 truncate text-base font-bold text-slate-900 dark:text-slate-100">Your name</div>
+          <div id="accountEmail" class="mt-1 break-all text-sm text-slate-600 dark:text-slate-400"></div>
+        </div>
       </div>
-      <div>
-        <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Sign-in provider</div>
-        <div id="accountProvider" class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100"></div>
+      <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+        <span class="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-violet-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-violet-800 dark:border-[#453b68] dark:bg-[#171429] dark:text-violet-200">
+          <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-violet-500"></span>
+          <span id="accountProvider"></span>
+        </span>
+        <button id="shuffleAccountAvatarBtn" type="button" aria-controls="accountPixelAvatar" class="rounded-full border border-slate-300 bg-white/70 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-violet-300 hover:bg-violet-50 dark:border-[#37314f] dark:bg-[#171429] dark:text-slate-200 dark:hover:border-violet-400/50 dark:hover:bg-[#25213c]">Shuffle</button>
       </div>
     </section>
 
-    <form id="displayNameForm" class="space-y-3">
-      <label for="accountDisplayName" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">Display name</label>
-      <input id="accountDisplayName" type="text" maxlength="80" autocomplete="name" placeholder="Your name"
-        class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20" />
-      <p id="displayNameMessage" class="hidden text-sm" role="status"></p>
-      <button type="submit" class="rounded-xl bg-violet-600 dark:bg-violet-500 px-4 py-2 text-sm font-semibold text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition">Save name</button>
-    </form>
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-[#2a2642] dark:bg-[#151326] sm:p-5">
+      <div class="mb-4">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Personal details</h3>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Your profile card updates as you edit your display name.</p>
+      </div>
+      <form id="displayNameForm" class="space-y-3">
+        <label for="accountDisplayName" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">Display name</label>
+        <input id="accountDisplayName" type="text" maxlength="80" autocomplete="name" placeholder="Your name"
+          class="w-full rounded-xl border border-slate-200 dark:border-[#37314f] bg-slate-50 dark:bg-[#131122] px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20" />
+        <p id="displayNameMessage" class="hidden text-sm" role="status"></p>
+        <button type="submit" class="rounded-xl bg-violet-600 dark:bg-violet-500 px-4 py-2 text-sm font-semibold text-white dark:text-slate-950 hover:bg-violet-700 dark:hover:bg-violet-400 transition">Save name</button>
+      </form>
+    </section>
 
     <section id="passwordManagementSection" class="hidden border-t border-slate-200 dark:border-[#2a2642] pt-4 space-y-3">
       <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Password</h3>
@@ -197,9 +215,23 @@
     </section>
 
     <p id="accountActionMessage" class="hidden text-sm" role="status"></p>
-    <div class="flex flex-wrap justify-between gap-2 border-t border-slate-200 dark:border-[#2a2642] pt-4">
-      <button id="switchAccountBtn" type="button" class="rounded-xl border border-slate-300 dark:border-[#37314f] px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c] transition">Switch Account</button>
-      <button id="deleteAccountBtn" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 transition">Delete Account</button>
+    <div class="space-y-4 border-t border-slate-200 pt-5 dark:border-[#2a2642]">
+      <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-[#2a2642] dark:bg-[#131122]/60 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Switch account</h3>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Sign out to continue with a different account.</p>
+        </div>
+        <button id="switchAccountBtn" type="button" class="shrink-0 rounded-xl border border-slate-300 dark:border-[#37314f] px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c] transition">Switch Account</button>
+      </div>
+      <section class="rounded-xl border border-rose-300/60 bg-rose-50/60 p-4 dark:border-rose-400/20 dark:bg-rose-950/15">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="max-w-sm">
+            <h3 class="text-sm font-semibold text-rose-800 dark:text-rose-300">Delete account</h3>
+            <p class="mt-1 text-xs leading-relaxed text-rose-700/80 dark:text-rose-200/70">Permanently remove your account and its cloud workspace. You’ll be asked to confirm before anything is deleted.</p>
+          </div>
+          <button id="deleteAccountBtn" type="button" class="shrink-0 rounded-xl border border-rose-300 bg-white/80 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-400/30 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/40">Delete Account</button>
+        </div>
+      </section>
     </div>
   </div>
 </div>
