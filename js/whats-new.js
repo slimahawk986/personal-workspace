@@ -32,7 +32,7 @@ function renderReleaseNotes(container) {
     meta.className = "mb-2 flex flex-wrap items-center gap-2";
 
     const version = document.createElement("span");
-    version.className = "rounded-full bg-violet-500/10 px-2.5 py-1 text-[10px] font-bold text-violet-700 dark:text-violet-200";
+    version.className = "font-mono tabular-nums rounded-full bg-violet-500/10 px-2.5 py-1 text-[10px] font-bold text-violet-700 dark:text-violet-200";
     version.textContent = `Version ${release.version}`;
 
     const date = document.createElement("time");

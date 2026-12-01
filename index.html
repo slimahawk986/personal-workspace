@@ -10,6 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     // Configure Tailwind v3 class-based dark mode and custom typography/shadows
@@ -18,7 +21,9 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif']
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'SFMono-Regular', 'Consolas', 'monospace']
           },
           boxShadow: {
             card: '0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.03)',
@@ -32,13 +37,57 @@
   <style>
     :root {
       color-scheme: light;
+      --light-ui-border: #cbd5e1;
+      --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      --font-data: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
     }
     html.dark {
       color-scheme: dark;
     }
+    html:not(.dark) :is(
+      .border-slate-50,
+      .border-slate-100,
+      .border-slate-200,
+      [class~="border-slate-200/70"],
+      [class~="border-slate-200/80"],
+      [class~="border-slate-200/90"],
+      .border-slate-300,
+      .border-slate-400,
+      .border-gray-100,
+      .border-gray-200,
+      .border-gray-300
+    ) {
+      border-color: var(--light-ui-border);
+    }
     body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       transition: background-color 180ms ease, color 180ms ease;
+    }
+    h1,
+    h2,
+    h3 {
+      font-family: var(--font-heading);
+    }
+    .font-mono,
+    time,
+    input[type="date"],
+    #overallTasksDoneText,
+    #overallTasksRemainingText,
+    #focusViewCount,
+    #focusOverdueCount,
+    #focusTodayCount,
+    #focusWeekCount,
+    #focusUpcomingCount,
+    #assessmentCountBadge,
+    #runningWeightedGrade,
+    #gradedWeightSummary,
+    #spaceTargetDateDisplay,
+    #spaceDaysLeftDisplay {
+      font-family: var(--font-data);
+      font-variant-numeric: tabular-nums;
     }
     html.dark body {
       background-image: radial-gradient(ellipse 78% 36rem at 50% 0%, rgba(124, 58, 237, 0.18), transparent 72%);
@@ -2893,7 +2942,7 @@
                           ${canvaUrl ? `<a href="${escapeHtml(canvaUrl)}" target="_blank" rel="noopener noreferrer" title="Open Canva presentation" aria-label="Open Canva presentation" class="rounded-md border border-violet-500/25 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold text-violet-700 transition hover:bg-violet-500/20 dark:text-violet-300">Canva</a>` : ''}
                         </div>
                         <h3 class="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(task.title)}</h3>
-                        <p class="mt-1 text-[11px] ${group.tone}">${escapeHtml(dueDate)}</p>
+                        <p class="mt-1 text-[11px] font-mono tabular-nums ${group.tone}">${escapeHtml(dueDate)}</p>
                         ${task.instructions ? `<p class="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(task.instructions)}</p>` : ''}
                       </div>
                       <button type="button" onclick="openEditTaskModal('${escapeInlineHandlerValue(task.id)}', '${escapeInlineHandlerValue(space.id)}')" aria-label="Edit ${escapeHtml(task.title)}" title="Edit task" class="shrink-0 rounded-md p-1.5 text-slate-400 transition hover:bg-violet-500/10 hover:text-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-500/40 dark:hover:text-violet-300">
@@ -3016,9 +3065,9 @@
                   <input type="checkbox" data-assessment-toggle="${escapeHtml(assessment.id)}" ${assessment.completed ? 'checked' : ''} aria-label="Mark ${escapeHtml(assessment.title)} complete" class="mt-0.5 h-3.5 w-3.5 shrink-0 accent-violet-500" />
                   <div class="min-w-0 flex-1">
                     <p class="break-words text-xs font-semibold ${assessment.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(assessment.title)}</p>
-                    <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(assessment.category)} · ${escapeHtml(scoreText)} · ${assessment.weight}% weight${assessment.dueDate ? ` · ${escapeHtml(formatDateReadable(assessment.dueDate))}` : ''}</p>
+                    <p class="mt-1 text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400">${escapeHtml(assessment.category)} · ${escapeHtml(scoreText)} · ${assessment.weight}% weight${assessment.dueDate ? ` · ${escapeHtml(formatDateReadable(assessment.dueDate))}` : ''}</p>
                     <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                      ${urgency ? `<span class="rounded border px-1.5 py-0.5 text-[9px] font-semibold ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
+                      ${urgency ? `<span class="font-mono tabular-nums rounded border px-1.5 py-0.5 text-[9px] font-semibold ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
                       ${assessment.isGroupWork ? '<span class="rounded border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-700 dark:text-indigo-300">Group Work</span>' : ''}
                       ${groupMembers}
                     </div>
@@ -3137,16 +3186,16 @@
               <div class="mb-1.5 flex flex-wrap items-center gap-1.5">
                 <span class="rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${kind === 'assessment' ? 'border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-300' : 'border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300'}">${kindLabel}</span>
                 ${categoryLabel ? `<span class="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:border-[#37314f] dark:bg-[#201d36] dark:text-slate-300">${escapeHtml(categoryLabel)}</span>` : ''}
-                ${urgency ? `<span class="rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : '<span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-[#201d36] dark:text-slate-400">No due date</span>'}
+                ${urgency ? `<span class="font-mono tabular-nums rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : '<span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-[#201d36] dark:text-slate-400">No due date</span>'}
                 ${item.isGroupWork ? '<span class="rounded-md border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">Group Work</span>' : ''}
-                ${scoreLabel ? `<span class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(scoreLabel)}</span>` : ''}
+                ${scoreLabel ? `<span class="font-mono tabular-nums text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(scoreLabel)}</span>` : ''}
               </div>
               <h2 class="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(item.title)}</h2>
               <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
                 <button type="button" onclick="switchSpace('${escapeInlineHandlerValue(space.id)}')" class="inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 font-semibold ${accent.pill}">
                   <span class="h-1.5 w-1.5 rounded-full ${accent.dot}"></span>${escapeHtml(space.courseCode || space.courseTitle || space.title)}
                 </button>
-                <span class="text-slate-500 dark:text-slate-400">${escapeHtml(item.dueDate ? formatDateReadable(item.dueDate) : 'No due date')}</span>
+                <span class="font-mono tabular-nums text-slate-500 dark:text-slate-400">${escapeHtml(item.dueDate ? formatDateReadable(item.dueDate) : 'No due date')}</span>
                 ${members.length ? `<span class="text-slate-500 dark:text-slate-400">With ${escapeHtml(members.join(', '))}</span>` : ''}
               </div>
             </div>
@@ -3248,7 +3297,7 @@
                     <span class="h-2 w-2 shrink-0 rounded-full ${accent.dot}" aria-hidden="true"></span>
                     <span class="truncate" title="${escapeHtml(subjectTitle)}">${escapeHtml(subjectTitle)}</span>
                   </span>
-                  <span class="shrink-0 text-[10px] font-medium text-slate-500 dark:text-slate-400">${subjectCompleted} / ${subjectTotal}</span>
+                  <span class="shrink-0 font-mono tabular-nums text-[10px] font-medium text-slate-500 dark:text-slate-400">${subjectCompleted} / ${subjectTotal}</span>
                 </div>
                 <div role="progressbar" aria-label="${escapeHtml(subjectTitle)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${subjectPercent}" class="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-[#2a2642]">
                   <div class="h-full rounded-full bg-violet-500 transition-all duration-300" style="width:${subjectPercent}%"></div>
@@ -3466,7 +3515,7 @@
                     <span class="mt-1 h-2 w-2 shrink-0 rounded-full ${accent.dot}" aria-hidden="true"></span>
                     <span class="line-clamp-2 text-base font-semibold leading-snug tracking-tight text-slate-900 dark:text-slate-100">${escapeHtml(space.title || 'Untitled Subject')}</span>
                   </span>
-                  <span class="mt-2 block text-xs ${dateClass}">
+                  <span class="mt-2 block font-mono tabular-nums text-xs ${dateClass}">
                     ${space.targetDate
                       ? `${escapeHtml(formatDateReadable(space.targetDate))}${remainingDays ? ` · ${escapeHtml(remainingDays)}` : ''}`
                       : 'No target date'}
@@ -3475,7 +3524,7 @@
                 <span class="block w-full">
                   <span class="mb-2 flex items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                     <span>Tasks complete</span>
-                    <span class="font-semibold text-slate-700 dark:text-slate-200">${completedTasks}/${totalTasks}</span>
+                    <span class="font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-200">${completedTasks}/${totalTasks}</span>
                   </span>
                   <span role="progressbar" aria-label="${completedTasks} of ${totalTasks} active tasks complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" class="block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-[#2a2642]">
                     <span class="block h-full rounded-full bg-violet-500 transition-all duration-300" style="width: ${progress}%"></span>
@@ -4109,7 +4158,7 @@
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs text-slate-400 dark:text-slate-500 mr-1">
+                  <span class="font-mono tabular-nums text-xs text-slate-400 dark:text-slate-500 mr-1">
                     ${task.dueDate ? `Due ${escapeHtml(formatDateReadable(task.dueDate))}` : 'No due date'}
                   </span>
                   ${
