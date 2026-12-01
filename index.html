@@ -536,6 +536,15 @@
                 <span>Add Category / Module</span>
               </button>
 
+              <button
+                id="assessmentViewTab"
+                type="button"
+                aria-controls="assessmentGradeModal"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25213c]/80 transition"
+              >
+                <span>Assessments &amp; Grade</span>
+              </button>
+
               <div class="my-1 border-t border-slate-100 dark:border-[#2a2642]"></div>
 
               <button
@@ -775,7 +784,7 @@
     </div>
   </section>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <details class="group w-full rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2 dark:border-[#2a2642]/90 dark:bg-[#18152b]/70">
       <summary class="flex min-h-7 cursor-pointer list-none items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-300">
         <span class="inline-flex items-center gap-1.5">
@@ -807,17 +816,17 @@
             <span>Extract Task from PDF</span>
           </button>
         </div>
-        <form id="dashboardQuickAddTaskForm" class="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_10rem_auto]">
+        <form id="dashboardQuickAddTaskForm" class="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_11rem_auto]">
           <label for="dashboardQuickAddTaskTitle" class="sr-only">Task title</label>
           <input id="dashboardQuickAddTaskTitle" type="text" required maxlength="160" placeholder="What needs to get done?"
-            class="col-span-2 min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100 sm:col-span-1" />
+            class="col-span-2 min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100 sm:col-span-1" />
           <label for="dashboardQuickAddTaskSubject" class="sr-only">Task subject</label>
           <select id="dashboardQuickAddTaskSubject" required aria-label="Task subject"
-            class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100"></select>
+            class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-3 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100"></select>
           <label for="dashboardQuickAddTaskDueDate" class="sr-only">Optional due date</label>
           <input id="dashboardQuickAddTaskDueDate" type="date" aria-label="Optional due date"
-            class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
-          <button id="dashboardQuickAddTaskSubmit" type="submit" class="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-violet-500 dark:text-slate-950 dark:hover:bg-violet-400 sm:col-span-1">
+            class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2 py-3 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+          <button id="dashboardQuickAddTaskSubmit" type="submit" class="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-violet-500 dark:text-slate-950 dark:hover:bg-violet-400 sm:col-span-1">
             <span class="sm:hidden" aria-hidden="true">+</span>
             <span>Add Task</span>
           </button>
@@ -876,7 +885,7 @@
     </section>
 
     <!-- Active Space Workspace -->
-    <div id="activeWorkspace" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_18rem]">
+    <div id="activeWorkspace" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1.5fr)_minmax(0,1fr)]">
       <aside id="subjectSidebar" aria-label="Subject navigation" class="surface-card min-w-0 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] lg:sticky lg:top-20">
         <button id="focusViewBtn" type="button" aria-pressed="false" class="mb-2 flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500/40 dark:text-slate-200 dark:hover:bg-violet-500/10 dark:hover:text-violet-200">
           <span class="flex items-center gap-2">
@@ -945,19 +954,20 @@
         </section>
       </div>
 
-      <aside id="workspaceContextPane" class="min-w-0 space-y-3 lg:col-span-2 xl:col-span-1">
-        <div id="subjectDetailTabs" class="grid grid-cols-2 rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-[#2a2642] dark:bg-[#131122]" role="tablist" aria-label="Subject details">
-          <button id="assessmentViewTab" type="button" role="tab" aria-selected="true" aria-controls="assessmentPanel" data-subject-detail-tab="grade" class="rounded-md px-2 py-2 text-[11px] font-semibold transition">Assessment &amp; Grade</button>
-          <button id="studyRevisionViewTab" type="button" role="tab" aria-selected="false" aria-controls="studyResourcesPanel" data-subject-detail-tab="study" class="rounded-md px-2 py-2 text-[11px] font-semibold transition">Study &amp; Revision</button>
-        </div>
+      <aside id="workspaceContextPane" class="min-w-0 space-y-4 lg:col-span-2 xl:col-span-1">
+        <div id="subjectDetailTabs" class="hidden" aria-hidden="true"></div>
         <div id="subjectContextContent" class="min-w-0 space-y-3"></div>
-        <section id="assessmentPanel" role="tabpanel" aria-labelledby="assessmentViewTab" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
+        <div id="assessmentGradeModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-5" role="dialog" aria-modal="true" aria-labelledby="assessmentGradeModalTitle">
+        <section id="assessmentPanel" class="surface-card max-h-[92vh] w-full max-w-2xl space-y-3 overflow-y-auto rounded-xl border border-slate-200/90 bg-white p-4 shadow-float dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Assessments &amp; Grade</h2>
+              <h2 id="assessmentGradeModalTitle" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Assessments &amp; Grade</h2>
               <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Weighted scores across this subject.</p>
             </div>
-            <span id="assessmentCountBadge" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#201d36] dark:text-slate-300">0</span>
+            <div class="flex shrink-0 items-center gap-2">
+              <span id="assessmentCountBadge" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#201d36] dark:text-slate-300">0</span>
+              <button type="button" data-close-modal="assessmentGradeModal" aria-label="Close Assessments &amp; Grade" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-[#25213c] dark:hover:text-white">✕</button>
+            </div>
           </div>
           <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-[#2a2642] dark:bg-[#131122]">
             <div class="flex items-center justify-between gap-2 text-xs">
@@ -1039,9 +1049,10 @@
             </form>
           </details>
         </section>
-        <section id="studyResourcesPanel" role="tabpanel" aria-labelledby="studyRevisionViewTab" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
+        </div>
+        <section id="studyResourcesPanel" aria-labelledby="studyRevisionViewTab" class="surface-card space-y-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card dark:border-[#2a2642]/90 dark:bg-[#18152b] sm:p-4">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Study &amp; Revision</h2>
+            <h2 id="studyRevisionViewTab" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Study &amp; Revision</h2>
             <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Revision topics, scratchpad and saved links for this subject.</p>
           </div>
           <div>
@@ -2368,7 +2379,6 @@
     }
 
     let isFocusView = false;
-    let currentSubjectDetailTab = 'grade';
     let isCommandCenter = false;
     let commandCenterFilter = 'ALL';
     let state = loadState();
@@ -2976,26 +2986,6 @@
       }, 450);
     }
 
-    function renderSubjectDetailTabs() {
-      document.querySelectorAll('[data-subject-detail-tab]').forEach((button) => {
-        const selected = button.dataset.subjectDetailTab === currentSubjectDetailTab;
-        button.setAttribute('aria-selected', String(selected));
-        button.className = `rounded-md px-2 py-2 text-[11px] font-semibold transition ${
-          selected
-            ? 'bg-white text-violet-700 shadow-sm dark:bg-[#201d36] dark:text-violet-200'
-            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-        }`;
-      });
-    }
-
-    function setSubjectDetailTab(tab) {
-      currentSubjectDetailTab = tab === 'study' ? 'study' : 'grade';
-      if (currentSubjectDetailTab === 'study') {
-        document.getElementById('categoriesDetails').open = true;
-      }
-      renderAll();
-    }
-
     function getAssignmentCommandEntries() {
       return state.spaces.flatMap((space) => {
         if (space.lifecycleStatus === 'Archived') return [];
@@ -3084,10 +3074,6 @@
       const assessment = space?.assessments.find((item) => item.id === assessmentId);
       if (!space || !assessment) return;
       if (state.activeSpaceId !== space.id || isFocusView) switchSpace(space.id);
-      if (currentSubjectDetailTab !== 'grade') {
-        currentSubjectDetailTab = 'grade';
-        renderAll();
-      }
       document.getElementById('assessmentFormDetails').open = true;
       document.getElementById('assessmentIdInput').value = assessment.id;
       document.getElementById('assessmentTitleInput').value = assessment.title;
@@ -3101,6 +3087,7 @@
       document.getElementById('assessmentSubmitBtn').textContent = 'Update Assessment';
       document.getElementById('cancelAssessmentEditBtn').classList.remove('hidden');
       previewAssessmentGrade();
+      openModal('assessmentGradeModal');
     }
 
     function toggleAssessmentCompleted(assessmentId, spaceId = state.activeSpaceId) {
@@ -3198,7 +3185,6 @@
       renderCustomQuickLinks();
       renderSpaceSwitcher();
       renderSubjectSidebar();
-      renderSubjectDetailTabs();
       renderDashboardQuickAddSubjects();
       renderDashboardProgress();
       const space = getActiveSpace();
@@ -3242,10 +3228,7 @@
       document.getElementById('subjectWorkspaceContent').classList.toggle('hidden', isFocusView);
       document.getElementById('focusViewPanel').classList.toggle('hidden', !isFocusView);
       document.getElementById('subjectContextContent').classList.toggle('hidden', isFocusView);
-      document.getElementById('subjectDetailTabs').classList.toggle('hidden', isFocusView);
-      document.getElementById('categoriesDetails').classList.toggle('hidden', currentSubjectDetailTab !== 'study');
-      document.getElementById('assessmentPanel').classList.toggle('hidden', isFocusView || currentSubjectDetailTab !== 'grade');
-      document.getElementById('studyResourcesPanel').classList.toggle('hidden', isFocusView || currentSubjectDetailTab !== 'study');
+      document.getElementById('studyResourcesPanel').classList.toggle('hidden', isFocusView);
       document.getElementById('focusSummaryPanel').classList.toggle('hidden', !isFocusView);
       const showCommandCenter = isFocusView && isCommandCenter;
       document.getElementById('focusViewHeader').classList.toggle('hidden', showCommandCenter);
@@ -3934,8 +3917,8 @@
             : '';
 
           return `
-            <article class="surface-card rounded-2xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/90 dark:border-[#2a2642]/90'} bg-slate-50/50 dark:bg-[#131122]/80 p-4 sm:p-5 space-y-3 hover:border-slate-300 dark:hover:border-[#37314f]">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+            <article class="surface-card rounded-2xl border ${isPinned ? 'border-amber-400/50 dark:border-amber-500/40' : 'border-slate-200/90 dark:border-[#2a2642]/90'} bg-slate-50/50 dark:bg-[#131122]/80 p-5 sm:p-6 space-y-4 sm:space-y-5 hover:border-slate-300 dark:hover:border-[#37314f]">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div class="space-y-1.5 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getPriorityStyle(task.priority)}">
@@ -3961,7 +3944,7 @@
                     ${isArchived ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 dark:bg-[#201d36] text-slate-600 dark:text-slate-300">Archived</span>' : ''}
                     ${task.isGroupWork ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border border-indigo-500/25 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">Group Work</span>' : ''}
                   </div>
-                  <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 ${task.status === 'Done' ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
+                  <h3 class="break-words text-base font-bold leading-snug text-slate-900 dark:text-slate-100 sm:text-lg ${task.status === 'Done' ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
                     ${escapeHtml(task.title)}
                   </h3>
                   ${task.isGroupWork && groupMembers.length ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">With ${escapeHtml(groupMembers.join(', '))}</p>` : ''}
@@ -4432,6 +4415,7 @@
         document.getElementById('openNewSpaceBtn'),
         document.getElementById('openAddTaskBtn'),
         document.getElementById('themeToggleBtn'),
+        document.getElementById('assessmentViewTab'),
         document.getElementById('openHelpGuideBtn'),
         document.getElementById('announcementsBtn'),
         document.getElementById('pilotFeedbackBtn'),
@@ -4451,12 +4435,14 @@
       const menuItemClass = 'w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#25213c]/80';
       const taskButton = document.getElementById('openAddTaskBtn');
       const themeButton = document.getElementById('themeToggleBtn');
+      const assessmentButton = document.getElementById('assessmentViewTab');
       if (switcherLabel) {
         switcherLabel.className = 'mb-1 block px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500';
       }
       spaceSwitcher.className = 'mx-2 mb-2 w-[calc(100%-1rem)] rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-200';
       taskButton.className = menuItemClass;
       themeButton.className = menuItemClass;
+      assessmentButton.className = menuItemClass;
 
       const cloudSyncButton = document.getElementById('cloudSyncBtn');
       const announcementsButton = document.getElementById('announcementsBtn');
@@ -4496,6 +4482,7 @@
         spaceSwitcher,
         taskButton,
         themeButton,
+        assessmentButton,
         menuSeparator(),
         document.getElementById('openAddCategoryMenuBtn'),
         customLinksButton,
@@ -4521,12 +4508,13 @@
       const subjectCardsContent = document.getElementById('subjectCardsContent');
       const subjectWorkspaceContent = document.getElementById('subjectWorkspaceContent');
       const subjectContextContent = document.getElementById('subjectContextContent');
+      const assessmentModal = document.getElementById('assessmentGradeModal');
       const spaceBrowser = document.getElementById('spaceBrowser');
       const subjectHeader = document.getElementById('spaceTitleDisplay')?.closest('section');
       const categories = document.getElementById('categoriesDetails');
       const tasks = document.getElementById('tasksList')?.closest('section');
       const notes = document.getElementById('noteLogList')?.closest('section');
-      if ([source, subjectCardsContent, subjectWorkspaceContent, subjectContextContent, spaceBrowser, subjectHeader, categories, tasks, notes].some((element) => !element)) {
+      if ([source, subjectCardsContent, subjectWorkspaceContent, subjectContextContent, assessmentModal, spaceBrowser, subjectHeader, categories, tasks, notes].some((element) => !element)) {
         console.error('The subject workspace panes could not be initialized.');
         return;
       }
@@ -4534,6 +4522,7 @@
       subjectCardsContent.appendChild(spaceBrowser);
       subjectWorkspaceContent.append(subjectHeader, tasks);
       subjectContextContent.append(categories, notes);
+      document.body.appendChild(assessmentModal);
       source.remove();
     }
 // --- CLEAN UI LAYOUT END ---
@@ -5012,6 +5001,14 @@
         if (event.key !== 'Escape') return;
         document.querySelectorAll('[data-space-action-menu]').forEach((menu) => menu.classList.add('hidden'));
         document.querySelectorAll('[data-space-menu-toggle]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
+        closeModal('assessmentGradeModal');
+      });
+      document.getElementById('assessmentViewTab').addEventListener('click', () => {
+        if (!getActiveSpace()) {
+          showToast('Add a subject before viewing Assessments & Grade.', 'error');
+          return;
+        }
+        openModal('assessmentGradeModal');
       });
 
       document.getElementById('spaceSwitcherSelect').addEventListener('change', (e) => {
@@ -5031,10 +5028,6 @@
       document.getElementById('commandCenterFilter').addEventListener('change', (event) => {
         commandCenterFilter = event.target.value;
         renderAssignmentCommandCenter();
-      });
-      document.getElementById('subjectDetailTabs').addEventListener('click', (event) => {
-        const tab = event.target.closest('[data-subject-detail-tab]');
-        if (tab) setSubjectDetailTab(tab.dataset.subjectDetailTab);
       });
       document.getElementById('sidebarAddSubjectBtn').addEventListener('click', openNewSpaceModal);
       document.getElementById('sidebarSubjectsList').addEventListener('click', (event) => {
@@ -5218,7 +5211,7 @@
         btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
       });
 
-      ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal', 'customLinksModal', 'helpGuideModal'].forEach((modalId) => {
+      ['spaceModal', 'categoryModal', 'taskModal', 'confirmModal', 'customLinksModal', 'helpGuideModal', 'assessmentGradeModal'].forEach((modalId) => {
         document.getElementById(modalId).addEventListener('click', (e) => {
           if (e.target.id === modalId) {
             if (modalId === 'confirmModal') pendingConfirmAction = null;
