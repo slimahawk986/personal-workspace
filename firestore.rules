@@ -9,12 +9,15 @@ service cloud.firestore {
     function isAnnouncementsAdmin() {
       return request.auth != null && (
         request.auth.token.get('announcementsAdmin', false) == true
-        || request.auth.token.get('email', '') == 'slimahawk986@gmail.com'
+        || request.auth.uid == 'WwqZa62msLfR86z9cZKrRSLnBou2'
       );
     }
 
     match /announcements/{announcementId} {
-      allow read: if request.auth != null;
+      allow read: if isAnnouncementsAdmin()
+        || (request.auth != null
+          && resource.data.active == true
+          && resource.data.published == true);
       allow create, update, delete: if isAnnouncementsAdmin();
     }
 
@@ -27,18 +30,23 @@ service cloud.firestore {
           'uid', 'email', 'category', 'message', 'rating', 'userAgent', 'viewport', 'createdAt'
         ])
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0
         && request.resource.data.email == request.auth.token.get('email', null)
         && request.resource.data.category in ['Bug', 'Feature Idea', 'UI / Mobile Issue']
         && request.resource.data.message is string
         && request.resource.data.message.size() > 0
+        && request.resource.data.message.matches('.*\\S.*')
         && request.resource.data.message.size() <= 1200
         && (request.resource.data.rating == null
           || (request.resource.data.rating is int
             && request.resource.data.rating >= 1
             && request.resource.data.rating <= 5))
         && request.resource.data.userAgent is string
+        && request.resource.data.userAgent.size() > 0
         && request.resource.data.userAgent.size() <= 500
         && request.resource.data.viewport is string
+        && request.resource.data.viewport.size() > 0
         && request.resource.data.viewport.size() <= 32
         && request.resource.data.createdAt == request.time;
       allow read, update, delete: if false;

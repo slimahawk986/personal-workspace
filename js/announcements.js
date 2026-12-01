@@ -8,11 +8,12 @@ import {
   orderBy,
   query,
   serverTimestamp,
-  updateDoc
+  updateDoc,
+  where
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const ANNOUNCEMENT_LIMIT = 50;
-const ANNOUNCEMENT_ADMIN_EMAIL = "slimahawk986@gmail.com";
+const ANNOUNCEMENT_ADMIN_UID = "WwqZa62msLfR86z9cZKrRSLnBou2";
 const READ_STORAGE_PREFIX = "nexus-announcements-read-v1:";
 const CATEGORY_CLASSES = {
   Update: "border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-200",
@@ -323,16 +324,34 @@ export function initializeAnnouncements({ db, auth, app }) {
       return;
     }
 
-    const matchesAdminEmail = user.email?.trim().toLowerCase() === ANNOUNCEMENT_ADMIN_EMAIL;
-    isAdmin = matchesAdminEmail;
+    if (!nextUid || auth.currentUser?.uid !== nextUid) return;
+    let hasAdminClaim = false;
+    if (nextUid !== ANNOUNCEMENT_ADMIN_UID) {
+      try {
+        const token = await user.getIdTokenResult();
+        if (revision !== authRevision || auth.currentUser?.uid !== nextUid) return;
+        hasAdminClaim = token.claims.announcementsAdmin === true;
+      } catch {
+        hasAdminClaim = false;
+      }
+    }
+
+    isAdmin = nextUid === ANNOUNCEMENT_ADMIN_UID || hasAdminClaim;
     adminSection?.classList.toggle("hidden", !isAdmin);
     render();
 
-    const announcementsQuery = query(
-      collection(db, "announcements"),
-      orderBy("createdAt", "desc"),
-      limit(ANNOUNCEMENT_LIMIT)
-    );
+    const announcementsCollection = collection(db, "announcements");
+    const announcementsQuery = isAdmin
+      ? query(
+          announcementsCollection,
+          orderBy("createdAt", "desc"),
+          limit(ANNOUNCEMENT_LIMIT)
+        )
+      : query(
+          announcementsCollection,
+          where("active", "==", true),
+          where("published", "==", true)
+        );
     unsubscribe = onSnapshot(
       announcementsQuery,
       (snapshot) => {
@@ -340,7 +359,11 @@ export function initializeAnnouncements({ db, auth, app }) {
         announcements = snapshot.docs.map((announcement) => ({
           id: announcement.id,
           data: announcement.data()
-        }));
+        })).sort((left, right) =>
+          announcementDateTime(right.data.createdAt).localeCompare(
+            announcementDateTime(left.data.createdAt)
+          )
+        ).slice(0, ANNOUNCEMENT_LIMIT);
         hasLoaded = true;
         if (modal && !modal.classList.contains("hidden")) {
           markRead(publishedAnnouncements().map(({ id }) => id));
@@ -348,26 +371,13 @@ export function initializeAnnouncements({ db, auth, app }) {
           render();
         }
       },
-      () => {
+      (error) => {
         if (auth.currentUser?.uid !== nextUid) return;
-        announcements = [];
+        console.error("Announcements snapshot error:", error);
         hasLoaded = true;
         render();
       }
     );
-
-    try {
-      const token = await user.getIdTokenResult();
-      if (revision !== authRevision || auth.currentUser?.uid !== nextUid) return;
-      isAdmin = matchesAdminEmail || token.claims.announcementsAdmin === true;
-      adminSection?.classList.toggle("hidden", !isAdmin);
-      render();
-    } catch {
-      if (revision !== authRevision) return;
-      isAdmin = matchesAdminEmail;
-      adminSection?.classList.toggle("hidden", !isAdmin);
-      render();
-    }
   }
 
   return { updateAuthVisibility };

@@ -1,38 +1,183 @@
+const MAX_BACKUP_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_BACKUP_SPACES = 500;
+const MAX_BACKUP_ITEMS_PER_COLLECTION = 2000;
+const SAFE_IMPORTED_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+const MAX_BACKUP_TEXT_LENGTH = 100000;
+const MAX_BACKUP_JSON_DEPTH = 12;
+const MAX_BACKUP_JSON_NODES = 250000;
+
 export function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function hasSafeOptionalId(record) {
+  return record.id === undefined || record.id === null ||
+    (typeof record.id === "string" && SAFE_IMPORTED_ID.test(record.id));
+}
+
+function hasValidOptionalStrings(record, fields, maxLength = MAX_BACKUP_TEXT_LENGTH) {
+  return fields.every((field) => (
+    record[field] === undefined ||
+    record[field] === null ||
+    (typeof record[field] === "string" && record[field].length <= maxLength)
+  ));
+}
+
+function hasValidOptionalNumbers(record, fields, { minimum = -1_000_000_000, maximum = 1_000_000_000 } = {}) {
+  return fields.every((field) => {
+    const value = record[field];
+    if (value === undefined || value === null || value === "") return true;
+    if (typeof value !== "number" && typeof value !== "string") return false;
+    if (typeof value === "string" && !value.trim()) return false;
+    const number = typeof value === "number" ? value : Number(value);
+    return Number.isFinite(number) && number >= minimum && number <= maximum;
+  });
+}
+
+function hasSafeJsonShape(value, depth = 0, budget = { remaining: MAX_BACKUP_JSON_NODES }) {
+  if (depth > MAX_BACKUP_JSON_DEPTH || --budget.remaining < 0) return false;
+  if (value === null || typeof value === "boolean") return true;
+  if (typeof value === "string") return value.length <= MAX_BACKUP_TEXT_LENGTH;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (Array.isArray(value)) {
+    return value.length <= MAX_BACKUP_ITEMS_PER_COLLECTION &&
+      value.every((item) => hasSafeJsonShape(item, depth + 1, budget));
+  }
+  if (!isRecord(value)) return false;
+  const entries = Object.entries(value);
+  return entries.length <= 200 &&
+    entries.every(([key, child]) =>
+      key.length <= 200 && hasSafeJsonShape(child, depth + 1, budget)
+    );
+}
+
+function isValidRecordArray(value, validateItem, maxLength = MAX_BACKUP_ITEMS_PER_COLLECTION) {
+  return Array.isArray(value) &&
+    value.length <= maxLength &&
+    value.every((item) => isRecord(item) && validateItem(item));
+}
+
+function isValidOptionalSteps(record) {
+  return record.steps === undefined || isValidRecordArray(
+    record.steps,
+    (step) => hasSafeOptionalId(step) &&
+      hasValidOptionalStrings(step, ["text"], 2000) &&
+      (step.done === undefined || typeof step.done === "boolean")
+  );
+}
+
+function isValidOptionalGroupMembers(record) {
+  return record.groupMembers === undefined || (
+    Array.isArray(record.groupMembers) &&
+    record.groupMembers.length <= 100 &&
+    record.groupMembers.every((member) => typeof member === "string" && member.length <= 200)
+  );
+}
+
 export function isValidWorkspaceBackup(candidate) {
-  if (!isRecord(candidate) || !Array.isArray(candidate.spaces)) return false;
+  if (!isRecord(candidate) || !hasSafeJsonShape(candidate) || !Array.isArray(candidate.spaces)) return false;
+  if (candidate.spaces.length > MAX_BACKUP_SPACES) return false;
   if (candidate.customLinks !== undefined && !Array.isArray(candidate.customLinks)) return false;
+  if (candidate.customLinks?.length > MAX_BACKUP_ITEMS_PER_COLLECTION) return false;
   if (candidate.filters !== undefined && !isRecord(candidate.filters)) return false;
+  if (
+    candidate.filters &&
+    Object.values(candidate.filters).some((value) =>
+      !["string", "number", "boolean"].includes(typeof value) ||
+      (typeof value === "string" && value.length > 2000) ||
+      (typeof value === "number" && !Number.isFinite(value))
+    )
+  ) return false;
   if (
     candidate.activeSpaceId !== undefined &&
     candidate.activeSpaceId !== null &&
-    typeof candidate.activeSpaceId !== "string"
+    (typeof candidate.activeSpaceId !== "string" ||
+      (candidate.activeSpaceId !== "" && !SAFE_IMPORTED_ID.test(candidate.activeSpaceId)))
   ) return false;
 
+  if (candidate.customLinks && !candidate.customLinks.every((link) =>
+    isRecord(link) &&
+    hasSafeOptionalId(link) &&
+    hasValidOptionalStrings(link, ["label", "url"], 2000)
+  )) return false;
+
   return candidate.spaces.every((space) => {
-    if (!isRecord(space)) return false;
-    if (space.title !== undefined && space.title !== null && typeof space.title !== "string") return false;
-    for (const key of ["categories", "tasks", "logs", "assessments", "references"]) {
-      if (space[key] !== undefined && !Array.isArray(space[key])) return false;
-    }
-    if (!(space.assessments || []).every(isRecord)) return false;
-    if (!(space.references || []).every(isRecord)) return false;
-    if (!(space.categories || []).every((category) => (
-      isRecord(category) &&
-      (category.steps === undefined || (
-        Array.isArray(category.steps) && category.steps.every(isRecord)
-      ))
-    ))) return false;
-    if (!(space.tasks || []).every((task) => (
-      isRecord(task) &&
-      (task.steps === undefined || (
-        Array.isArray(task.steps) && task.steps.every(isRecord)
-      ))
-    ))) return false;
-    return (space.logs || []).every(isRecord);
+    if (
+      !isRecord(space) ||
+      !hasSafeOptionalId(space) ||
+      !hasValidOptionalStrings(space, [
+        "title", "courseCode", "courseTitle", "areaType", "semester", "lifecycleStatus",
+        "accentColor", "scratchpad", "targetDate", "notes", "teamsUrl", "driveUrl",
+        "canvaUrl", "createdAt"
+      ]) ||
+      !hasValidOptionalNumbers(space, ["targetGrade"], { minimum: 0, maximum: 100 })
+    ) return false;
+
+    const categoriesValid = space.categories === undefined || isValidRecordArray(
+      space.categories,
+      (category) => hasSafeOptionalId(category) &&
+        hasValidOptionalStrings(category, ["name", "focus", "notes", "revisionStatus"]) &&
+        isValidOptionalSteps(category)
+    );
+    const tasksValid = space.tasks === undefined || isValidRecordArray(
+      space.tasks,
+      (task) => hasSafeOptionalId(task) &&
+        hasValidOptionalStrings(task, [
+          "title", "instructions", "status", "priority", "dueDate", "categoryId",
+          "resourceUrl", "canvaUrl", "createdAt"
+        ]) &&
+        isValidOptionalSteps(task) &&
+        isValidOptionalGroupMembers(task) &&
+        ["pinned", "archived", "isGroupWork"].every((field) =>
+          task[field] === undefined || typeof task[field] === "boolean"
+        )
+    );
+    const assessmentsValid = space.assessments === undefined || isValidRecordArray(
+      space.assessments,
+      (assessment) => hasSafeOptionalId(assessment) &&
+        hasValidOptionalStrings(assessment, [
+          "title", "category", "dueDate", "groupMembersText"
+        ]) &&
+        hasValidOptionalNumbers(assessment, ["weight"], { minimum: 0, maximum: 100 }) &&
+        hasValidOptionalNumbers(assessment, ["score", "maxScore"], { minimum: 0 }) &&
+        (
+          assessment.maxScore === undefined ||
+          assessment.maxScore === null ||
+          assessment.maxScore === "" ||
+          Number(assessment.maxScore) > 0
+        ) &&
+        (
+          assessment.score === undefined ||
+          assessment.score === null ||
+          assessment.score === "" ||
+          Number(assessment.score) <= (
+            assessment.maxScore === undefined || assessment.maxScore === null || assessment.maxScore === ""
+              ? 100
+              : Number(assessment.maxScore)
+          )
+        ) &&
+        isValidOptionalGroupMembers(assessment) &&
+        ["completed", "isGroupWork"].every((field) =>
+          assessment[field] === undefined || typeof assessment[field] === "boolean"
+        )
+    );
+    const referencesValid = space.references === undefined || isValidRecordArray(
+      space.references,
+      (reference) => hasSafeOptionalId(reference) &&
+        hasValidOptionalStrings(reference, ["label", "url"], 2000)
+    );
+    const logsValid = space.logs === undefined || isValidRecordArray(
+      space.logs,
+      (entry) => hasSafeOptionalId(entry) &&
+        hasValidOptionalStrings(entry, [
+          "categoryId", "type", "message", "timestamp"
+        ]) &&
+        ["pinned", "archived"].every((field) =>
+          entry[field] === undefined || typeof entry[field] === "boolean"
+        )
+    );
+
+    return categoriesValid && tasksValid && assessmentsValid && referencesValid && logsValid;
   });
 }
 
@@ -63,6 +208,10 @@ export function initializeBackupUi(app) {
 
   function handleImportJsonFile(file) {
     if (!file) return;
+    if (file.size > MAX_BACKUP_FILE_SIZE_BYTES) {
+      app.showToast("Backup file is too large. Choose a file smaller than 5 MB.", "error");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -132,7 +281,11 @@ export function initializeBackupUi(app) {
       }
     };
     reader.onerror = () => app.showToast("Could not read the selected JSON file.", "error");
-    reader.readAsText(file);
+    try {
+      reader.readAsText(file);
+    } catch (error) {
+      app.showToast("Could not read the selected JSON file.", "error");
+    }
   }
 
   function escapeMarkdown(value) {
