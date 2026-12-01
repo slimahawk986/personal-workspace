@@ -126,6 +126,7 @@ export function isValidWorkspaceBackup(candidate) {
           "title", "instructions", "status", "priority", "dueDate", "categoryId",
           "resourceUrl", "canvaUrl", "createdAt"
         ]) &&
+        hasValidOptionalNumbers(task, ["marks"], { minimum: 0, maximum: 1_000_000 }) &&
         isValidOptionalSteps(task) &&
         isValidOptionalGroupMembers(task) &&
         ["pinned", "archived", "isGroupWork"].every((field) =>
