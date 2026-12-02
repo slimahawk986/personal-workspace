@@ -1,8 +1,18 @@
 const LAST_SEEN_VERSION_KEY = "nexus-whats-new-last-seen-version";
-const LATEST_ANNOUNCEMENT_VERSION = "1.0.0";
+const LATEST_ANNOUNCEMENT_VERSION = "1.1.0";
 
 // Keep newest first and update LATEST_ANNOUNCEMENT_VERSION when publishing a release.
 const ANNOUNCEMENTS = [
+  {
+    version: "1.1.0",
+    title: "Smoother sign-in and sync",
+    date: "2026-12-02",
+    highlights: [
+      "Improved sign-in feedback, password visibility, and loading states.",
+      "Rapid workspace edits now queue safely before cloud sync.",
+      "Backup import and export handle older or invalid workspace data more safely."
+    ]
+  },
   {
     version: "1.0.0",
     title: "A more personal workspace",

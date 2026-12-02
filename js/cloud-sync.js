@@ -1,4 +1,5 @@
 export function initializeCloudSync({ auth, app, firestoreData }) {
+  const SYNC_DEBOUNCE_MS = 800;
   const cloudSyncBtn = document.getElementById("cloudSyncBtn");
   const cloudSyncDot = document.getElementById("cloudSyncDot");
   const cloudSyncLabel = document.getElementById("cloudSyncLabel");
@@ -16,6 +17,10 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
   let activeUid = null;
   let activeLoadRevision = 0;
   let workspaceUnsubscribe = null;
+  let syncDebounceTimer = null;
+  let isSyncing = false;
+  let syncQueued = false;
+  let activeSyncRevision = null;
 
   function setCloudSyncStatus(status, error = null, errorSource = null) {
     if (!cloudSyncLabel || !cloudSyncDot || !cloudSyncBtn) return;
@@ -149,6 +154,9 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
   function resetActiveWorkspaceSession() {
     const hadAuthenticatedWorkspace = Boolean(activeUid || workspaceUnsubscribe);
     activeLoadRevision += 1;
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = null;
+    syncQueued = false;
     const unsubscribe = workspaceUnsubscribe;
     workspaceUnsubscribe = null;
     unsubscribe?.();
@@ -255,13 +263,20 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
     }
   }
 
+  function scheduleWorkspaceSync(delay = SYNC_DEBOUNCE_MS) {
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(() => {
+      syncDebounceTimer = null;
+      void flushWorkspaceToCloud();
+    }, delay);
+  }
+
   function syncWorkspaceToCloud() {
     const user = auth.currentUser;
     const state = app.getState();
     if (!user || !state) return Promise.resolve();
 
     localWorkspaceRevision += 1;
-    const revisionBeingSynced = localWorkspaceRevision;
     pendingLocalSync = true;
     pendingLocalSyncUid = user.uid;
     if (cloudLoadPending) {
@@ -269,38 +284,58 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
       return Promise.resolve();
     }
 
-    const updatedAt = new Date().toISOString();
-    const workspaceSnapshot = JSON.parse(JSON.stringify(state));
-    const themeSnapshot = app.getTheme() || "light";
     setCloudSyncStatus(navigator.onLine ? "syncing" : "offline");
+    scheduleWorkspaceSync();
+    return Promise.resolve();
+  }
 
-    let writePromise;
-    try {
-      writePromise = firestoreData.save(user.uid, workspaceSnapshot, themeSnapshot, updatedAt);
-    } catch (error) {
-      reportSyncError(error);
+  async function flushWorkspaceToCloud() {
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = null;
+    if (isSyncing) {
+      if (localWorkspaceRevision > activeSyncRevision) syncQueued = true;
       return Promise.resolve();
     }
 
-    return Promise.resolve(writePromise).then(() => {
+    const user = auth.currentUser;
+    const state = app.getState();
+    if (!user || !state) return;
+    if (cloudLoadPending) return;
+
+    isSyncing = true;
+    const revisionBeingSynced = localWorkspaceRevision;
+    activeSyncRevision = revisionBeingSynced;
+    const updatedAt = new Date().toISOString();
+    try {
+      const workspaceSnapshot = JSON.parse(JSON.stringify(state));
+      const themeSnapshot = app.getTheme() || "light";
+      setCloudSyncStatus(navigator.onLine ? "syncing" : "offline");
+      await firestoreData.save(user.uid, workspaceSnapshot, themeSnapshot, updatedAt);
       if (auth.currentUser?.uid !== user.uid || revisionBeingSynced !== localWorkspaceRevision) return;
       pendingLocalSync = false;
       pendingLocalSyncUid = null;
       lastCloudSyncAt = new Date(updatedAt);
       setCloudSyncStatus(navigator.onLine ? "synced" : "offline");
-    }).catch((error) => {
-      if (auth.currentUser?.uid !== user.uid || revisionBeingSynced !== localWorkspaceRevision) return;
+    } catch (error) {
+      if (auth.currentUser?.uid !== user.uid) return;
       pendingLocalSync = true;
       pendingLocalSyncUid = user.uid;
       reportSyncError(error);
-    });
+    } finally {
+      isSyncing = false;
+      activeSyncRevision = null;
+      if (syncQueued) {
+        syncQueued = false;
+        void flushWorkspaceToCloud();
+      }
+    }
   }
 
   app.syncWorkspaceToCloud = syncWorkspaceToCloud;
   window.syncWorkspaceToCloud = syncWorkspaceToCloud;
 
   cloudSyncBtn?.addEventListener("click", async () => {
-    if (auth.currentUser) await syncWorkspaceToCloud();
+    if (auth.currentUser) await flushWorkspaceToCloud();
   });
 
   window.addEventListener("offline", () => {
@@ -308,7 +343,7 @@ export function initializeCloudSync({ auth, app, firestoreData }) {
   });
   window.addEventListener("online", () => {
     if (auth.currentUser && pendingLocalSync && !cloudLoadPending) {
-      void syncWorkspaceToCloud();
+      void flushWorkspaceToCloud();
     }
   });
 

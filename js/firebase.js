@@ -53,41 +53,106 @@ const authForm = document.getElementById("authForm");
 const authEmail = document.getElementById("authEmail");
 const authPassword = document.getElementById("authPassword");
 const authSubmitBtn = document.getElementById("authSubmitBtn");
+const authSubmitBtnLabel = document.getElementById("authSubmitBtnLabel");
+const authSubmitSpinner = document.getElementById("authSubmitSpinner");
 const authModeSubtitle = document.getElementById("authModeSubtitle");
+const authSignInTab = document.getElementById("authSignInTab");
 const toggleAuthModeBtn = document.getElementById("toggleAuthModeBtn");
+const toggleAuthPasswordVisibilityBtn = document.getElementById("toggleAuthPasswordVisibilityBtn");
 const googleAuthBtn = document.getElementById("googleAuthBtn");
+const googleAuthBtnLabel = document.getElementById("googleAuthBtnLabel");
+const googleAuthIcon = document.getElementById("googleAuthIcon");
+const googleAuthSpinner = document.getElementById("googleAuthSpinner");
 const authErrorMsg = document.getElementById("authErrorMsg");
+const authErrorText = document.getElementById("authErrorText");
 const signOutBtn = document.getElementById("signOutBtn");
 
 let isSignUpMode = false;
 
-function setError(msg) {
-  authErrorMsg.textContent = msg;
+const authErrorMessages = {
+  "auth/invalid-email": "Enter a valid email address and try again.",
+  "auth/invalid-credential": "That email and password combination doesn't match. Check your details and try again.",
+  "auth/user-not-found": "That email and password combination doesn't match. Check your details and try again.",
+  "auth/wrong-password": "That email and password combination doesn't match. Check your details and try again.",
+  "auth/email-already-in-use": "An account already uses this email. Switch to Sign In or use another email.",
+  "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+  "auth/too-many-requests": "There have been too many attempts. Wait a little while, then try again.",
+  "auth/network-request-failed": "We couldn't reach the sign-in service. Check your connection and try again.",
+  "auth/popup-closed-by-user": "The Google sign-in window was closed before sign-in finished.",
+  "auth/popup-blocked": "Your browser blocked the Google sign-in window. Allow pop-ups and try again.",
+  "auth/account-exists-with-different-credential": "An account already exists with this email. Sign in using its original method.",
+  "auth/user-disabled": "This account is currently disabled. Contact support for help.",
+  "auth/operation-not-allowed": "This sign-in method is currently unavailable. Try another method."
+};
+
+function setError(error) {
+  const code = error?.code;
+  authErrorText.textContent = Object.hasOwn(authErrorMessages, code)
+    ? authErrorMessages[code]
+    : "We couldn't complete sign-in. Check your details and try again.";
   authErrorMsg.classList.remove("hidden");
+  authErrorMsg.classList.add("flex");
 }
 
 function clearError() {
-  authErrorMsg.textContent = "";
+  authErrorText.textContent = "";
   authErrorMsg.classList.add("hidden");
+  authErrorMsg.classList.remove("flex");
 }
 
-toggleAuthModeBtn?.addEventListener("click", () => {
-  isSignUpMode = !isSignUpMode;
+function updateAuthMode(isSignUp) {
+  isSignUpMode = isSignUp;
   clearError();
-  if (authSubmitBtn) authSubmitBtn.textContent = isSignUpMode ? "Create Account" : "Sign In";
-  toggleAuthModeBtn.textContent = isSignUpMode
-    ? "Already have an account? Sign In"
-    : "Need an account? Sign Up";
+  const selectedTabClasses = ["bg-white", "shadow-sm", "text-slate-900", "dark:bg-[#29243f]", "dark:text-white"];
+  const unselectedTabClasses = ["text-slate-600", "hover:text-slate-900", "dark:text-slate-400", "dark:hover:text-slate-100"];
+  [authSignInTab, toggleAuthModeBtn].forEach((tab, index) => {
+    const selected = index === 1 ? isSignUpMode : !isSignUpMode;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.classList.remove(...selectedTabClasses, ...unselectedTabClasses);
+    tab.classList.add("rounded-lg", "px-3", "py-2", "text-sm", "font-semibold", "transition");
+    tab.classList.add(...(selected ? selectedTabClasses : unselectedTabClasses));
+  });
+  if (authSubmitBtnLabel) authSubmitBtnLabel.textContent = isSignUpMode ? "Create Account" : "Sign In";
   if (authModeSubtitle) {
     authModeSubtitle.textContent = isSignUpMode
       ? "Create a new account with email and password."
       : "Sign in to your account or create a new one to continue.";
   }
+  if (authPassword) authPassword.autocomplete = isSignUpMode ? "new-password" : "current-password";
+}
+
+function setAuthSubmitting(isSubmitting, method = "password") {
+  authSubmitBtn.disabled = isSubmitting;
+  googleAuthBtn.disabled = isSubmitting;
+  authSignInTab.disabled = isSubmitting;
+  toggleAuthModeBtn.disabled = isSubmitting;
+  toggleAuthPasswordVisibilityBtn.disabled = isSubmitting;
+  authForm.setAttribute("aria-busy", String(isSubmitting));
+  authSubmitSpinner.classList.toggle("hidden", !isSubmitting || method !== "password");
+  googleAuthIcon?.classList.toggle("hidden", isSubmitting && method === "google");
+  googleAuthSpinner.classList.toggle("hidden", !isSubmitting || method !== "google");
+  authSubmitBtnLabel.textContent = isSubmitting && method === "password"
+    ? (isSignUpMode ? "Creating account..." : "Signing in...")
+    : (isSignUpMode ? "Create Account" : "Sign In");
+  googleAuthBtnLabel.textContent = isSubmitting && method === "google"
+    ? "Connecting..."
+    : "Continue with Google";
+}
+
+authSignInTab?.addEventListener("click", () => updateAuthMode(false));
+toggleAuthModeBtn?.addEventListener("click", () => updateAuthMode(true));
+toggleAuthPasswordVisibilityBtn?.addEventListener("click", () => {
+  const showPassword = authPassword.type === "password";
+  authPassword.type = showPassword ? "text" : "password";
+  toggleAuthPasswordVisibilityBtn.textContent = showPassword ? "Hide" : "Show";
+  toggleAuthPasswordVisibilityBtn.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+  toggleAuthPasswordVisibilityBtn.setAttribute("aria-pressed", String(showPassword));
 });
 
 authForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   clearError();
+  setAuthSubmitting(true);
   try {
     if (isSignUpMode) {
       await createUserWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
@@ -95,16 +160,25 @@ authForm?.addEventListener("submit", async (e) => {
       await signInWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
     }
   } catch (err) {
-    setError(err.message);
+    console.error("Firebase email authentication failed:", err);
+    setError(err);
+  } finally {
+    setAuthSubmitting(false);
   }
 });
 
 googleAuthBtn?.addEventListener("click", async () => {
   clearError();
+  setAuthSubmitting(true, "google");
   try {
     await signInWithPopup(auth, new GoogleAuthProvider());
   } catch (err) {
-    setError(err.message);
+    if (err?.code !== "auth/popup-closed-by-user") {
+      console.error("Firebase Google authentication failed:", err);
+      setError(err);
+    }
+  } finally {
+    setAuthSubmitting(false);
   }
 });
 

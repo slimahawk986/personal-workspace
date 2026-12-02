@@ -195,16 +195,40 @@ export function initializeBackupUi(app) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function getExportWorkspaceState() {
+    try {
+      const workspace = app.getState();
+      if (isValidWorkspaceBackup(workspace)) {
+        return { workspace, usedFallback: false };
+      }
+      console.error("Workspace data failed validation during backup export.");
+    } catch (error) {
+      console.error("Could not read workspace data during backup export:", error);
+    }
+    return { workspace: app.getEmptyState(), usedFallback: true };
+  }
+
   function exportWorkspaceJson() {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      version: 2.1,
-      theme: app.getTheme(),
-      workspace: app.getState()
-    };
-    const stamp = new Date().toISOString().slice(0, 10);
-    downloadTextFile(JSON.stringify(payload, null, 2), "application/json", `workspace-backup-${stamp}.json`);
-    app.showToast("Exported JSON backup");
+    try {
+      const { workspace, usedFallback } = getExportWorkspaceState();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        version: 2.1,
+        theme: app.getTheme(),
+        workspace
+      };
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadTextFile(JSON.stringify(payload, null, 2), "application/json", `workspace-backup-${stamp}.json`);
+      app.showToast(
+        usedFallback
+          ? "Exported an empty JSON backup because saved workspace data was invalid."
+          : "Exported JSON backup",
+        usedFallback ? "error" : "success"
+      );
+    } catch (error) {
+      console.error("Could not export JSON workspace backup:", error);
+      app.showToast("Could not export JSON backup. Please try again.", "error");
+    }
   }
 
   function handleImportJsonFile(file) {
@@ -304,20 +328,21 @@ export function initializeBackupUi(app) {
   }
 
   function exportWorkspaceMarkdown() {
-    const state = app.getState();
-    const exportedAt = new Date();
-    const lines = [
-      "# Nexus Workspace",
-      "",
-      `Exported: ${exportedAt.toLocaleString()}`,
-      ""
-    ];
+    try {
+      const { workspace: state, usedFallback } = getExportWorkspaceState();
+      const exportedAt = new Date();
+      const lines = [
+        "# Nexus Workspace",
+        "",
+        `Exported: ${exportedAt.toLocaleString()}`,
+        ""
+      ];
 
-    if (!state.spaces.length) {
-      lines.push("_No spaces in this workspace._", "");
-    }
+      if (!state.spaces.length) {
+        lines.push("_No spaces in this workspace._", "");
+      }
 
-    state.spaces.forEach((space) => {
+      state.spaces.forEach((space) => {
       lines.push(`## ${escapeMarkdown(space.title || "Untitled Space")}`, "");
       lines.push(`- Area: ${escapeMarkdown(space.areaType || "Coursework")}`);
       if (space.courseCode) lines.push(`- Course code: ${escapeMarkdown(space.courseCode)}`);
@@ -426,9 +451,18 @@ export function initializeBackupUi(app) {
       lines.push("");
     }
 
-    const stamp = exportedAt.toISOString().slice(0, 10);
-    downloadTextFile(lines.join("\n"), "text/markdown;charset=utf-8", `workspace-export-${stamp}.md`);
-    app.showToast("Exported Markdown workspace");
+      const stamp = exportedAt.toISOString().slice(0, 10);
+      downloadTextFile(lines.join("\n"), "text/markdown;charset=utf-8", `workspace-export-${stamp}.md`);
+      app.showToast(
+        usedFallback
+          ? "Exported an empty Markdown workspace because saved workspace data was invalid."
+          : "Exported Markdown workspace",
+        usedFallback ? "error" : "success"
+      );
+    } catch (error) {
+      console.error("Could not export Markdown workspace:", error);
+      app.showToast("Could not export Markdown workspace. Please try again.", "error");
+    }
   }
 
   document.getElementById("exportJsonBtn").addEventListener("click", () => {
