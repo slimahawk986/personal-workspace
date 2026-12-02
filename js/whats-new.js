@@ -1,8 +1,17 @@
 const LAST_SEEN_VERSION_KEY = "nexus-whats-new-last-seen-version";
-const LATEST_ANNOUNCEMENT_VERSION = "1.1.0";
+const LATEST_ANNOUNCEMENT_VERSION = "1.2.0";
 
 // Keep newest first and update LATEST_ANNOUNCEMENT_VERSION when publishing a release.
 const ANNOUNCEMENTS = [
+  {
+    version: "1.2.0",
+    title: "Turn PDF and Word documents into tasks",
+    date: "2026-12-02",
+    highlights: [
+      "Extract PDF text and Word paragraphs or table rows locally in your browser.",
+      "Review and edit suggested titles, due dates, subjects, and deliverable formats before adding tasks."
+    ]
+  },
   {
     version: "1.1.0",
     title: "Smoother sign-in and sync",
