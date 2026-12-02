@@ -350,7 +350,9 @@ export function initializeAnnouncements({ db, auth, app }) {
       : query(
           announcementsCollection,
           where("active", "==", true),
-          where("published", "==", true)
+          where("published", "==", true),
+          orderBy("createdAt", "desc"),
+          limit(ANNOUNCEMENT_LIMIT)
         );
     unsubscribe = onSnapshot(
       announcementsQuery,

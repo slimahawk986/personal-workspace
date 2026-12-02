@@ -10,6 +10,14 @@ import {
 const DATA_SCHEMA_VERSION = 1;
 const COLLECTION_NAMES = ["subjects", "assessments", "tasks", "studyItems"];
 const MAX_BATCH_OPERATIONS = 450;
+const MAX_CONCURRENT_BATCH_COMMITS = 4;
+const MAX_BATCH_COMMIT_RETRIES = 2;
+const RETRYABLE_BATCH_ERROR_CODES = new Set([
+  "aborted",
+  "deadline-exceeded",
+  "internal",
+  "unavailable"
+]);
 const LEGACY_WORKSPACE_DOCUMENT_LIMIT_BYTES = 900_000;
 
 function isRecord(value) {
@@ -50,6 +58,47 @@ export function createFirestoreDataLayer({ db, auth, app }) {
   const WATCH_KEYS = ["user", "legacy", ...COLLECTION_NAMES];
   let cachedUid = null;
   let cachedSnapshots = null;
+
+  async function commitBatchWithRetry(operations, source, uid) {
+    for (let attempt = 0; ; attempt += 1) {
+      if (auth.currentUser?.uid !== uid) {
+        throw {
+          syncError: true,
+          source,
+          error: new Error("The signed-in account changed during a Firestore write.")
+        };
+      }
+
+      const batch = writeBatch(db);
+      operations.forEach(({ type, ref, data, options }) => {
+        if (type === "delete") batch.delete(ref);
+        else if (options) batch.set(ref, data, options);
+        else batch.set(ref, data);
+      });
+
+      try {
+        await batch.commit();
+        return;
+      } catch (error) {
+        if (attempt >= MAX_BATCH_COMMIT_RETRIES || !RETRYABLE_BATCH_ERROR_CODES.has(error?.code)) {
+          throw { syncError: true, source, error };
+        }
+        const delay = 200 * (2 ** attempt) + Math.floor(Math.random() * 100);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
+  }
+
+  async function commitBatchesInBoundedGroups(tasks, uid) {
+    for (let offset = 0; offset < tasks.length; offset += MAX_CONCURRENT_BATCH_COMMITS) {
+      const group = tasks.slice(offset, offset + MAX_CONCURRENT_BATCH_COMMITS);
+      const results = await Promise.allSettled(
+        group.map(({ operations, source }) => commitBatchWithRetry(operations, source, uid))
+      );
+      const failure = results.find((result) => result.status === "rejected");
+      if (failure) throw failure.reason;
+    }
+  }
 
   function normalizeSpaces(rawSpaces) {
     const spaces = (Array.isArray(rawSpaces) ? rawSpaces : [])
@@ -376,13 +425,24 @@ export function createFirestoreDataLayer({ db, auth, app }) {
           (subjectSnapshot) => subjectSnapshot.data().userId !== uid
         );
 
+        const migrationBatches = [];
         for (let offset = 0; offset < missingOwnership.length; offset += MAX_BATCH_OPERATIONS) {
-          if (!active || auth.currentUser?.uid !== uid) break;
-          const batch = writeBatch(db);
-          missingOwnership.slice(offset, offset + MAX_BATCH_OPERATIONS).forEach((subjectSnapshot) => {
-            batch.set(subjectSnapshot.ref, { userId: uid }, { merge: true });
+          migrationBatches.push({
+            source: "subjects",
+            operations: missingOwnership
+              .slice(offset, offset + MAX_BATCH_OPERATIONS)
+              .map((subjectSnapshot) => ({
+                type: "set",
+                ref: subjectSnapshot.ref,
+                data: { userId: uid },
+                options: { merge: true }
+              }))
           });
-          batch.commit().catch((error) => handleError("subjects", error));
+        }
+        if (migrationBatches.length) {
+          void commitBatchesInBoundedGroups(migrationBatches, uid).catch((error) =>
+            handleError("subjects", error?.syncError ? error.error : error)
+          );
         }
 
         watchFilteredSubjects();
@@ -467,56 +527,50 @@ export function createFirestoreDataLayer({ db, auth, app }) {
       }
     }
 
-    const writePromises = [];
+    const batchTasks = [];
     for (const name of COLLECTION_NAMES) {
       const sourceOperations = operations.filter((operation) => operation.source === name);
       for (let offset = 0; offset < sourceOperations.length; offset += MAX_BATCH_OPERATIONS) {
         if (auth.currentUser?.uid !== uid) return;
-        const batch = writeBatch(db);
-        sourceOperations.slice(offset, offset + MAX_BATCH_OPERATIONS).forEach((operation) => {
-          if (operation.type === "set") batch.set(operation.ref, operation.data);
-          else batch.delete(operation.ref);
+        batchTasks.push({
+          source: name,
+          operations: sourceOperations.slice(offset, offset + MAX_BATCH_OPERATIONS)
         });
-        writePromises.push(
-          batch.commit().catch((error) => {
-            throw { syncError: true, source: name, error };
-          })
-        );
       }
     }
     if (auth.currentUser?.uid !== uid) return;
 
     const workspaceSnapshot = JSON.parse(JSON.stringify(normalized));
-    const batch = writeBatch(db);
-    batch.set(
-      doc(db, "users", uid),
-      {
-        workspaceSchemaVersion: DATA_SCHEMA_VERSION,
-        activeSpaceId: normalized.activeSpaceId,
-        customLinks: normalized.customLinks,
-        filters: normalized.filters,
-        theme: theme || "light",
-        updatedAt
-      },
-      { merge: true }
-    );
-    writePromises.push(
-      batch.commit().catch((error) => {
-        throw { syncError: true, source: "users", error };
-      })
-    );
+    batchTasks.push({
+      source: "users",
+      operations: [{
+        type: "set",
+        ref: doc(db, "users", uid),
+        data: {
+          workspaceSchemaVersion: DATA_SCHEMA_VERSION,
+          activeSpaceId: normalized.activeSpaceId,
+          customLinks: normalized.customLinks,
+          filters: normalized.filters,
+          theme: theme || "light",
+          updatedAt
+        },
+        options: { merge: true }
+      }]
+    });
     const legacySnapshot = { workspace: workspaceSnapshot, theme: theme || "light", updatedAt };
     const legacySnapshotSize = new TextEncoder().encode(JSON.stringify(legacySnapshot)).byteLength;
     if (legacySnapshotSize <= LEGACY_WORKSPACE_DOCUMENT_LIMIT_BYTES) {
-      const legacyBatch = writeBatch(db);
-      legacyBatch.set(doc(db, "workspaces", uid), legacySnapshot, { merge: true });
-      writePromises.push(
-        legacyBatch.commit().catch((error) => {
-          throw { syncError: true, source: "workspaces", error };
-        })
-      );
+      batchTasks.push({
+        source: "workspaces",
+        operations: [{
+          type: "set",
+          ref: doc(db, "workspaces", uid),
+          data: legacySnapshot,
+          options: { merge: true }
+        }]
+      });
     }
-    await Promise.all(writePromises);
+    await commitBatchesInBoundedGroups(batchTasks, uid);
   }
 
   async function snapshotUserData(uid) {

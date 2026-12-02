@@ -14,10 +14,16 @@ service cloud.firestore {
     }
 
     match /announcements/{announcementId} {
-      allow read: if isAnnouncementsAdmin()
+      allow get: if isAnnouncementsAdmin()
         || (request.auth != null
           && resource.data.active == true
           && resource.data.published == true);
+      allow list: if request.query.limit != null
+        && request.query.limit <= 50
+        && (isAnnouncementsAdmin()
+          || (request.auth != null
+            && resource.data.active == true
+            && resource.data.published == true));
       allow create, update, delete: if isAnnouncementsAdmin();
     }
 
