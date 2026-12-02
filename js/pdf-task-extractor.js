@@ -6,6 +6,10 @@ const MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024;
 const MAX_PDF_PAGES = 30;
 const MAX_EXTRACTED_CHARACTERS = 300_000;
 const MAX_PREVIEW_TASKS = 30;
+const MAX_SCANNED_LINES = 5_000;
+const MAX_DOCX_SEGMENTS = 5_000;
+const MAX_DOCX_NODES = 10_000;
+const CANDIDATE_YIELD_INTERVAL = 250;
 const MAX_TASK_MARKS = 1_000_000;
 const MONTHS = {
   jan: 1, january: 1,
@@ -34,6 +38,10 @@ const FORMAT_DETECTORS = [
 
 let pdfJsPromise;
 let mammothPromise;
+
+function yieldToBrowser() {
+  return new Promise((resolve) => window.setTimeout(resolve, 0));
+}
 
 function loadPdfJs() {
   if (!pdfJsPromise) {
@@ -129,41 +137,79 @@ function cleanCandidateTitle(line, dateMatch) {
   return title.length > 160 ? title.slice(0, 157).trimEnd() + "..." : title;
 }
 
-function getDocxTextSegments(html) {
+async function getDocxTextSegments(html) {
   const parsedDocument = new DOMParser().parseFromString(html, "text/html");
   const segments = [];
   let paragraphNumber = 0;
   let tableNumber = 0;
+  let totalCharacters = 0;
+  let processedNodes = 0;
+  let wasTruncated = false;
 
-  function visit(parent) {
+  function addSegment(label, value) {
+    const text = String(value || "");
+    const availableCharacters = MAX_EXTRACTED_CHARACTERS - totalCharacters;
+    if (availableCharacters <= 0 || segments.length >= MAX_DOCX_SEGMENTS) {
+      wasTruncated = true;
+      return;
+    }
+    const safeText = text.slice(0, availableCharacters);
+    if (safeText.length < text.length) wasTruncated = true;
+    if (!safeText.trim()) return;
+    segments.push({ label, text: safeText });
+    totalCharacters += safeText.length;
+  }
+
+  async function visit(parent) {
     for (const element of parent.children) {
+      if (
+        wasTruncated ||
+        segments.length >= MAX_DOCX_SEGMENTS ||
+        totalCharacters >= MAX_EXTRACTED_CHARACTERS ||
+        processedNodes >= MAX_DOCX_NODES
+      ) {
+        wasTruncated = true;
+        return;
+      }
+      processedNodes += 1;
+      if (processedNodes % CANDIDATE_YIELD_INTERVAL === 0) await yieldToBrowser();
       const tagName = element.tagName.toLowerCase();
       if (tagName === "table") {
         tableNumber += 1;
         let rowNumber = 0;
-        for (const row of element.querySelectorAll("tr")) {
+        for (const row of element.rows) {
+          if (
+            segments.length >= MAX_DOCX_SEGMENTS ||
+            totalCharacters >= MAX_EXTRACTED_CHARACTERS ||
+            processedNodes >= MAX_DOCX_NODES
+          ) {
+            wasTruncated = true;
+            return;
+          }
+          processedNodes += 1;
+          if (processedNodes % CANDIDATE_YIELD_INTERVAL === 0) await yieldToBrowser();
           const cells = Array.from(row.cells)
             .map((cell) => cell.textContent.trim().replace(/\s+/g, " "))
             .filter(Boolean);
           if (cells.length) {
             rowNumber += 1;
-            segments.push({ label: `Table ${tableNumber}, row ${rowNumber}`, text: cells.join(" | ") });
+            addSegment(`Table ${tableNumber}, row ${rowNumber}`, cells.join(" | "));
           }
         }
       } else if (tagName === "p" || /^h[1-6]$/.test(tagName) || tagName === "li") {
         const text = element.textContent.trim().replace(/\s+/g, " ");
         if (text) {
           paragraphNumber += 1;
-          segments.push({ label: `Paragraph ${paragraphNumber}`, text });
+          addSegment(`Paragraph ${paragraphNumber}`, text);
         }
       } else {
-        visit(element);
+        await visit(element);
       }
     }
   }
 
-  visit(parsedDocument.body);
-  return segments;
+  await visit(parsedDocument.body);
+  return { segments, wasTruncated };
 }
 
 function loadMammoth() {
@@ -208,7 +254,12 @@ export function initializePdfTaskExtractor(app) {
   const dueDateInput = document.getElementById("pdfTaskDueDateInput");
   const marksInput = document.getElementById("pdfTaskMarksInput");
   const submitButton = document.getElementById("savePdfTaskBtn");
+  const manualTitleField = titleInput.parentElement;
+  const manualSubjectField = subjectSelect.parentElement;
+  const manualDueDateField = dueDateInput.parentElement;
   let previewItems = [];
+  let fileSuggestedTitle = "";
+  let fileSuggestedDueDate = "";
 
   if (!app || !openButton || !modal || !form || !candidatePreview || !candidateCount || !candidateList) {
     throw new Error("PDF task extraction requires the workspace app and modal elements.");
@@ -258,6 +309,9 @@ export function initializePdfTaskExtractor(app) {
     candidatePreview.classList.add("hidden");
     candidateCount.textContent = "";
     candidateList.replaceChildren();
+    manualTitleField.classList.remove("hidden");
+    manualSubjectField.classList.remove("hidden");
+    manualDueDateField.classList.remove("hidden");
     submitButton.textContent = "Add task";
   }
 
@@ -275,6 +329,8 @@ export function initializePdfTaskExtractor(app) {
   function openExtractor() {
     form.reset();
     fileInput.value = "";
+    fileSuggestedTitle = "";
+    fileSuggestedDueDate = "";
     clearExtraction();
     setStatus("");
     populateSubjects();
@@ -286,10 +342,21 @@ export function initializePdfTaskExtractor(app) {
     app.closeModal("pdfTaskExtractorModal");
   }
 
+  function clearFileSuggestedValues() {
+    if (fileSuggestedTitle && titleInput.value === fileSuggestedTitle) titleInput.value = "";
+    if (fileSuggestedDueDate && dueDateInput.value === fileSuggestedDueDate) dueDateInput.value = "";
+    fileSuggestedTitle = "";
+    fileSuggestedDueDate = "";
+  }
+
   function addSnippetOptions(segments) {
     let snippetCount = 0;
-    segments.forEach(({ label, text }) => {
-      text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).forEach((line) => {
+    for (const { label, text } of segments) {
+      const linePattern = /[^\r\n]+/g;
+      let match;
+      while ((match = linePattern.exec(text)) !== null) {
+        const line = match[0].trim();
+        if (!line) continue;
         if (snippetCount >= 300) return;
         const option = document.createElement("option");
         option.value = line.slice(0, 160);
@@ -297,8 +364,8 @@ export function initializePdfTaskExtractor(app) {
         option.textContent = `${label}: ${preview}`;
         snippetSelect.appendChild(option);
         snippetCount += 1;
-      });
-    });
+      }
+    }
   }
 
   function findMatchingSubjectId(text, spaces, fallbackId) {
@@ -320,12 +387,25 @@ export function initializePdfTaskExtractor(app) {
     return matches[0]?.id || fallbackId;
   }
 
-  function detectTaskCandidates(segments, spaces, defaultSpaceId) {
+  async function detectTaskCandidates(segments, spaces, defaultSpaceId) {
     const candidates = [];
     const seen = new Set();
+    let scannedLines = 0;
+    let wasLimited = false;
+    let wasScanLimited = false;
     for (const segment of segments) {
-      const lines = segment.text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-      for (const line of lines) {
+      const linePattern = /[^\r\n]+/g;
+      let match;
+      while ((match = linePattern.exec(segment.text)) !== null) {
+        const line = match[0].trim();
+        if (!line) continue;
+        scannedLines += 1;
+        if (scannedLines > MAX_SCANNED_LINES) {
+          wasScanLimited = true;
+          break;
+        }
+        if (scannedLines % CANDIDATE_YIELD_INTERVAL === 0) await yieldToBrowser();
+
         const dateInfo = findDateInText(line);
         const title = cleanCandidateTitle(line, dateInfo?.match);
         const hasTaskSignal = TASK_SIGNAL_PATTERN.test(line);
@@ -353,12 +433,18 @@ export function initializePdfTaskExtractor(app) {
           selected: true,
           label: segment.label
         });
+        if (candidates.length > MAX_PREVIEW_TASKS) {
+          wasLimited = true;
+          break;
+        }
       }
+      if (wasLimited || wasScanLimited) break;
     }
 
     return {
       items: candidates.slice(0, MAX_PREVIEW_TASKS),
-      wasLimited: candidates.length > MAX_PREVIEW_TASKS
+      wasLimited,
+      wasScanLimited
     };
   }
 
@@ -373,12 +459,12 @@ export function initializePdfTaskExtractor(app) {
     return label;
   }
 
-  function renderTaskPreview(items, spaces, wasLimited) {
+  function renderTaskPreview(items, spaces, wasLimited, wasScanLimited) {
     previewItems = items;
     candidateList.replaceChildren();
     items.forEach((item, index) => {
       const card = document.createElement("fieldset");
-      card.className = "rounded-lg border border-slate-200 bg-slate-50/80 p-3 dark:border-[#2a2642] dark:bg-[#131122]/70";
+      card.className = "py-3 first:pt-1";
 
       const heading = document.createElement("div");
       heading.className = "flex items-center justify-between gap-3";
@@ -458,14 +544,19 @@ export function initializePdfTaskExtractor(app) {
       });
     });
 
-    candidateCount.textContent = wasLimited
-      ? `Showing the first ${items.length} suggestions`
-      : `${items.length} suggestion${items.length === 1 ? "" : "s"} found`;
+    candidateCount.textContent = wasScanLimited
+      ? `Scan capped at ${MAX_SCANNED_LINES.toLocaleString()} lines`
+      : wasLimited
+        ? `Showing first ${items.length} suggestions`
+        : `${items.length} suggestion${items.length === 1 ? "" : "s"} found`;
     candidatePreview.classList.toggle("hidden", items.length === 0);
+    manualTitleField.classList.toggle("hidden", items.length > 0);
+    manualSubjectField.classList.toggle("hidden", items.length > 0);
+    manualDueDateField.classList.toggle("hidden", items.length > 0);
     submitButton.textContent = items.length ? "Add selected tasks" : "Add task";
   }
 
-  function processExtractedSegments(segments, spaces, wasTruncated) {
+  async function processExtractedSegments(segments, spaces, wasTruncated) {
     let totalCharacters = 0;
     let textWasTruncated = wasTruncated;
     const safeSegments = [];
@@ -489,17 +580,22 @@ export function initializePdfTaskExtractor(app) {
     extractedContent.classList.remove("hidden");
 
     const defaultSpaceId = subjectSelect.value;
-    const { items, wasLimited } = detectTaskCandidates(safeSegments, spaces, defaultSpaceId);
-    renderTaskPreview(items, spaces, wasLimited);
+    setStatus("Preparing editable task suggestions…");
+    await yieldToBrowser();
+    const { items, wasLimited, wasScanLimited } = await detectTaskCandidates(safeSegments, spaces, defaultSpaceId);
+    renderTaskPreview(items, spaces, wasLimited, wasScanLimited);
     if (items[0]) {
       titleInput.value = items[0].title;
       subjectSelect.value = items[0].subjectId;
       dueDateInput.value = items[0].dueDate;
+      fileSuggestedTitle = items[0].title;
+      fileSuggestedDueDate = items[0].dueDate;
     }
     return {
       hasText: true,
       candidateCount: items.length,
       wasLimited,
+      wasScanLimited,
       wasTruncated: textWasTruncated
     };
   }
@@ -567,11 +663,15 @@ export function initializePdfTaskExtractor(app) {
       } else {
         const mammoth = await loadMammoth();
         const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
-        segments = getDocxTextSegments(result.value);
+        setStatus("Reading Word paragraphs and tables…");
+        await yieldToBrowser();
+        const docxText = await getDocxTextSegments(result.value);
+        segments = docxText.segments;
+        wasTruncated = docxText.wasTruncated;
       }
 
       const spaces = populateSubjects(subjectSelect.value);
-      const result = processExtractedSegments(segments, spaces, wasTruncated);
+      const result = await processExtractedSegments(segments, spaces, wasTruncated);
       if (!result.hasText) {
         setStatus(documentType === "pdf"
           ? "No selectable text was found. This may be a scanned PDF; enter the task title manually."
@@ -579,12 +679,16 @@ export function initializePdfTaskExtractor(app) {
         return;
       }
       if (!result.candidateCount) {
-        setStatus("Text extracted, but no clear task lines were detected. Use a line above or enter the task title manually.");
+        setStatus(result.wasScanLimited
+          ? `No task lines were detected in the first ${MAX_SCANNED_LINES.toLocaleString()} lines. Use a line above or enter the task title manually.`
+          : "Text extracted, but no clear task lines were detected. Use a line above or enter the task title manually.");
         return;
       }
-      const previewStatus = result.wasLimited
-        ? `Found more than ${MAX_PREVIEW_TASKS} suggestions; review the first ${MAX_PREVIEW_TASKS}.`
-        : `Found ${result.candidateCount} suggested task${result.candidateCount === 1 ? "" : "s"}. Review or edit them before adding.`;
+      const previewStatus = result.wasScanLimited
+        ? `Scanned the first ${MAX_SCANNED_LINES.toLocaleString()} lines and found ${result.candidateCount} suggestion${result.candidateCount === 1 ? "" : "s"}.`
+        : result.wasLimited
+          ? `Found more than ${MAX_PREVIEW_TASKS} suggestions; review the first ${MAX_PREVIEW_TASKS}.`
+          : `Found ${result.candidateCount} suggested task${result.candidateCount === 1 ? "" : "s"}. Review or edit them before adding.`;
       setStatus(result.wasTruncated
         ? `${previewStatus} Extracted text was shortened for safety.`
         : previewStatus);
@@ -646,12 +750,20 @@ export function initializePdfTaskExtractor(app) {
   });
   extractButton.addEventListener("click", () => void extractDocumentText());
   fileInput.addEventListener("change", () => {
+    clearFileSuggestedValues();
     clearExtraction();
     setStatus("");
+  });
+  titleInput.addEventListener("input", () => {
+    fileSuggestedTitle = "";
+  });
+  dueDateInput.addEventListener("input", () => {
+    fileSuggestedDueDate = "";
   });
   snippetSelect.addEventListener("change", () => {
     if (snippetSelect.value) {
       titleInput.value = snippetSelect.value;
+      fileSuggestedTitle = snippetSelect.value;
       const selectedItem = previewItems.find((item) => item.selected);
       if (selectedItem?.controls) {
         selectedItem.title = snippetSelect.value;
@@ -661,12 +773,17 @@ export function initializePdfTaskExtractor(app) {
           selectedItem.dueDate = dateInfo.dueDate;
           selectedItem.controls.dueDateField.value = dateInfo.dueDate;
           dueDateInput.value = dateInfo.dueDate;
+          fileSuggestedDueDate = dateInfo.dueDate;
         }
       } else {
         const dateInfo = findDateInText(snippetSelect.value);
-        if (dateInfo) dueDateInput.value = dateInfo.dueDate;
+        if (dateInfo) {
+          dueDateInput.value = dateInfo.dueDate;
+          fileSuggestedDueDate = dateInfo.dueDate;
+        }
       }
-      titleInput.focus();
+      if (selectedItem?.controls) selectedItem.controls.taskTitleInput.focus();
+      else titleInput.focus();
     }
   });
 
