@@ -3,30 +3,33 @@ import { check, sleep } from "k6";
 import { Rate, Trend } from "k6/metrics";
 
 const PROJECT_ID = __ENV.PROJECT_ID || "nexus-personal-workspace-c9773";
-const VUS = Number(__ENV.VUS || 25);
-const TASKS_PER_USER = Number(__ENV.TASKS_PER_USER || 50);
+const PROFILE = __ENV.PROFILE || "load";
+const VUS = Number(__ENV.VUS || (PROFILE === "smoke" ? 1 : 25));
+const TASKS_PER_USER = Number(__ENV.TASKS_PER_USER || (PROFILE === "smoke" ? 5 : 50));
 const RAMP_VUS = Math.min(VUS, 10);
 const RUN_ID = __ENV.RUN_ID || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const firestoreReadLatency = new Trend("firestore_read_latency", true);
 const firestoreWriteLatency = new Trend("firestore_write_latency", true);
 const workspaceErrorRate = new Rate("workspace_error_rate");
+const announcementLimitBoundaryFailure = new Rate("announcement_limit_boundary_failure");
+const expectedForbidden = http.expectedStatuses(403);
 
 function localEmulatorOrigin(value, fallback, name) {
-  const url = new URL(value || fallback);
-  if (
-    url.protocol !== "http:" ||
-    !["localhost", "127.0.0.1", "::1", "[::1]"].includes(url.hostname) ||
-    url.pathname !== "/" ||
-    url.search ||
-    url.hash
-  ) {
+  const match = /^(http):\/\/(localhost|127\.0\.0\.1|\[::1\])(?::(\d{1,5}))?\/?$/i.exec(
+    value || fallback
+  );
+  const port = match?.[3] === undefined ? undefined : Number(match[3]);
+  if (!match || (port !== undefined && port > 65535)) {
     throw new Error(`${name} must point to a local HTTP emulator.`);
   }
-  return url.origin;
+  return `http://${match[2].toLowerCase()}${port === undefined ? "" : `:${port}`}`;
 }
 
 if (!Number.isInteger(VUS) || VUS < 1) {
   throw new Error("VUS must be a positive integer.");
+}
+if (!["smoke", "load"].includes(PROFILE) || (PROFILE === "smoke" && VUS !== 1)) {
+  throw new Error("PROFILE must be 'smoke' or 'load'; smoke tests require exactly one VU.");
 }
 if (!Number.isInteger(TASKS_PER_USER) || TASKS_PER_USER < 1 || TASKS_PER_USER > 450) {
   throw new Error("TASKS_PER_USER must be an integer from 1 to 450.");
@@ -45,17 +48,24 @@ const FIRESTORE_ORIGIN = localEmulatorOrigin(
 const DOCUMENTS_URL = `${FIRESTORE_ORIGIN}/v1/projects/${encodeURIComponent(PROJECT_ID)}/databases/(default)/documents`;
 
 export const options = {
-  stages: [
-    { duration: "30s", target: RAMP_VUS },
-    { duration: "1m", target: RAMP_VUS },
-    { duration: "30s", target: VUS },
-    { duration: "1m", target: VUS },
-    { duration: "30s", target: 0 }
-  ],
+  stages: PROFILE === "smoke"
+    ? [
+        { duration: "5s", target: 1 },
+        { duration: "10s", target: 1 },
+        { duration: "5s", target: 0 }
+      ]
+    : [
+        { duration: "30s", target: RAMP_VUS },
+        { duration: "1m", target: RAMP_VUS },
+        { duration: "30s", target: VUS },
+        { duration: "1m", target: VUS },
+        { duration: "30s", target: 0 }
+      ],
   thresholds: {
     firestore_read_latency: ["p(95)<500", "p(99)<1500"],
     firestore_write_latency: ["p(95)<500", "p(99)<1500"],
     workspace_error_rate: ["rate<0.01"],
+    announcement_limit_boundary_failure: ["rate<0.01"],
     http_req_failed: ["rate<0.01"]
   }
 };
@@ -83,7 +93,7 @@ function record(response, metric, operation) {
   workspaceErrorRate.add(!ok, { operation });
 }
 
-function announcementQueryBody() {
+function announcementQueryBody(limit) {
   const equalityFilter = (fieldPath) => ({
     fieldFilter: {
       field: { fieldPath },
@@ -101,7 +111,7 @@ function announcementQueryBody() {
         }
       },
       orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
-      limit: 50
+      limit
     }
   };
 }
@@ -219,10 +229,27 @@ export default function ({ users }) {
 
   const announcementRead = http.post(
     `${DOCUMENTS_URL}:runQuery`,
-    JSON.stringify(announcementQueryBody()),
+    JSON.stringify(announcementQueryBody(50)),
     { headers, tags: { operation: "announcement_query" } }
   );
   record(announcementRead, firestoreReadLatency, "announcement_query");
+
+  const overLimitRead = http.post(
+    `${DOCUMENTS_URL}:runQuery`,
+    JSON.stringify(announcementQueryBody(51)),
+    {
+      headers,
+      responseCallback: expectedForbidden,
+      tags: { operation: "announcement_limit_boundary" }
+    }
+  );
+  const overLimitBody = overLimitRead.json();
+  const deniedByRules = overLimitRead.status === 403 &&
+    overLimitBody?.error?.status === "PERMISSION_DENIED";
+  const boundaryCheck = check(overLimitRead, {
+    "announcement query over 50 is denied": () => deniedByRules
+  });
+  announcementLimitBoundaryFailure.add(!boundaryCheck);
 
   sleep(0.5);
 }

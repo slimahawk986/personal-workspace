@@ -3,6 +3,20 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
+  "hosting": {
+    "site": "nexus-personal-workspace-271b7",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*-debug.log",
+      "GEMINI.md",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "load-tests/**"
+    ]
+  },
   "emulators": {
     "auth": {
       "port": 9099
