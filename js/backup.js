@@ -1,6 +1,7 @@
 const MAX_BACKUP_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 const MAX_BACKUP_SPACES = 500;
 const MAX_BACKUP_ITEMS_PER_COLLECTION = 2000;
+const MAX_ASSIGNMENT_SECTIONS = 40;
 const SAFE_IMPORTED_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
 const MAX_BACKUP_TEXT_LENGTH = 100000;
 const MAX_BACKUP_JSON_DEPTH = 12;
@@ -71,6 +72,20 @@ function isValidOptionalGroupMembers(record) {
     Array.isArray(record.groupMembers) &&
     record.groupMembers.length <= 100 &&
     record.groupMembers.every((member) => typeof member === "string" && member.length <= 200)
+  );
+}
+
+function isValidOptionalAssignmentSections(record) {
+  return record.sections === undefined || isValidRecordArray(
+    record.sections,
+    (section) =>
+      typeof section.id === "string" &&
+      SAFE_IMPORTED_ID.test(section.id) &&
+      typeof section.title === "string" &&
+      section.title.trim().length > 0 &&
+      section.title.length <= 120 &&
+      typeof section.completed === "boolean",
+    MAX_ASSIGNMENT_SECTIONS
   );
 }
 
@@ -158,6 +173,7 @@ export function isValidWorkspaceBackup(candidate) {
           )
         ) &&
         isValidOptionalGroupMembers(assessment) &&
+        isValidOptionalAssignmentSections(assessment) &&
         ["completed", "isGroupWork"].every((field) =>
           assessment[field] === undefined || typeof assessment[field] === "boolean"
         )

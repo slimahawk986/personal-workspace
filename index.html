@@ -164,6 +164,17 @@
     .surface-card {
       transition: transform 180ms var(--interaction-ease), border-color 180ms var(--interaction-ease), box-shadow 180ms var(--interaction-ease), background-color 180ms var(--interaction-ease);
     }
+    .progress-fill,
+    .assignment-progress-segment {
+      transition: width 200ms ease-out, background-color 200ms ease-out;
+    }
+    .assignment-progress-track.is-updated {
+      animation: assignment-progress-update 460ms ease-out;
+    }
+    @keyframes assignment-progress-update {
+      0% { box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.4); }
+      100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+    }
     html.dark .surface-card {
       box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.055), 0 12px 30px -24px rgba(139, 92, 246, 0.42);
     }
@@ -221,6 +232,12 @@
       .modal-transition,
       .modal-transition > :first-child {
         transition: none !important;
+      }
+      .progress-fill,
+      .assignment-progress-segment,
+      .assignment-progress-track.is-updated {
+        transition: none !important;
+        animation: none !important;
       }
     }
     ::-webkit-scrollbar {
@@ -541,7 +558,13 @@
           <button id="extractPdfTextBtn" type="button" class="rounded-lg border border-violet-500/30 px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-500/10 disabled:cursor-wait disabled:opacity-50 dark:text-violet-300">Extract text</button>
         </div>
         <p class="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400">PDF: 10 MB and 30 pages max. DOCX: 10 MB max. Scanned PDFs need manual entry.</p>
-        <p id="pdfTaskExtractorStatus" class="mt-2 hidden text-xs" role="status" aria-live="polite"></p>
+        <div class="mt-2 flex min-w-0 items-center justify-between gap-2">
+          <p id="pdfTaskExtractorStatus" class="hidden min-w-0 flex-1 text-xs" role="status" aria-live="polite"></p>
+          <span id="pdfTaskProgressPercent" class="hidden shrink-0 font-mono text-[10px] font-semibold tabular-nums text-violet-700 dark:text-violet-300">0%</span>
+        </div>
+        <div id="pdfTaskProgressTrack" class="hidden mt-1.5 h-2 overflow-hidden rounded-full bg-slate-300 dark:bg-[#37314f]" role="progressbar" aria-label="Document extraction progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Not started">
+          <div id="pdfTaskProgressFill" class="progress-fill h-full rounded-full bg-violet-600 dark:bg-violet-400" style="width:0%"></div>
+        </div>
         <div id="pdfTaskExtractedContent" class="mt-3 hidden space-y-2">
           <label for="pdfTaskSnippetSelect" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Use a line as the task title</label>
           <select id="pdfTaskSnippetSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 dark:border-[#37314f] dark:bg-[#18152b] dark:text-slate-100">
@@ -1238,6 +1261,18 @@
             <p id="scoreNeededForTarget" class="mt-2 text-[11px] font-medium text-violet-700 dark:text-violet-300"></p>
           </div>
           <div id="assessmentsList" class="max-h-64 space-y-2 overflow-y-auto"></div>
+          <details id="assignmentIcsImportDetails" class="rounded-lg border border-slate-200 dark:border-[#2a2642]">
+            <summary class="cursor-pointer px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Import UniKL VLE calendar reminders</summary>
+            <div class="space-y-2 border-t border-slate-200 p-3 dark:border-[#2a2642]">
+              <p class="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">Choose a calendar file you exported yourself. It is parsed locally; Nexus never asks for your VLE password or session cookie.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="assignmentIcsFileInput" type="file" accept=".ics,text/calendar" class="min-w-0 flex-1 text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-violet-500/10 file:px-2.5 file:py-1.5 file:text-[10px] file:font-semibold file:text-violet-700 dark:text-slate-300 dark:file:text-violet-300" />
+                <button id="importAssignmentIcsBtn" type="button" disabled class="rounded-lg border border-violet-500/30 px-3 py-1.5 text-[10px] font-semibold text-violet-700 transition hover:bg-violet-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-violet-300">Import reminders</button>
+              </div>
+              <p id="assignmentIcsStatus" class="hidden text-[10px]" role="status" aria-live="polite"></p>
+              <ul id="assignmentIcsPreview" class="hidden max-h-24 space-y-1 overflow-y-auto text-[10px] text-slate-600 dark:text-slate-300"></ul>
+            </div>
+          </details>
           <details id="assessmentFormDetails" class="rounded-lg border border-slate-200 dark:border-[#2a2642]">
             <summary class="cursor-pointer px-3 py-2 text-xs font-semibold text-violet-700 dark:text-violet-300">+ Add Assessment</summary>
             <form id="assessmentForm" class="space-y-2.5 border-t border-slate-200 p-3 dark:border-[#2a2642]">
@@ -1247,6 +1282,19 @@
                 <input id="assessmentTitleInput" type="text" required placeholder="e.g., Midterm exam"
                   class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
               </div>
+              <details id="assignmentBriefDetails" class="rounded-lg border border-slate-200 dark:border-[#2a2642]">
+                <summary class="cursor-pointer px-2.5 py-2 text-[11px] font-semibold text-slate-700 dark:text-slate-200">Generate milestones from an assignment brief or rubric</summary>
+                <div class="space-y-2 border-t border-slate-200 p-2.5 dark:border-[#2a2642]">
+                  <label for="assignmentBriefInput" class="block text-[10px] text-slate-500 dark:text-slate-400">Paste headings, numbered requirements, or bullet points. Text stays in this form.</label>
+                  <textarea id="assignmentBriefInput" maxlength="12000" rows="4" placeholder="1. Introduction&#10;2. Analysis&#10;3. Recommendations&#10;4. References"
+                    class="w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100"></textarea>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p id="assignmentBriefSectionStatus" class="text-[10px] text-slate-500 dark:text-slate-400" role="status" aria-live="polite"></p>
+                    <button id="previewAssignmentSectionsBtn" type="button" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-[10px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-[#37314f] dark:text-slate-200 dark:hover:bg-[#25213c]">Preview milestones</button>
+                  </div>
+                  <ul id="assignmentBriefSectionPreview" class="hidden max-h-24 space-y-1 overflow-y-auto text-[10px] text-slate-600 dark:text-slate-300"></ul>
+                </div>
+              </details>
               <div class="grid grid-cols-2 gap-2">
                 <div class="col-span-2">
                   <label for="assessmentCategoryInput" class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Category</label>
@@ -2495,6 +2543,176 @@
         : 'Assignment';
     }
 
+    const DEFAULT_ASSIGNMENT_SECTION_TITLES = ['Introduction', 'Section A', 'Section B', 'References'];
+    const MAX_ASSIGNMENT_SECTIONS = 40;
+    const MAX_CALENDAR_IMPORT_BYTES = 1024 * 1024;
+    const MAX_CALENDAR_IMPORT_EVENTS = 100;
+
+    function createAssignmentSectionId() {
+      return `section-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function createDefaultAssignmentSections() {
+      return DEFAULT_ASSIGNMENT_SECTION_TITLES.map((title, index) => ({
+        id: `default-${index + 1}`,
+        title,
+        completed: false
+      }));
+    }
+
+    function normalizeAssignmentSections(items) {
+      const seenIds = new Set();
+      return normalizeWorkspaceRecords(items).slice(0, MAX_ASSIGNMENT_SECTIONS)
+        .map((section, index) => {
+          const title = String(section.title || '').trim().slice(0, 120);
+          if (!title) return null;
+          let id = String(section.id || `section-${index + 1}`).trim().slice(0, 120);
+          if (!id) id = `section-${index + 1}`;
+          while (seenIds.has(id)) id = `${id}-${index + 1}`;
+          seenIds.add(id);
+          return { id, title, completed: section.completed === true };
+        })
+        .filter(Boolean);
+    }
+
+    function getAssignmentSections(assessment) {
+      return Array.isArray(assessment.sections)
+        ? normalizeAssignmentSections(assessment.sections)
+        : createDefaultAssignmentSections();
+    }
+
+    function ensureAssignmentSections(assessment) {
+      assessment.sections = Array.isArray(assessment.sections)
+        ? normalizeAssignmentSections(assessment.sections)
+        : createDefaultAssignmentSections();
+      return assessment.sections;
+    }
+
+    function parseAssignmentBriefSections(brief) {
+      const titles = [];
+      const seenTitles = new Set();
+      const lines = String(brief || '').replace(/\r\n?/g, '\n').split('\n');
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line || line.length > 180) continue;
+        const marker = line.match(/^(?:#{1,6}\s+|(?:section|part|chapter|criteria?|milestone|deliverable)\s+[\w.-]*\s*[:.)-]?\s*|\d+(?:\.\d+)*[.)]?\s+|[A-Za-z][.)]\s+|[-*•]\s+)/i);
+        const isRubricLine = /\b(?:criteria?|marks?|points?|rubric)\b|\b\d+(?:\.\d+)?\s*%/i.test(line);
+        if (!marker && !isRubricLine) continue;
+        let title = marker ? line.slice(marker[0].length).trim() : line;
+        if (!title && /^(?:#{1,6}|section|part|chapter)\b/i.test(line)) title = line;
+        title = title.replace(/\s+/g, ' ').slice(0, 120).trim();
+        const normalizedTitle = title.toLowerCase();
+        if (!title || seenTitles.has(normalizedTitle)) continue;
+        seenTitles.add(normalizedTitle);
+        titles.push(title);
+        if (titles.length >= 20) break;
+      }
+      return titles;
+    }
+
+    function createAssignmentSectionsFromBrief(brief) {
+      const titles = parseAssignmentBriefSections(brief);
+      return titles.length
+        ? titles.map((title) => ({ id: createAssignmentSectionId(), title, completed: false }))
+        : createDefaultAssignmentSections();
+    }
+
+    function unfoldCalendarLines(text) {
+      const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+      const unfolded = [];
+      for (const line of lines) {
+        if (/^[ \t]/.test(line) && unfolded.length) {
+          unfolded[unfolded.length - 1] += line.slice(1);
+        } else {
+          unfolded.push(line);
+        }
+      }
+      return unfolded;
+    }
+
+    function unescapeCalendarText(value) {
+      return String(value || '')
+        .replace(/\\n/gi, '\n')
+        .replace(/\\,/g, ',')
+        .replace(/\\;/g, ';')
+        .replace(/\\\\/g, '\\');
+    }
+
+    function parseCalendarDate(value) {
+      const match = String(value || '').trim().match(/^(\d{4})(\d{2})(\d{2})/);
+      if (!match) return '';
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+      const date = new Date(Date.UTC(year, month - 1, day));
+      if (
+        year < 1000 || year > 9999 ||
+        date.getUTCFullYear() !== year ||
+        date.getUTCMonth() !== month - 1 ||
+        date.getUTCDate() !== day
+      ) return '';
+      return `${match[1]}-${match[2]}-${match[3]}`;
+    }
+
+    function hashCalendarId(value) {
+      let hash = 2166136261;
+      for (const character of String(value)) {
+        hash ^= character.charCodeAt(0);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(36);
+    }
+
+    function parseCalendarReminders(text) {
+      const reminders = [];
+      let event = null;
+      let wasLimited = false;
+      for (const line of unfoldCalendarLines(text)) {
+        const upperLine = line.toUpperCase();
+        if (upperLine === 'BEGIN:VEVENT') {
+          event = {};
+          continue;
+        }
+        if (upperLine === 'END:VEVENT') {
+          if (event && event.status !== 'CANCELLED' && event.title) {
+            const dueDate = parseCalendarDate(event.due) ||
+              parseCalendarDate(event.start) ||
+              parseCalendarDate(event.end);
+            const index = reminders.length;
+            const title = event.title.replace(/\s+/g, ' ').trim().slice(0, 160);
+            reminders.push({
+              id: `ics-${hashCalendarId(event.uid || `${title}|${dueDate}|${index}`)}`,
+              title,
+              dueDate,
+              description: event.description || ''
+            });
+            if (reminders.length > MAX_CALENDAR_IMPORT_EVENTS) {
+              wasLimited = true;
+              break;
+            }
+          }
+          event = null;
+          continue;
+        }
+        if (!event) continue;
+        const separator = line.indexOf(':');
+        if (separator < 0) continue;
+        const property = line.slice(0, separator).split(';', 1)[0].toUpperCase();
+        const value = line.slice(separator + 1);
+        if (property === 'SUMMARY') event.title = unescapeCalendarText(value);
+        else if (property === 'DESCRIPTION') event.description = unescapeCalendarText(value);
+        else if (property === 'UID') event.uid = value.trim();
+        else if (property === 'DUE') event.due = value;
+        else if (property === 'DTSTART') event.start = value;
+        else if (property === 'DTEND') event.end = value;
+        else if (property === 'STATUS') event.status = value.trim().toUpperCase();
+      }
+      return {
+        reminders: reminders.slice(0, MAX_CALENDAR_IMPORT_EVENTS),
+        wasLimited
+      };
+    }
+
     function normalizeAssessments(items) {
       return normalizeWorkspaceRecords(items).map((assessment, index) => {
         const maxScoreValue = Number(assessment.maxScore);
@@ -2505,7 +2723,7 @@
         const weightValue = Number(assessment.weight);
         const score = Number.isFinite(scoreValue) && scoreValue >= 0 && scoreValue <= maxScore ? scoreValue : null;
         const weight = Number.isFinite(weightValue) ? Math.min(100, Math.max(0, weightValue)) : 0;
-        return {
+        const normalized = {
           ...assessment,
           id: String(assessment.id || `assessment-${index + 1}`),
           title: String(assessment.title || 'Untitled Assessment').trim(),
@@ -2518,6 +2736,12 @@
           isGroupWork: assessment.isGroupWork === true,
           groupMembers: normalizeGroupMembers(assessment.groupMembers)
         };
+        if (Array.isArray(assessment.sections)) {
+          normalized.sections = normalizeAssignmentSections(assessment.sections);
+        } else {
+          delete normalized.sections;
+        }
+        return normalized;
       });
     }
 
@@ -3168,6 +3392,47 @@
       renderAssessmentGradeSummary(space, assessments, targetGrade);
     }
 
+    function renderAssignmentProgress(assessment, spaceId) {
+      const sections = getAssignmentSections(assessment);
+      const completedCount = sections.filter((section) => section.completed).length;
+      const totalCount = sections.length;
+      const percent = totalCount ? Math.round((completedCount / totalCount) * 100) : 0;
+      const fullyComplete = totalCount > 0 && completedCount === totalCount;
+      const segmentClass = fullyComplete
+        ? 'bg-emerald-500'
+        : 'bg-violet-600 dark:bg-violet-400';
+      const segments = sections.map((section) => `
+        <span class="assignment-progress-segment min-w-0 flex-1 rounded-sm ${section.completed ? segmentClass : 'bg-slate-300 dark:bg-[#37314f]'}" aria-hidden="true"></span>
+      `).join('');
+      const sectionRows = sections.map((section) => `
+        <li class="flex min-w-0 items-center gap-2">
+          <input type="checkbox" data-assessment-section-toggle="${escapeHtml(assessment.id)}" data-assessment-section-id="${escapeHtml(section.id)}" data-assessment-space-id="${escapeHtml(spaceId)}" ${section.completed ? 'checked' : ''} aria-label="Mark ${escapeHtml(section.title)} ${section.completed ? 'incomplete' : 'complete'}" class="h-3.5 w-3.5 shrink-0 accent-violet-500" />
+          <span class="min-w-0 flex-1 break-words ${section.completed ? 'text-slate-400 line-through' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(section.title)}</span>
+          <button type="button" data-assessment-section-delete="${escapeHtml(assessment.id)}" data-assessment-section-id="${escapeHtml(section.id)}" data-assessment-space-id="${escapeHtml(spaceId)}" aria-label="Remove ${escapeHtml(section.title)}" class="rounded px-1 text-slate-400 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-300">×</button>
+        </li>
+      `).join('');
+      return `
+        <div class="mt-2">
+          <div class="mb-1 flex items-center justify-between gap-2 text-[10px]">
+            <span class="font-medium text-slate-500 dark:text-slate-400">Assignment progress</span>
+            <span class="font-mono font-semibold tabular-nums text-slate-700 dark:text-slate-200">${percent}% · ${completedCount}/${totalCount}</span>
+          </div>
+          <div class="assignment-progress-track flex h-2 gap-[2px] overflow-hidden rounded-full bg-slate-300 p-[1px] dark:bg-[#37314f]" role="progressbar" aria-label="${escapeHtml(assessment.title)} assignment progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-valuetext="${completedCount} of ${totalCount} sections complete" data-assignment-progress-id="${escapeHtml(assessment.id)}" data-assignment-space-id="${escapeHtml(spaceId)}">${segments}</div>
+          <details class="mt-1.5">
+            <summary class="cursor-pointer text-[10px] font-semibold text-violet-700 dark:text-violet-300">Sections · ${completedCount}/${totalCount}</summary>
+            <div class="mt-1.5 space-y-2 rounded-lg border border-slate-200/80 bg-white/70 p-2 dark:border-[#2a2642] dark:bg-[#18152b]/70">
+              <ul class="space-y-1.5">${sectionRows}</ul>
+              <form data-assignment-section-form data-assessment-id="${escapeHtml(assessment.id)}" data-assessment-space-id="${escapeHtml(spaceId)}" class="flex items-center gap-1.5 border-t border-slate-200 pt-2 dark:border-[#2a2642]">
+                <label class="sr-only" for="assignmentSectionInput-${escapeHtml(spaceId)}-${escapeHtml(assessment.id)}">New section for ${escapeHtml(assessment.title)}</label>
+                <input id="assignmentSectionInput-${escapeHtml(spaceId)}-${escapeHtml(assessment.id)}" name="sectionTitle" type="text" maxlength="120" required placeholder="Add a section" class="min-w-0 flex-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] text-slate-800 focus:border-violet-500 focus:outline-none dark:border-[#37314f] dark:bg-[#131122] dark:text-slate-100" />
+                <button type="submit" class="shrink-0 rounded-md bg-violet-600 px-2 py-1 text-[10px] font-semibold text-white dark:bg-violet-500 dark:text-slate-950">Add</button>
+              </form>
+            </div>
+          </details>
+        </div>
+      `;
+    }
+
     function renderAssessments(space) {
       const assessments = normalizeAssessments(space.assessments);
       const formatPercent = (value) => `${Number(value).toFixed(1).replace(/\.0$/, '')}%`;
@@ -3197,6 +3462,7 @@
                       ${assessment.isGroupWork ? '<span class="rounded border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-700 dark:text-indigo-300">Group Work</span>' : ''}
                       ${groupMembers}
                     </div>
+                    ${assessment.category === 'Assignment' ? renderAssignmentProgress(assessment, space.id) : ''}
                   </div>
                   <div class="flex shrink-0 items-center gap-0.5">
                     <button type="button" data-assessment-edit="${escapeHtml(assessment.id)}" title="Edit assessment" aria-label="Edit ${escapeHtml(assessment.title)}" class="rounded p-1 text-slate-400 hover:bg-violet-500/10 hover:text-violet-600 dark:hover:text-violet-300">Edit</button>
@@ -3331,6 +3597,32 @@
       }).join('');
     }
 
+    function updateAssignmentBriefVisibility() {
+      const isAssignment = normalizeAssessmentCategory(
+        document.getElementById('assessmentCategoryInput').value
+      ) === 'Assignment';
+      const briefDetails = document.getElementById('assignmentBriefDetails');
+      briefDetails.classList.toggle('hidden', !isAssignment);
+      if (!isAssignment) briefDetails.open = false;
+    }
+
+    function previewAssignmentBriefSections() {
+      const brief = document.getElementById('assignmentBriefInput').value;
+      const titles = parseAssignmentBriefSections(brief);
+      const preview = document.getElementById('assignmentBriefSectionPreview');
+      const status = document.getElementById('assignmentBriefSectionStatus');
+      const shownTitles = titles.length ? titles : DEFAULT_ASSIGNMENT_SECTION_TITLES;
+      preview.replaceChildren(...shownTitles.map((title) => {
+        const item = document.createElement('li');
+        item.textContent = title;
+        return item;
+      }));
+      preview.classList.remove('hidden');
+      status.textContent = titles.length
+        ? `${titles.length} milestone${titles.length === 1 ? '' : 's'} detected.`
+        : 'No headings or list items detected; the default four milestones will be used.';
+    }
+
     function resetAssessmentForm() {
       document.getElementById('assessmentForm').reset();
       document.getElementById('assessmentIdInput').value = '';
@@ -3338,6 +3630,12 @@
       document.getElementById('assessmentMaxScoreInput').value = '100';
       document.getElementById('assessmentSubmitBtn').textContent = 'Add Assessment';
       document.getElementById('cancelAssessmentEditBtn').classList.add('hidden');
+      document.getElementById('assignmentBriefInput').value = '';
+      document.getElementById('assignmentBriefDetails').open = false;
+      document.getElementById('assignmentBriefSectionStatus').textContent = '';
+      document.getElementById('assignmentBriefSectionPreview').replaceChildren();
+      document.getElementById('assignmentBriefSectionPreview').classList.add('hidden');
+      updateAssignmentBriefVisibility();
       previewAssessmentGrade();
     }
 
@@ -3358,6 +3656,12 @@
       document.getElementById('assessmentGroupMembersInput').value = assessment.groupMembers.join(', ');
       document.getElementById('assessmentSubmitBtn').textContent = 'Update Assessment';
       document.getElementById('cancelAssessmentEditBtn').classList.remove('hidden');
+      document.getElementById('assignmentBriefInput').value = '';
+      document.getElementById('assignmentBriefDetails').open = false;
+      document.getElementById('assignmentBriefSectionStatus').textContent = '';
+      document.getElementById('assignmentBriefSectionPreview').replaceChildren();
+      document.getElementById('assignmentBriefSectionPreview').classList.add('hidden');
+      updateAssignmentBriefVisibility();
       previewAssessmentGrade();
       openModal('assessmentGradeModal');
     }
@@ -3369,6 +3673,74 @@
       assessment.completed = !assessment.completed;
       saveState();
       renderAll();
+    }
+
+    const assignmentProgressHighlightTimers = new Map();
+
+    function flashAssignmentProgress(assessmentId, spaceId) {
+      const key = `${spaceId}/${assessmentId}`;
+      const track = [...document.querySelectorAll('[data-assignment-progress-id]')].find((item) =>
+        item.dataset.assignmentProgressId === assessmentId &&
+        item.dataset.assignmentSpaceId === spaceId
+      );
+      if (!track) return;
+      window.clearTimeout(assignmentProgressHighlightTimers.get(key));
+      track.classList.remove('is-updated');
+      void track.offsetWidth;
+      track.classList.add('is-updated');
+      assignmentProgressHighlightTimers.set(key, window.setTimeout(() => {
+        track.classList.remove('is-updated');
+        assignmentProgressHighlightTimers.delete(key);
+      }, 500));
+    }
+
+    function toggleAssignmentSection(assessmentId, sectionId, spaceId, completed) {
+      const space = state.spaces.find((item) => item.id === spaceId);
+      const assessment = space?.assessments.find((item) => String(item.id) === assessmentId);
+      if (!space || !assessment) return;
+      const section = ensureAssignmentSections(assessment).find((item) => item.id === sectionId);
+      if (!section) return;
+      section.completed = completed;
+      saveState();
+      renderAll();
+      flashAssignmentProgress(assessmentId, spaceId);
+    }
+
+    function addAssignmentSection(assessmentId, spaceId, title) {
+      const space = state.spaces.find((item) => item.id === spaceId);
+      const assessment = space?.assessments.find((item) => String(item.id) === assessmentId);
+      const cleanedTitle = String(title || '').trim().slice(0, 120);
+      if (!space || !assessment) return false;
+      if (!cleanedTitle) {
+        showToast('Enter a section title.', 'error');
+        return false;
+      }
+      const sections = ensureAssignmentSections(assessment);
+      if (sections.length >= MAX_ASSIGNMENT_SECTIONS) {
+        showToast(`Assignments can have up to ${MAX_ASSIGNMENT_SECTIONS} sections.`, 'error');
+        return false;
+      }
+      if (sections.some((section) => section.title.toLowerCase() === cleanedTitle.toLowerCase())) {
+        showToast('A section with that title already exists.', 'error');
+        return false;
+      }
+      sections.push({ id: createAssignmentSectionId(), title: cleanedTitle, completed: false });
+      saveState();
+      renderAll();
+      flashAssignmentProgress(assessmentId, spaceId);
+      return true;
+    }
+
+    function deleteAssignmentSection(assessmentId, sectionId, spaceId) {
+      const space = state.spaces.find((item) => item.id === spaceId);
+      const assessment = space?.assessments.find((item) => String(item.id) === assessmentId);
+      if (!space || !assessment) return;
+      const sections = ensureAssignmentSections(assessment);
+      if (!sections.some((section) => section.id === sectionId)) return;
+      assessment.sections = sections.filter((section) => section.id !== sectionId);
+      saveState();
+      renderAll();
+      flashAssignmentProgress(assessmentId, spaceId);
     }
 
     function deleteAssessment(assessmentId, spaceId = state.activeSpaceId) {
@@ -5535,13 +5907,168 @@
       document.getElementById('assessmentPanel').addEventListener('click', (event) => {
         const editButton = event.target.closest('[data-assessment-edit]');
         const deleteButton = event.target.closest('[data-assessment-delete]');
+        const sectionDeleteButton = event.target.closest('[data-assessment-section-delete]');
         if (editButton) openAssessmentEditor(editButton.dataset.assessmentEdit);
         if (deleteButton) deleteAssessment(deleteButton.dataset.assessmentDelete);
+        if (sectionDeleteButton) {
+          deleteAssignmentSection(
+            sectionDeleteButton.dataset.assessmentSectionDelete,
+            sectionDeleteButton.dataset.assessmentSectionId,
+            sectionDeleteButton.dataset.assessmentSpaceId
+          );
+        }
       });
       document.getElementById('assessmentPanel').addEventListener('change', (event) => {
+        const sectionCheckbox = event.target.closest('input[data-assessment-section-toggle]');
+        if (sectionCheckbox) {
+          toggleAssignmentSection(
+            sectionCheckbox.dataset.assessmentSectionToggle,
+            sectionCheckbox.dataset.assessmentSectionId,
+            sectionCheckbox.dataset.assessmentSpaceId,
+            sectionCheckbox.checked
+          );
+          return;
+        }
         const checkbox = event.target.closest('input[data-assessment-toggle]');
         if (checkbox) toggleAssessmentCompleted(checkbox.dataset.assessmentToggle);
       });
+      document.getElementById('assessmentPanel').addEventListener('submit', (event) => {
+        const sectionForm = event.target.closest('form[data-assignment-section-form]');
+        if (!sectionForm) return;
+        event.preventDefault();
+        const titleInput = sectionForm.elements.namedItem('sectionTitle');
+        if (!addAssignmentSection(
+          sectionForm.dataset.assessmentId,
+          sectionForm.dataset.assessmentSpaceId,
+          titleInput.value
+        )) return;
+      });
+
+      const calendarFileInput = document.getElementById('assignmentIcsFileInput');
+      const calendarImportButton = document.getElementById('importAssignmentIcsBtn');
+      const calendarStatus = document.getElementById('assignmentIcsStatus');
+      const calendarPreview = document.getElementById('assignmentIcsPreview');
+      let pendingCalendarReminders = [];
+      let calendarPreviewRevision = 0;
+      const setCalendarStatus = (message, isError = false, isSuccess = false) => {
+        calendarStatus.textContent = message;
+        calendarStatus.classList.toggle('hidden', !message);
+        calendarStatus.classList.remove(
+          'text-rose-600', 'dark:text-rose-400',
+          'text-emerald-700', 'dark:text-emerald-300',
+          'text-slate-500', 'dark:text-slate-400'
+        );
+        if (message) {
+          calendarStatus.classList.add(...(
+            isError
+              ? ['text-rose-600', 'dark:text-rose-400']
+              : isSuccess
+                ? ['text-emerald-700', 'dark:text-emerald-300']
+                : ['text-slate-500', 'dark:text-slate-400']
+          ));
+        }
+      };
+
+      calendarFileInput.addEventListener('change', async () => {
+        const revision = ++calendarPreviewRevision;
+        const file = calendarFileInput.files?.[0];
+        pendingCalendarReminders = [];
+        calendarImportButton.disabled = true;
+        calendarPreview.replaceChildren();
+        calendarPreview.classList.add('hidden');
+        setCalendarStatus('');
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith('.ics')) {
+          setCalendarStatus('Choose an .ics calendar export.', true);
+          calendarFileInput.value = '';
+          return;
+        }
+        if (file.size > MAX_CALENDAR_IMPORT_BYTES) {
+          setCalendarStatus('Calendar files must be 1 MB or smaller.', true);
+          calendarFileInput.value = '';
+          return;
+        }
+        try {
+          const text = await file.text();
+          if (revision !== calendarPreviewRevision || calendarFileInput.files?.[0] !== file) return;
+          if (!/BEGIN:VCALENDAR/i.test(text)) {
+            setCalendarStatus('This file does not look like a valid calendar export.', true);
+            return;
+          }
+          const parsed = parseCalendarReminders(text);
+          if (!parsed.reminders.length) {
+            setCalendarStatus('No active calendar reminders with titles were found.', true);
+            return;
+          }
+          pendingCalendarReminders = parsed.reminders.map((reminder) => ({
+            ...reminder,
+            sections: createAssignmentSectionsFromBrief(reminder.description)
+          }));
+          calendarPreview.innerHTML = pendingCalendarReminders.slice(0, 5).map((reminder) =>
+            `<li class="truncate">${escapeHtml(reminder.title)}${reminder.dueDate ? ` · ${escapeHtml(formatDateReadable(reminder.dueDate))}` : ' · No date'}</li>`
+          ).join('');
+          if (pendingCalendarReminders.length > 5) {
+            const more = document.createElement('li');
+            more.textContent = `+ ${pendingCalendarReminders.length - 5} more`;
+            calendarPreview.appendChild(more);
+          }
+          calendarPreview.classList.remove('hidden');
+          calendarImportButton.disabled = false;
+          setCalendarStatus(
+            `${pendingCalendarReminders.length} reminder${pendingCalendarReminders.length === 1 ? '' : 's'} ready${parsed.wasLimited ? `; limited to ${MAX_CALENDAR_IMPORT_EVENTS}` : ''}. Review before importing.`
+          );
+        } catch (error) {
+          console.error('Could not read the selected calendar export:', error);
+          setCalendarStatus('Could not read this calendar file. Try another .ics export.', true);
+        }
+      });
+
+      calendarImportButton.addEventListener('click', () => {
+        const space = getActiveSpace();
+        if (!space || !pendingCalendarReminders.length) {
+          setCalendarStatus('Choose a subject and preview a calendar file first.', true);
+          return;
+        }
+        const seenIds = new Set(space.assessments.map((assessment) => String(assessment.id)));
+        const additions = pendingCalendarReminders
+          .filter((reminder) => {
+            if (seenIds.has(reminder.id)) return false;
+            seenIds.add(reminder.id);
+            return true;
+          })
+          .map(({ id, title, dueDate, sections }) => ({
+            id,
+            title,
+            category: 'Assignment',
+            weight: 0,
+            score: null,
+            maxScore: 100,
+            dueDate,
+            completed: false,
+            isGroupWork: false,
+            groupMembers: [],
+            sections
+          }));
+        if (!additions.length) {
+          setCalendarStatus('These reminders are already in this subject.', false, true);
+          return;
+        }
+        space.assessments.unshift(...additions);
+        saveState();
+        renderAll();
+        pendingCalendarReminders = [];
+        calendarFileInput.value = '';
+        calendarImportButton.disabled = true;
+        calendarPreview.replaceChildren();
+        calendarPreview.classList.add('hidden');
+        setCalendarStatus(
+          `Imported ${additions.length} reminder${additions.length === 1 ? '' : 's'} into ${space.title}.`,
+          false,
+          true
+        );
+        showToast(`${additions.length} calendar reminder${additions.length === 1 ? '' : 's'} imported`);
+      });
+
       document.getElementById('assessmentForm').addEventListener('submit', (event) => {
         event.preventDefault();
         const space = getActiveSpace();
@@ -5572,28 +6099,42 @@
           return;
         }
 
+        const category = normalizeAssessmentCategory(document.getElementById('assessmentCategoryInput').value);
+        const brief = document.getElementById('assignmentBriefInput').value;
+        const existingAssessment = id
+          ? space.assessments.find((assessment) => String(assessment.id) === id)
+          : null;
+        if (id && !existingAssessment) {
+          showToast('This assessment is no longer available.', 'error');
+          resetAssessmentForm();
+          return;
+        }
+        const sections = category === 'Assignment'
+          ? brief.trim()
+            ? createAssignmentSectionsFromBrief(brief)
+            : existingAssessment?.category === 'Assignment'
+              ? getAssignmentSections(existingAssessment)
+              : createDefaultAssignmentSections()
+          : [];
         const assessmentData = {
           title,
-          category: normalizeAssessmentCategory(document.getElementById('assessmentCategoryInput').value),
+          category,
           weight,
           score,
           maxScore,
           dueDate: document.getElementById('assessmentDueDateInput').value,
           isGroupWork: document.getElementById('assessmentGroupWorkInput').checked,
-          groupMembers: normalizeGroupMembers(document.getElementById('assessmentGroupMembersInput').value)
+          groupMembers: normalizeGroupMembers(document.getElementById('assessmentGroupMembersInput').value),
+          sections
         };
+        let savedAssessmentId = id;
         if (id) {
-          const existing = space.assessments.find((assessment) => assessment.id === id);
-          if (!existing) {
-            showToast('This assessment is no longer available.', 'error');
-            resetAssessmentForm();
-            return;
-          }
-          Object.assign(existing, assessmentData);
+          Object.assign(existingAssessment, assessmentData);
           showToast('Assessment updated');
         } else {
+          savedAssessmentId = `assessment-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
           space.assessments.push({
-            id: `assessment-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            id: savedAssessmentId,
             ...assessmentData,
             completed: false
           });
@@ -5603,9 +6144,14 @@
         resetAssessmentForm();
         document.getElementById('assessmentFormDetails').open = false;
         renderAll();
+        if (category === 'Assignment') flashAssignmentProgress(savedAssessmentId, space.id);
       });
       document.getElementById('assessmentForm').addEventListener('input', previewAssessmentGrade);
-      document.getElementById('assessmentForm').addEventListener('change', previewAssessmentGrade);
+      document.getElementById('assessmentForm').addEventListener('change', (event) => {
+        if (event.target.id === 'assessmentCategoryInput') updateAssignmentBriefVisibility();
+        previewAssessmentGrade();
+      });
+      document.getElementById('previewAssignmentSectionsBtn').addEventListener('click', previewAssignmentBriefSections);
       document.getElementById('cancelAssessmentEditBtn').addEventListener('click', () => {
         resetAssessmentForm();
       });

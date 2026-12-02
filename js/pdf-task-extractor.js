@@ -242,6 +242,9 @@ export function initializePdfTaskExtractor(app) {
   const fileInput = document.getElementById("pdfTaskFileInput");
   const extractButton = document.getElementById("extractPdfTextBtn");
   const status = document.getElementById("pdfTaskExtractorStatus");
+  const progressTrack = document.getElementById("pdfTaskProgressTrack");
+  const progressFill = document.getElementById("pdfTaskProgressFill");
+  const progressPercent = document.getElementById("pdfTaskProgressPercent");
   const extractedContent = document.getElementById("pdfTaskExtractedContent");
   const snippetSelect = document.getElementById("pdfTaskSnippetSelect");
   const extractedText = document.getElementById("pdfTaskExtractedText");
@@ -260,8 +263,15 @@ export function initializePdfTaskExtractor(app) {
   let previewItems = [];
   let fileSuggestedTitle = "";
   let fileSuggestedDueDate = "";
+  let extractionProgress = 0;
+  let isSavingTasks = false;
+  let saveCompletionTimer = null;
 
-  if (!app || !openButton || !modal || !form || !candidatePreview || !candidateCount || !candidateList) {
+  if (
+    !app || !openButton || !modal || !form || !status ||
+    !progressTrack || !progressFill || !progressPercent ||
+    !candidatePreview || !candidateCount || !candidateList
+  ) {
     throw new Error("PDF task extraction requires the workspace app and modal elements.");
   }
 
@@ -272,6 +282,24 @@ export function initializePdfTaskExtractor(app) {
     status.classList.toggle("dark:text-rose-400", isError);
     status.classList.toggle("text-slate-500", Boolean(message) && !isError);
     status.classList.toggle("dark:text-slate-400", Boolean(message) && !isError);
+    progressTrack.classList.add("hidden");
+    progressPercent.classList.add("hidden");
+  }
+
+  function setProgress(message, value, isError = false) {
+    extractionProgress = Math.max(0, Math.min(100, Math.round(value)));
+    status.textContent = message;
+    status.classList.toggle("hidden", !message);
+    status.classList.toggle("text-rose-600", isError);
+    status.classList.toggle("dark:text-rose-400", isError);
+    status.classList.toggle("text-slate-500", Boolean(message) && !isError);
+    status.classList.toggle("dark:text-slate-400", Boolean(message) && !isError);
+    progressPercent.textContent = `${extractionProgress}%`;
+    progressPercent.classList.toggle("hidden", !message);
+    progressTrack.classList.toggle("hidden", !message);
+    progressTrack.setAttribute("aria-valuenow", String(extractionProgress));
+    progressTrack.setAttribute("aria-valuetext", `${message}, ${extractionProgress}%`);
+    progressFill.style.width = `${extractionProgress}%`;
   }
 
   function populateSubjects(preferredSpaceId = "") {
@@ -327,10 +355,14 @@ export function initializePdfTaskExtractor(app) {
   }
 
   function openExtractor() {
+    if (isSavingTasks) return;
     form.reset();
     fileInput.value = "";
     fileSuggestedTitle = "";
     fileSuggestedDueDate = "";
+    extractionProgress = 0;
+    progressFill.style.width = "0%";
+    progressTrack.setAttribute("aria-valuenow", "0");
     clearExtraction();
     setStatus("");
     populateSubjects();
@@ -339,6 +371,12 @@ export function initializePdfTaskExtractor(app) {
   }
 
   function closeExtractor() {
+    if (saveCompletionTimer !== null) {
+      window.clearTimeout(saveCompletionTimer);
+      saveCompletionTimer = null;
+      isSavingTasks = false;
+      submitButton.disabled = false;
+    }
     app.closeModal("pdfTaskExtractorModal");
   }
 
@@ -580,7 +618,7 @@ export function initializePdfTaskExtractor(app) {
     extractedContent.classList.remove("hidden");
 
     const defaultSpaceId = subjectSelect.value;
-    setStatus("Preparing editable task suggestions…");
+    setProgress("Structuring and cleaning text", 82);
     await yieldToBrowser();
     const { items, wasLimited, wasScanLimited } = await detectTaskCandidates(safeSegments, spaces, defaultSpaceId);
     renderTaskPreview(items, spaces, wasLimited, wasScanLimited);
@@ -591,6 +629,7 @@ export function initializePdfTaskExtractor(app) {
       fileSuggestedTitle = items[0].title;
       fileSuggestedDueDate = items[0].dueDate;
     }
+    setProgress("Preparing editable suggestions", 96);
     return {
       hasText: true,
       candidateCount: items.length,
@@ -623,10 +662,11 @@ export function initializePdfTaskExtractor(app) {
       return;
     }
 
+    extractionProgress = 0;
     extractButton.disabled = true;
     extractButton.textContent = "Extracting…";
     clearExtraction();
-    setStatus(`Reading the ${documentType === "pdf" ? "PDF" : "Word document"} locally in your browser…`);
+    setProgress("Reading file locally", 5);
     let pdfDocument;
     let loadingTask;
 
@@ -634,7 +674,9 @@ export function initializePdfTaskExtractor(app) {
       let segments = [];
       let wasTruncated = false;
       if (documentType === "pdf") {
+        setProgress("Loading PDF reader", 10);
         const pdfjs = await loadPdfJs();
+        setProgress("Reading PDF file", 16);
         const fileData = new Uint8Array(await file.arrayBuffer());
         loadingTask = pdfjs.getDocument({
           data: fileData,
@@ -643,27 +685,37 @@ export function initializePdfTaskExtractor(app) {
         pdfDocument = await loadingTask.promise;
 
         if (pdfDocument.numPages > MAX_PDF_PAGES) {
-          setStatus("This PDF has more than 30 pages. Choose a shorter PDF.", true);
+          setProgress("This PDF has more than 30 pages. Choose a shorter PDF.", 100, true);
           return;
         }
 
         let totalCharacters = 0;
         for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber += 1) {
+          const pageStartProgress = 20 + Math.floor(((pageNumber - 1) / pdfDocument.numPages) * 55);
+          setProgress(`Extracting page ${pageNumber}/${pdfDocument.numPages}`, pageStartProgress);
           const page = await pdfDocument.getPage(pageNumber);
           const pageText = getPageText(await page.getTextContent());
           const availableCharacters = MAX_EXTRACTED_CHARACTERS - totalCharacters;
           const safeText = pageText.slice(0, availableCharacters);
           segments.push({ label: `Page ${pageNumber}`, text: safeText });
           totalCharacters += safeText.length;
+          setProgress(
+            `Extracting page ${pageNumber}/${pdfDocument.numPages}`,
+            20 + Math.floor((pageNumber / pdfDocument.numPages) * 55)
+          );
           if (safeText.length < pageText.length) {
             wasTruncated = true;
             break;
           }
         }
       } else {
+        setProgress("Loading Word reader", 10);
         const mammoth = await loadMammoth();
-        const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
-        setStatus("Reading Word paragraphs and tables…");
+        setProgress("Reading Word file", 18);
+        const arrayBuffer = await file.arrayBuffer();
+        setProgress("Extracting Word paragraphs and tables", 45);
+        const result = await mammoth.convertToHtml({ arrayBuffer });
+        setProgress("Structuring Word text", 72);
         await yieldToBrowser();
         const docxText = await getDocxTextSegments(result.value);
         segments = docxText.segments;
@@ -673,15 +725,15 @@ export function initializePdfTaskExtractor(app) {
       const spaces = populateSubjects(subjectSelect.value);
       const result = await processExtractedSegments(segments, spaces, wasTruncated);
       if (!result.hasText) {
-        setStatus(documentType === "pdf"
+        setProgress(documentType === "pdf"
           ? "No selectable text was found. This may be a scanned PDF; enter the task title manually."
-          : "No readable paragraphs or table text were found. Enter the task title manually.");
+          : "No readable paragraphs or table text were found. Enter the task title manually.", 100);
         return;
       }
       if (!result.candidateCount) {
-        setStatus(result.wasScanLimited
+        setProgress(result.wasScanLimited
           ? `No task lines were detected in the first ${MAX_SCANNED_LINES.toLocaleString()} lines. Use a line above or enter the task title manually.`
-          : "Text extracted, but no clear task lines were detected. Use a line above or enter the task title manually.");
+          : "Text extracted, but no clear task lines were detected. Use a line above or enter the task title manually.", 100);
         return;
       }
       const previewStatus = result.wasScanLimited
@@ -689,14 +741,14 @@ export function initializePdfTaskExtractor(app) {
         : result.wasLimited
           ? `Found more than ${MAX_PREVIEW_TASKS} suggestions; review the first ${MAX_PREVIEW_TASKS}.`
           : `Found ${result.candidateCount} suggested task${result.candidateCount === 1 ? "" : "s"}. Review or edit them before adding.`;
-      setStatus(result.wasTruncated
+      setProgress(result.wasTruncated
         ? `${previewStatus} Extracted text was shortened for safety.`
-        : previewStatus);
+        : previewStatus, 100);
     } catch (error) {
       console.error(`${documentType.toUpperCase()} text extraction failed:`, error);
-      setStatus(documentType === "pdf"
+      setProgress(documentType === "pdf"
         ? "Could not read this PDF. Try another file or enter the task title manually."
-        : "Could not read this Word document. Check that it is a valid DOCX file and try again.", true);
+        : "Could not read this Word document. Check that it is a valid DOCX file and try again.", extractionProgress, true);
     } finally {
       try {
         if (pdfDocument) await pdfDocument.destroy();
@@ -739,6 +791,44 @@ export function initializePdfTaskExtractor(app) {
     };
   }
 
+  async function saveTasksToWorkspace(tasksBySpaceId, taskCount) {
+    if (isSavingTasks) return;
+    isSavingTasks = true;
+    submitButton.disabled = true;
+    setProgress("Saving tasks to workspace", 96);
+    try {
+      await yieldToBrowser();
+      const state = app.getState();
+      const targets = [...tasksBySpaceId].map(([spaceId, tasks]) => {
+        const space = state.spaces.find((candidate) =>
+          candidate.id === spaceId && candidate.lifecycleStatus !== "Archived"
+        );
+        if (!space) throw new Error("An active subject changed before the tasks could be saved.");
+        return { space, tasks };
+      });
+      targets.forEach(({ space, tasks }) => {
+        if (!Array.isArray(space.tasks)) space.tasks = [];
+        space.tasks.unshift(...tasks);
+      });
+      app.saveState();
+      app.renderAll();
+      setProgress(`${taskCount} task${taskCount === 1 ? "" : "s"} added to the workspace`, 100);
+      app.showToast(`${taskCount} task${taskCount === 1 ? "" : "s"} added`);
+      saveCompletionTimer = window.setTimeout(() => {
+        saveCompletionTimer = null;
+        isSavingTasks = false;
+        submitButton.disabled = false;
+        closeExtractor();
+      }, 450);
+    } catch (error) {
+      console.error("Could not save extracted tasks to the workspace:", error);
+      setProgress("Could not add the tasks. Check the workspace and try again.", extractionProgress, true);
+      app.showToast("Could not add the tasks. Please try again.", "error");
+      isSavingTasks = false;
+      submitButton.disabled = false;
+    }
+  }
+
   openButton.addEventListener("click", openExtractor);
   closeButton?.addEventListener("click", closeExtractor);
   cancelButton?.addEventListener("click", closeExtractor);
@@ -752,6 +842,7 @@ export function initializePdfTaskExtractor(app) {
   fileInput.addEventListener("change", () => {
     clearFileSuggestedValues();
     clearExtraction();
+    extractionProgress = 0;
     setStatus("");
   });
   titleInput.addEventListener("input", () => {
@@ -787,8 +878,9 @@ export function initializePdfTaskExtractor(app) {
     }
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (isSavingTasks) return;
     const state = app.getState();
     const marksText = marksInput.value.trim();
     const marks = marksText ? Number(marksText) : null;
@@ -841,14 +933,10 @@ export function initializePdfTaskExtractor(app) {
         tasksBySpace.set(space, tasks);
       }
 
-      tasksBySpace.forEach((tasks, space) => {
-        if (!Array.isArray(space.tasks)) space.tasks = [];
-        space.tasks.unshift(...tasks);
-      });
-      app.saveState();
-      app.renderAll();
-      closeExtractor();
-      app.showToast(`${selectedItems.length} task${selectedItems.length === 1 ? "" : "s"} added`);
+      const tasksBySpaceId = new Map(
+        [...tasksBySpace].map(([space, tasks]) => [space.id, tasks])
+      );
+      await saveTasksToWorkspace(tasksBySpaceId, selectedItems.length);
       return;
     }
 
@@ -870,12 +958,10 @@ export function initializePdfTaskExtractor(app) {
       return;
     }
 
-    if (!Array.isArray(space.tasks)) space.tasks = [];
-    space.tasks.unshift(createTaskRecord({ title, dueDate, workMode, marks, formats: [] }));
-    app.saveState();
-    app.renderAll();
-    closeExtractor();
-    app.showToast("Task added");
+    await saveTasksToWorkspace(
+      new Map([[space.id, [createTaskRecord({ title, dueDate, workMode, marks, formats: [] })]]]),
+      1
+    );
   });
 }
 
